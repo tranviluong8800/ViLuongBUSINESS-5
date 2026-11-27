@@ -1,0 +1,13 @@
+{
+  "appId": "vn.viluong.business",
+  "appName": "VĨ LƯƠNG BUSINESS",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true
+  }
+}
