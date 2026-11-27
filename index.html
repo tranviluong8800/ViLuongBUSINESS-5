@@ -9,11 +9,12 @@
     :root {
       --glass-alpha: 0.92;
       --bg-main: #ffffff;
+      --bg-pattern: radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.08), transparent 36%), radial-gradient(circle at 85% 24%, rgba(124, 58, 237, 0.08), transparent 38%), linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       --bg-elevated: #f8fafc;
       --bg-card: #ffffff;
       --bg-card-2: #f1f5f9;
       --bg-input: #f8fafc;
-      --border: rgba(15, 23, 42, 0.12);
+      --border: rgba(15, 23, 42, 0.13);
       --border-strong: rgba(37, 99, 235, 0.45);
       --text: #0f172a;
       --muted: #475569;
@@ -31,11 +32,12 @@
 
     body[data-theme="gemini-dark"] {
       --bg-main: #0b0e14;
+      --bg-pattern: radial-gradient(circle at 18% 12%, rgba(66, 133, 244, 0.16), transparent 38%), radial-gradient(circle at 85% 24%, rgba(155, 114, 203, 0.16), transparent 40%), linear-gradient(180deg, #0b0e14 0%, #121722 100%);
       --bg-elevated: #131822;
       --bg-card: #181f2c;
       --bg-card-2: #1f2838;
       --bg-input: #0f141d;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.18);
       --border-strong: rgba(96, 165, 250, 0.45);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -46,11 +48,12 @@
 
     body[data-theme="emerald-night"] {
       --bg-main: #071310;
+      --bg-pattern: radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.18), transparent 40%), linear-gradient(180deg, #071310 0%, #0d221c 100%);
       --bg-elevated: #0d1f1a;
       --bg-card: #122922;
       --bg-card-2: #18352c;
       --bg-input: #091814;
-      --border: rgba(110, 231, 183, 0.16);
+      --border: rgba(110, 231, 183, 0.18);
       --border-strong: rgba(16, 185, 129, 0.5);
       --text: #ecfdf5;
       --muted: #a7f3d0;
@@ -61,11 +64,12 @@
 
     body[data-theme="amber-pro"] {
       --bg-main: #140f09;
+      --bg-pattern: radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.18), transparent 40%), linear-gradient(180deg, #140f09 0%, #22190e 100%);
       --bg-elevated: #1f170e;
       --bg-card: #281e12;
       --bg-card-2: #332617;
       --bg-input: #17110a;
-      --border: rgba(251, 191, 36, 0.16);
+      --border: rgba(251, 191, 36, 0.18);
       --border-strong: rgba(245, 158, 11, 0.5);
       --text: #fefce8;
       --muted: #fde68a;
@@ -83,6 +87,7 @@
       margin: 0;
       padding: 0;
       background: var(--bg-main);
+      background-image: var(--bg-pattern);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
@@ -132,7 +137,7 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -140,7 +145,7 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       background: radial-gradient(circle at 30% 25%, #93c5fd, #2563eb 58%, #1e3a8a);
       color: #fff;
       font-size: 16px;
@@ -148,7 +153,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.75);
       transform: translateY(-1px);
     }
 
@@ -161,19 +166,14 @@
       background: var(--bg-card-2);
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
-    }
-
-    .chip-btn.gemini {
-      border-color: rgba(124, 58, 237, 0.35);
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.14));
     }
 
     /* Global Search Bar */
@@ -213,13 +213,15 @@
     }
 
     .card {
-      background: color-mix(in srgb, var(--bg-card) calc(var(--glass-alpha) * 100%), transparent);
+      background: var(--bg-card);
+      opacity: var(--glass-alpha);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      transition: opacity 0.08s linear;
     }
 
     .card-header {
@@ -228,6 +230,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -241,6 +244,40 @@
       font-size: 12px;
     }
 
+    /* Period Switcher on Dashboard */
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .period-tabs {
+      display: inline-flex;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .period-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .period-tab.active {
+      background: var(--gemini-grad);
+      color: #fff;
+    }
+
     /* Stats Grid */
     .stats-grid {
       display: grid;
@@ -250,11 +287,13 @@
     }
 
     .stat-box {
-      background: color-mix(in srgb, var(--bg-card) calc(var(--glass-alpha) * 100%), transparent);
+      background: var(--bg-card);
+      opacity: var(--glass-alpha);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
+      transition: opacity 0.08s linear;
     }
 
     .stat-label {
@@ -410,12 +449,14 @@
 
     /* List Items */
     .list-item {
-      background: color-mix(in srgb, var(--bg-elevated) calc(var(--glass-alpha) * 100%), transparent);
+      background: var(--bg-elevated);
+      opacity: var(--glass-alpha);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
       margin-bottom: 10px;
       user-select: none;
+      transition: opacity 0.08s linear;
     }
 
     .item-top {
@@ -480,6 +521,7 @@
       display: flex;
       gap: 8px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
 
     /* Gemini Assistant Chat */
@@ -660,7 +702,6 @@
     </div>
     <div class="topbar-actions">
       <button type="button" class="lens-3d-btn" onclick="toggleGlobalSearch()" title="Tìm kiếm toàn app">🔍</button>
-      <button type="button" class="chip-btn gemini" onclick="switchView('assistant')">✨ Trợ lý</button>
       <button type="button" class="chip-btn" onclick="switchView('settings')">⚙️ Cài đặt</button>
     </div>
   </header>
@@ -677,17 +718,26 @@
   <main class="container">
     <!-- 1. TỔNG QUAN -->
     <section id="view-dashboard" class="view active">
+      <div class="period-bar">
+        <div class="period-tabs">
+          <button type="button" class="period-tab active" id="tabPeriodDay" onclick="setDashboardPeriod('day')">Trong ngày</button>
+          <button type="button" class="period-tab" id="tabPeriodMonth" onclick="setDashboardPeriod('month')">Theo tháng</button>
+        </div>
+        <input type="date" id="dashboardDayPicker" style="max-width:155px;padding:6px 10px;font-size:12px;" onchange="renderDashboard()" />
+        <input type="month" id="dashboardMonthPicker" style="display:none;max-width:155px;padding:6px 10px;font-size:12px;" onchange="renderDashboard()" />
+      </div>
+
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">Doanh thu đơn hợp lệ</div>
+          <div class="stat-label" id="labelRevenue">Doanh thu trong ngày</div>
           <div class="stat-value" id="statRevenue">0 đ</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Công nợ khách còn lại</div>
+          <div class="stat-label" id="labelDebt">Công nợ còn lại</div>
           <div class="stat-value" id="statDebt" style="color:var(--warning);">0 đ</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Đơn hàng / Khách hàng</div>
+          <div class="stat-label" id="labelCounts">Đơn kỳ này / Tổng khách</div>
           <div class="stat-value" id="statCounts">0 / 0</div>
         </div>
         <div class="stat-box">
@@ -698,8 +748,11 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Lịch bán &amp; bảo hành gần đây</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="exportCalendarIcs()">📅 Xuất lịch .ICS</button>
+          <h2 class="card-title">Lịch giao máy &amp; bảo hành</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="syncGoogleCalendarEvents()">📆 Google Lịch</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportCalendarIcs()">📅 Xuất .ICS</button>
+          </div>
         </div>
         <div id="dashboardScheduleList"></div>
       </div>
@@ -791,7 +844,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Ngày bán</label>
+              <label>Ngày giao máy / bán</label>
               <input type="date" id="orderDate" />
             </div>
           </div>
@@ -940,7 +993,7 @@
           <h2 class="card-title" id="customerListTitle">Danh bạ khách hàng (0)</h2>
           <input type="search" id="customerSearch" placeholder="Tìm tên, SĐT, địa chỉ..." style="max-width:200px;padding:7px 10px;font-size:12px;" oninput="renderCustomers()" />
         </div>
-        <div class="muted" style="margin-bottom:10px;">Bấm khách xem chi tiết &amp; lịch sử; bấm SĐT mở Zalo; bấm giữ mở <b>Sửa / Xóa</b>.</div>
+        <div class="muted" style="margin-bottom:10px;">Bấm khách xem chi tiết; bấm SĐT mở Zalo; bấm giữ mở <b>Sửa / Xóa</b>.</div>
         <div id="customersList"></div>
       </div>
     </section>
@@ -953,7 +1006,10 @@
             <h2 class="card-title" style="background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">✨ Trợ lý Gemini Vĩ Lương</h2>
             <div class="muted" id="geminiStatusText">Sẵn sàng • Hỏi đáp &amp; tra cứu nhanh</div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="speakToggleBtn" onclick="toggleVoiceAutoSpeak()">🔊 Đọc: Bật</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
+          </div>
         </div>
 
         <div id="chatStream" class="chat-stream"></div>
@@ -982,8 +1038,50 @@
 
         <div class="form-group">
           <label id="glassRangeLabel">Độ trong suốt thẻ giao diện: 8% trong suốt (92% đặc)</label>
-          <input type="range" id="settingGlassRange" min="20" max="98" step="1" value="92" oninput="previewThemeAndGlass()" />
+          <input type="range" id="settingGlassRange" min="25" max="100" step="1" value="92" oninput="previewThemeAndGlass()" />
         </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Giọng nói, Cách gọi trợ lý &amp; Đồng bộ hóa</h2>
+
+        <div class="form-row" style="margin-top:10px;">
+          <div class="form-group">
+            <label>Tự động đọc câu trả lời</label>
+            <select id="settingAutoSpeak">
+              <option value="true">Bật đọc giọng nói</option>
+              <option value="false">Tắt đọc giọng nói</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Đồng bộ hóa dữ liệu &amp; Lịch</label>
+            <select id="settingSyncEnabled">
+              <option value="true">Bật đồng bộ hóa</option>
+              <option value="false">Tắt đồng bộ hóa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Từ khóa gọi trợ lý</label>
+            <input type="text" id="settingWakePhrase" value="ok trợ lý" placeholder="VD: ok trợ lý" />
+          </div>
+          <div class="form-group">
+            <label>Nghe từ khóa khi mở app</label>
+            <select id="settingWakeEnabled">
+              <option value="true">Bật nhận từ khóa gọi</option>
+              <option value="false">Tắt nhận từ khóa gọi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="speechRateLabel">Tốc độ giọng đọc: 1.0x</label>
+          <input type="range" id="settingSpeechRate" min="0.8" max="1.3" step="0.05" value="1" oninput="document.getElementById('speechRateLabel').textContent='Tốc độ giọng đọc: '+Number(this.value).toFixed(2)+'x';" />
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" onclick="testVoiceSynthesis()">🔊 Nghe thử giọng đọc trợ lý</button>
       </div>
 
       <div class="card">
@@ -1015,11 +1113,16 @@
         <button type="button" class="btn btn-primary" onclick="saveSettings()">Lưu toàn bộ cấu hình</button>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="restoreFromGoogle()">☁️ Khôi phục từ Google</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="restoreFromGoogle()">☁️ Khôi phục Google</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackupJson()">📤 Xuất .JSON</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importJsonInput').click()">📥 Nhập .JSON</button>
         </div>
         <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Lịch sử xóa đơn hàng (Khôi phục đơn xóa nhầm)</h2>
+        <div id="deletedOrdersList" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
@@ -1126,10 +1229,12 @@
     ];
 
     let state = loadState();
+    let dashboardPeriod = "day";
     let addressTimer = null;
     let addressAbort = null;
     let longPressTimer = null;
     let activePrintOrderId = null;
+    let activeSpeechRec = null;
 
     function defaultState() {
       return {
@@ -1142,17 +1247,23 @@
             { id: "user_2", roleLabel: "Quản lý 2", name: "", account: "", password: "" },
             { id: "user_3", roleLabel: "Quản lý 3", name: "", account: "", password: "" }
           ],
+          autoSpeak: true,
+          speechRate: 1.0,
+          wakePhrase: "ok trợ lý",
+          wakeEnabled: true,
+          syncEnabled: true,
           geminiApiKey: "",
           geminiModel: "gemini-2.5-flash",
           ownerBanks: {}
         },
         orders: [],
+        deletedOrders: [],
         machines: [],
         customers: [],
         chatHistory: [
           {
             role: "assistant",
-            text: "Chào bạn! Mình là Trợ lý VĨ LƯƠNG BUSINESS. Bạn có thể gõ hoặc bấm mic để hỏi về doanh thu, công nợ, tồn kho, lịch bảo hành hoặc hỏi đáp tự do khi đã gắn Gemini API Key."
+            text: "Chào bạn! Mình là Trợ lý VĨ LƯƠNG BUSINESS. Bạn có thể gõ hoặc bấm mic để hỏi về doanh thu, công nợ, tồn kho, lịch bảo hành hoặc nói cụm từ gọi trợ lý."
           }
         ]
       };
@@ -1173,6 +1284,7 @@
           ...parsed,
           settings: mergedSettings,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          deletedOrders: Array.isArray(parsed.deletedOrders) ? parsed.deletedOrders : [],
           machines: Array.isArray(parsed.machines) ? parsed.machines : [],
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
           chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : base.chatHistory
@@ -1220,10 +1332,14 @@
       return `${d.getFullYear()}-${mm}-${dd}`;
     }
 
+    function currentMonthInput() {
+      return todayInputDate().slice(0, 7);
+    }
+
     /* ---------------- THEME & GLASS ---------------- */
     function applyThemeAndGlass(themeName, alphaPct) {
       const theme = themeName || "light-clean";
-      const alpha = Math.max(20, Math.min(98, Number(alphaPct) || 92));
+      const alpha = Math.max(25, Math.min(100, Number(alphaPct) || 92));
       document.body.dataset.theme = theme;
       document.documentElement.style.setProperty("--glass-alpha", (alpha / 100).toFixed(2));
 
@@ -1330,26 +1446,49 @@
       wrap.innerHTML = html || `<div class="empty">Không tìm thấy kết quả phù hợp.</div>`;
     }
 
-    /* ---------------- DASHBOARD ---------------- */
+    /* ---------------- DASHBOARD & GOOGLE CALENDAR SYNC ---------------- */
+    function setDashboardPeriod(period) {
+      dashboardPeriod = period === "month" ? "month" : "day";
+      document.getElementById("tabPeriodDay").classList.toggle("active", dashboardPeriod === "day");
+      document.getElementById("tabPeriodMonth").classList.toggle("active", dashboardPeriod === "month");
+      document.getElementById("dashboardDayPicker").style.display = dashboardPeriod === "day" ? "inline-block" : "none";
+      document.getElementById("dashboardMonthPicker").style.display = dashboardPeriod === "month" ? "inline-block" : "none";
+      renderDashboard();
+    }
+
     function renderDashboard() {
+      const dayVal = document.getElementById("dashboardDayPicker").value || todayInputDate();
+      const monthVal = document.getElementById("dashboardMonthPicker").value || currentMonthInput();
       const validOrders = state.orders.filter(o => o.status !== "cancelled");
-      const revenue = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
+
+      const periodOrders = validOrders.filter(o => {
+        const d = o.saleDate || "";
+        return dashboardPeriod === "day" ? d === dayVal : d.startsWith(monthVal);
+      });
+
+      const revenue = periodOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const debt = periodOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
       const machineCount = state.machines.reduce((s, m) => s + (Number(m.qty) || 0), 0);
+
+      document.getElementById("labelRevenue").textContent = dashboardPeriod === "day" ? "Doanh thu trong ngày" : "Doanh thu theo tháng";
+      document.getElementById("labelDebt").textContent = dashboardPeriod === "day" ? "Công nợ kỳ ngày" : "Công nợ kỳ tháng";
+      document.getElementById("labelCounts").textContent = dashboardPeriod === "day" ? "Đơn ngày / Khách" : "Đơn tháng / Khách";
 
       document.getElementById("statRevenue").textContent = formatVnd(revenue);
       document.getElementById("statDebt").textContent = formatVnd(debt);
-      document.getElementById("statCounts").textContent = `${validOrders.length} / ${state.customers.length}`;
+      document.getElementById("statCounts").textContent = `${periodOrders.length} / ${state.customers.length}`;
       document.getElementById("statMachines").textContent = `${machineCount} máy`;
 
       const schedEl = document.getElementById("dashboardScheduleList");
-      if (!validOrders.length) {
-        schedEl.innerHTML = `<div class="empty">Chưa có lịch bán hay bảo hành nào.</div>`;
+      const listToShow = periodOrders.length ? periodOrders : validOrders.slice(0, 6);
+      if (!listToShow.length) {
+        schedEl.innerHTML = `<div class="empty">Chưa có lịch giao máy hay bảo hành nào.</div>`;
         return;
       }
 
-      schedEl.innerHTML = validOrders.slice(0, 8).map(o => {
-        const expDate = calcWarrantyEnd(o.saleDate, o.warrantyMonths);
+      schedEl.innerHTML = listToShow.slice(0, 8).map(o => {
+        const startStr = formatDateVi(o.saleDate);
+        const endStr = calcWarrantyEnd(o.saleDate, o.warrantyMonths);
         return `
           <div class="list-item">
             <div class="item-top">
@@ -1357,11 +1496,18 @@
               <span class="badge badge-ok">BH ${o.warrantyMonths || 0}T</span>
             </div>
             <div class="muted" style="margin-top:4px;">
-              Máy: <b>${escapeHtml(o.machineName)}</b> • Bán: ${escapeHtml(o.saleDate || "")} • Hết BH: ${expDate}
+              Máy: <b>${escapeHtml(o.machineName)}</b> • Giao &amp; BĐ BH: <b>${startStr}</b> • Hết BH: <b>${endStr}</b>
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function formatDateVi(dateStr) {
+      if (!dateStr) return "Chưa rõ";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function calcWarrantyEnd(saleDateStr, months) {
@@ -1374,29 +1520,60 @@
       return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()}`;
     }
 
-    function exportCalendarIcs() {
-      const validOrders = state.orders.filter(o => o.status !== "cancelled");
-      if (!validOrders.length) {
-        showToast("Chưa có đơn hàng để xuất lịch");
+    function calcWarrantyEndIso(saleDateStr, months) {
+      const m = Number(months) || 0;
+      const baseDate = saleDateStr || todayInputDate();
+      const parts = baseDate.split("-");
+      if (parts.length !== 3) return baseDate;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1 + m, Number(parts[2]));
+      if (isNaN(dt.getTime())) return baseDate;
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function syncGoogleCalendarEvents() {
+      if (!state.settings.syncEnabled) {
+        showToast("Đồng bộ hóa đang TẮT trong Cài đặt");
         return;
       }
+      const validOrders = state.orders.filter(o => o.status !== "cancelled");
+      if (!validOrders.length) {
+        showToast("Chưa có đơn hàng để đồng bộ Google Lịch");
+        return;
+      }
+      const latest = validOrders[0];
+      const deliveryDate = latest.saleDate || todayInputDate();
+      const startWarranty = deliveryDate;
+      const endWarranty = calcWarrantyEndIso(deliveryDate, latest.warrantyMonths);
+
+      // Xuất file .ics chứa đủ 3 mốc: Giao máy, Bắt đầu bảo hành, Kết thúc bảo hành và mở Google Lịch
       const lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//VI LUONG BUSINESS//Schedule//VI"
+        "PRODID:-//VI LUONG BUSINESS//Google Calendar Sync//VI"
       ];
       for (const o of validOrders) {
-        const dClean = (o.saleDate || todayInputDate()).replace(/-/g, "");
-        lines.push("BEGIN:VEVENT");
-        lines.push(`UID:${o.id}@viluong.business`);
-        lines.push(`DTSTART;VALUE=DATE:${dClean}`);
-        lines.push(`SUMMARY:Bán máy ${o.machineName} - ${o.customerName}`);
-        lines.push(`DESCRIPTION:Đơn #${o.code} - Tổng ${formatVnd(o.total)} - BH ${o.warrantyMonths || 0} tháng`);
-        lines.push("END:VEVENT");
+        const d1 = (o.saleDate || todayInputDate()).replace(/-/g, "");
+        const d2 = d1;
+        const d3 = calcWarrantyEndIso(o.saleDate, o.warrantyMonths).replace(/-/g, "");
+        lines.push(
+          "BEGIN:VEVENT", `UID:giao-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d1}`,
+          `SUMMARY:Giao máy #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT",
+          "BEGIN:VEVENT", `UID:bh-start-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d2}`,
+          `SUMMARY:Bắt đầu bảo hành #${o.code} - ${o.customerName} (${o.warrantyMonths || 0}T)`, "END:VEVENT",
+          "BEGIN:VEVENT", `UID:bh-end-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d3}`,
+          `SUMMARY:Kết thúc bảo hành #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT"
+        );
       }
       lines.push("END:VCALENDAR");
-      downloadBlob(lines.join("\r\n"), "text/calendar;charset=utf-8", "lich-ban-vi-luong-business.ics");
-      showToast("Đã xuất file lịch .ICS");
+      downloadBlob(lines.join("\r\n"), "text/calendar;charset=utf-8", "dong-bo-google-lich-3-moc.ics");
+
+      const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Giao máy & BH #${latest.code} - ${latest.customerName}`)}&dates=${deliveryDate.replace(/-/g, "")}/${endWarranty.replace(/-/g, "")}&details=${encodeURIComponent(`Máy: ${latest.machineName}\nNgày giao máy: ${deliveryDate}\nBắt đầu BH: ${startWarranty}\nKết thúc BH (${latest.warrantyMonths || 0}T): ${endWarranty}`)}`;
+      window.open(gcalUrl, "_blank", "noopener,noreferrer");
+      showToast("Đã tạo lịch 3 mốc (Giao máy, BĐ BH, Kết thúc BH) & mở Google Lịch");
+    }
+
+    function exportCalendarIcs() {
+      syncGoogleCalendarEvents();
     }
 
     /* ---------------- ADDRESS AUTOCOMPLETE ---------------- */
@@ -1626,7 +1803,7 @@
       const total = price + shipping;
 
       let customerObj = state.customers.find(c =>
-        (customerPhone && c.phone === customerPhone) ||
+        (customerPhone && cleanPhone(c.phone) === cleanPhone(customerPhone)) ||
         normalizeVi(c.name) === normalizeVi(customerName)
       );
       if (!customerObj) {
@@ -1640,7 +1817,7 @@
         state.customers.unshift(customerObj);
       } else {
         if (address) customerObj.address = address;
-        if (customerPhone && !customerObj.phone) customerObj.phone = customerPhone;
+        if (customerPhone) customerObj.phone = customerPhone;
       }
 
       if (editId) {
@@ -1674,6 +1851,7 @@
       resetOrderForm();
       renderOrders();
       renderDashboard();
+      renderCustomers();
       populateCustomerSelect();
       populateMachineSelect();
     }
@@ -1731,11 +1909,50 @@
     }
 
     function deleteOrder(orderId) {
+      const target = state.orders.find(x => x.id === orderId);
+      if (!target) return;
+      state.deletedOrders.unshift({
+        ...target,
+        deletedAt: new Date().toLocaleString("vi-VN")
+      });
       state.orders = state.orders.filter(x => x.id !== orderId);
       saveState();
       renderOrders();
       renderDashboard();
-      showToast("Đã xóa đơn hàng");
+      showToast(`Đã chuyển đơn #${target.code} vào Lịch sử xóa trong Cài đặt`);
+    }
+
+    function restoreDeletedOrder(index) {
+      const item = state.deletedOrders[index];
+      if (!item) return;
+      const { deletedAt, ...restored } = item;
+      state.orders.unshift(restored);
+      state.deletedOrders.splice(index, 1);
+      saveState();
+      renderDeletedOrders();
+      renderOrders();
+      renderDashboard();
+      showToast(`Đã khôi phục đơn #${restored.code}`);
+    }
+
+    function renderDeletedOrders() {
+      const wrap = document.getElementById("deletedOrdersList");
+      if (!wrap) return;
+      if (!state.deletedOrders.length) {
+        wrap.innerHTML = `<div class="empty">Chưa có đơn hàng nào bị xóa.</div>`;
+        return;
+      }
+      wrap.innerHTML = state.deletedOrders.map((o, idx) => `
+        <div class="list-item">
+          <div class="item-top">
+            <div>
+              <div class="item-title">#${escapeHtml(o.code)} • ${escapeHtml(o.customerName)}</div>
+              <div class="muted">${escapeHtml(o.machineName)} • ${formatVnd(o.total)} • Xóa lúc: ${escapeHtml(o.deletedAt || "")}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="restoreDeletedOrder(${idx})">♻️ Khôi phục</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderOrders() {
@@ -1777,7 +1994,7 @@
               ${badgeHtml}
             </div>
             <div class="muted" style="margin-top:4px;">
-              ${escapeHtml(o.machineName)} • Ngày bán: ${escapeHtml(o.saleDate || "")} • BH: ${o.warrantyMonths || 0} tháng
+              ${escapeHtml(o.machineName)} • Giao: ${escapeHtml(o.saleDate || "")} • BH: ${o.warrantyMonths || 0} tháng
             </div>
             <div style="margin-top:6px;font-size:13px;">
               Tổng: <b>${formatVnd(o.total)}</b> • Cọc: <b>${formatVnd(o.deposit)}</b> (${escapeHtml(o.paymentMethod || "Tiền mặt")})
@@ -1801,7 +2018,7 @@
         [
           { label: "✏️ Sửa đơn hàng", cls: "btn-secondary", fn: () => { closeContextModal(); startEditOrder(o.id); } },
           { label: "🚫 Hủy đơn hàng", cls: "btn-secondary", fn: () => { closeContextModal(); cancelOrder(o.id); } },
-          { label: "🗑️ Xóa vĩnh viễn đơn", cls: "btn-danger", fn: () => { closeContextModal(); deleteOrder(o.id); } }
+          { label: "🗑️ Xóa đơn (lưu lịch sử khôi phục)", cls: "btn-danger", fn: () => { closeContextModal(); deleteOrder(o.id); } }
         ]
       );
     }
@@ -1841,12 +2058,12 @@
           `;
           return;
         } catch (err) {
-          statusEl.textContent = `Bật Bluetooth trên máy nếu đang tắt (${err.message || "chưa chọn thiết bị"}). Bạn có thể quét lại hoặc bấm In phiếu qua hệ thống.`;
+          statusEl.textContent = `Bật Bluetooth nếu đang tắt (${err.message || "chưa chọn thiết bị"}). Có thể quét lại hoặc bấm In phiếu qua hệ thống.`;
           return;
         }
       }
 
-      statusEl.textContent = "Hãy bật Bluetooth trên điện thoại. WebView hiện chưa mở trực tiếp Web Bluetooth — bấm 'In phiếu qua hệ thống' để gửi lệnh in.";
+      statusEl.textContent = "Hãy bật Bluetooth trên điện thoại. Bấm 'In phiếu qua hệ thống' để gửi lệnh in.";
     }
 
     function sendThermalPrintJob(deviceName) {
@@ -1869,15 +2086,14 @@
         <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;}h2{margin:0 0 8px;}p{margin:4px 0;}</style></head>
         <body>
           <h2>PHIẾU BÁN HÀNG — VĨ LƯƠNG BUSINESS</h2>
-          <p><b>Mã đơn:</b> #${escapeHtml(o.code)} • <b>Ngày:</b> ${escapeHtml(o.saleDate || "")}</p>
+          <p><b>Mã đơn:</b> #${escapeHtml(o.code)} • <b>Ngày giao:</b> ${escapeHtml(o.saleDate || "")}</p>
           <p><b>Khách hàng:</b> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || "")})</p>
           <p><b>Địa chỉ:</b> ${escapeHtml(o.address || "")}</p>
-          <p><b>Máy:</b> ${escapeHtml(o.machineName)} • <b>Bảo hành:</b> ${o.warrantyMonths || 0} tháng</p>
+          <p><b>Máy:</b> ${escapeHtml(o.machineName)} • <b>Bảo hành:</b> ${o.warrantyMonths || 0} tháng (Hết BH: ${calcWarrantyEnd(o.saleDate, o.warrantyMonths)})</p>
           <hr/>
           <p><b>Tổng tiền:</b> ${formatVnd(o.total)}</p>
           <p><b>Đã cọc/thanh toán:</b> ${formatVnd(o.deposit)} (${escapeHtml(o.paymentMethod || "Tiền mặt")})</p>
           <p><b>Còn lại:</b> ${formatVnd(rem)}</p>
-          ${o.bankAccount ? `<p><b>Chuyển khoản:</b> ${escapeHtml(o.bankName || "")} - ${escapeHtml(o.bankAccount)} (${escapeHtml(o.bankHolder || "")})</p>` : ""}
           <script>window.onload=function(){window.print();};<\/script>
         </body></html>
       `);
@@ -1907,7 +2123,7 @@
         <head><meta charset='utf-8'><title>Don_${o.code}</title></head>
         <body>
           <h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2>
-          <p>Mã đơn: #${escapeHtml(o.code)} | Ngày bán: ${escapeHtml(o.saleDate || "")}</p>
+          <p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p>
           <p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p>
           <p>Địa chỉ: ${escapeHtml(o.address || "")}</p>
           <p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p>
@@ -1947,7 +2163,7 @@
       ctx.fillText(`Khách hàng: ${o.customerName} (${o.customerPhone || "Không SĐT"})`, 32, 105);
       ctx.fillText(`Địa chỉ: ${o.address || "Chưa có"}`, 32, 145);
       ctx.fillText(`Máy: ${o.machineName} • BH: ${o.warrantyMonths || 0} tháng`, 32, 185);
-      ctx.fillText(`Ngày bán: ${o.saleDate || ""}`, 32, 225);
+      ctx.fillText(`Ngày giao: ${o.saleDate || ""}`, 32, 225);
       ctx.font = "bold 20px Arial";
       ctx.fillText(`Tổng tiền: ${formatVnd(o.total)}`, 32, 280);
       ctx.fillText(`Đã cọc: ${formatVnd(o.deposit)} • Còn lại: ${formatVnd(rem)}`, 32, 320);
@@ -2232,7 +2448,7 @@
                   ${o.status === "cancelled" ? "Đã hủy" : (rem > 0 ? "Nợ " + formatVnd(rem) : "Đủ tiền")}
                 </span>
               </div>
-              <div class="muted" style="margin-top:4px;">Ngày bán: ${escapeHtml(o.saleDate || "")} • BH: ${o.warrantyMonths || 0} tháng</div>
+              <div class="muted" style="margin-top:4px;">Ngày giao: ${escapeHtml(o.saleDate || "")} • BH: ${o.warrantyMonths || 0} tháng</div>
               <div style="margin-top:4px;font-size:12.5px;">
                 Giá trị đơn: <b>${formatVnd(o.total)}</b> • Đã thanh toán/cọc: <b>${formatVnd(o.deposit)}</b> (${escapeHtml(o.paymentMethod || "Tiền mặt")})
               </div>
@@ -2263,6 +2479,9 @@
 
       wrap.innerHTML = filtered.map(c => {
         const debt = getCustomerDebt(c);
+        const phoneBadge = c.phone
+          ? `<span class="phone-link" style="margin-left:6px;" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>`
+          : "";
         return `
           <div class="list-item"
                onclick="openCustomerDetail('${c.id}')"
@@ -2272,10 +2491,7 @@
                onpointercancel="cancelLongPress()"
                oncontextmenu="event.preventDefault(); openCustomerContextMenu('${c.id}');">
             <div class="item-top">
-              <div class="item-title">
-                ${escapeHtml(c.name)}
-                ${c.phone ? ` — <span class="phone-link" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>` : ""}
-              </div>
+              <div class="item-title">${escapeHtml(c.name)}${phoneBadge}</div>
               <span class="badge ${debt > 0 ? "badge-warn" : "badge-ok"}">Nợ: ${formatVnd(debt)}</span>
             </div>
             <div class="muted" style="margin-top:4px;">Địa chỉ: ${escapeHtml(c.address || "Chưa cập nhật")}</div>
@@ -2328,7 +2544,7 @@
       document.getElementById("contextModal").classList.remove("show");
     }
 
-    /* ---------------- GEMINI ASSISTANT & VOICE ---------------- */
+    /* ---------------- GEMINI ASSISTANT, TTS & VOICE ---------------- */
     function renderChat() {
       const stream = document.getElementById("chatStream");
       const hasKey = Boolean((state.settings.geminiApiKey || "").trim());
@@ -2336,10 +2552,46 @@
         ? `Gemini API đã bật (${state.settings.geminiModel})`
         : "Chế độ dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp rộng";
 
+      const spkBtn = document.getElementById("speakToggleBtn");
+      if (spkBtn) {
+        spkBtn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
+      }
+
       stream.innerHTML = state.chatHistory.map(m => `
         <div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>
       `).join("");
       stream.scrollTop = stream.scrollHeight;
+    }
+
+    function toggleVoiceAutoSpeak() {
+      state.settings.autoSpeak = !state.settings.autoSpeak;
+      saveState();
+      renderChat();
+      showToast(state.settings.autoSpeak ? "Đã bật đọc câu trả lời" : "Đã tắt đọc câu trả lời");
+    }
+
+    function speakTextVi(text) {
+      if (!state.settings.autoSpeak) return;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance((text || "").slice(0, 500));
+        utter.lang = "vi-VN";
+        utter.rate = Number(state.settings.speechRate) || 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function testVoiceSynthesis() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Thiết bị này không hỗ trợ speechSynthesis");
+        return;
+      }
+      const prev = state.settings.autoSpeak;
+      state.settings.autoSpeak = true;
+      speakTextVi("Xin chào, đây là giọng đọc thử của trợ lý Vĩ Lương Business.");
+      state.settings.autoSpeak = prev;
+      showToast("Đang phát thử giọng đọc tiếng Việt");
     }
 
     function clearChatHistory() {
@@ -2366,6 +2618,7 @@
         state.chatHistory.push({ role: "assistant", text: localReply });
         saveState();
         renderChat();
+        speakTextVi(localReply);
       }
     }
 
@@ -2377,9 +2630,7 @@
 
       const contextSummary = [
         "Bạn là trợ lý điều hành cửa hàng VĨ LƯƠNG BUSINESS (trả lời tiếng Việt ngắn gọn, rõ ràng, thực tế).",
-        `Dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`,
-        `Kho máy: ${state.machines.map(m => `${m.name} (SL:${m.qty || 0}, bán:${formatVnd(m.price)})`).join("; ") || "trống"}.`,
-        `Đơn gần đây: ${validOrders.slice(0, 6).map(o => `#${o.code} ${o.customerName} mua ${o.machineName} tổng ${formatVnd(o.total)}`).join("; ") || "chưa có"}.`
+        `Dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`
       ].join("\n");
 
       const thinkingIdx = state.chatHistory.push({ role: "assistant", text: "Đang xử lý..." }) - 1;
@@ -2399,14 +2650,15 @@
         if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
         const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "Không nhận được phản hồi.";
         state.chatHistory[thinkingIdx] = { role: "assistant", text: reply };
+        saveState();
+        renderChat();
+        speakTextVi(reply);
       } catch (err) {
-        state.chatHistory[thinkingIdx] = {
-          role: "assistant",
-          text: `Lỗi Gemini API (${err.message}). Trả lời nhanh từ dữ liệu máy:\n\n${buildLocalStoreReply(promptText)}`
-        };
+        const fallback = `Lỗi Gemini API (${err.message}). Trả lời nhanh từ dữ liệu máy:\n\n${buildLocalStoreReply(promptText)}`;
+        state.chatHistory[thinkingIdx] = { role: "assistant", text: fallback };
+        saveState();
+        renderChat();
       }
-      saveState();
-      renderChat();
     }
 
     function buildLocalStoreReply(q) {
@@ -2422,58 +2674,91 @@
         return "Kho máy hiện tại:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
       }
       if (n.includes("khach")) return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
-      return `Đã ghi nhận "${q}". Bạn có thể hỏi doanh thu, công nợ, kho máy, khách hàng hoặc thêm Gemini API Key trong Cài đặt để hỏi đáp mở rộng.`;
+      return `Đã ghi nhận "${q}". Bạn có thể hỏi doanh thu, công nợ, kho máy, khách hàng hoặc thêm Gemini API Key trong Cài đặt.`;
     }
 
-    async function startVoiceInput() {
+    function startVoiceInput() {
       const btn = document.getElementById("micBtn");
-      // Đảm bảo xin quyền micrô trên WebView nếu thiết bị hỗ trợ getUserMedia
-      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(t => t.stop());
-        } catch (permErr) {
-          showToast("Hãy bật quyền Micrô cho app trong Cài đặt điện thoại");
-          return;
-        }
-      }
-
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        showToast("Đã cấp quyền micrô. WebView này chưa có SpeechRecognition mặc định, bạn có thể gõ câu hỏi vào ô chat.");
+        showToast("WebView trên máy chưa bật SpeechRecognition, bạn có thể gõ câu hỏi vào ô chat.");
         return;
+      }
+
+      if (activeSpeechRec) {
+        try { activeSpeechRec.stop(); } catch (e) {}
+        activeSpeechRec = null;
       }
 
       try {
         const rec = new SpeechRec();
+        activeSpeechRec = rec;
         rec.lang = "vi-VN";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         btn.textContent = "🔴";
+
         rec.onresult = (ev) => {
-          const transcript = ev.results?.[0]?.[0]?.transcript || "";
-          if (transcript) {
-            document.getElementById("chatInput").value = transcript;
-            sendAssistantMessage();
+          const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
+          if (!transcript) return;
+          const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
+          const normSaid = normalizeVi(transcript);
+
+          if (state.settings.wakeEnabled && wakePhrase && normSaid.includes(wakePhrase)) {
+            switchView("assistant");
+            const remainder = transcript.replace(new RegExp(wakePhrase, "ig"), "").trim();
+            if (remainder) {
+              document.getElementById("chatInput").value = remainder;
+              sendAssistantMessage();
+            } else {
+              const greet = "Dạ em nghe đây, anh cần kiểm tra gì ạ?";
+              state.chatHistory.push({ role: "assistant", text: greet });
+              saveState();
+              renderChat();
+              speakTextVi(greet);
+            }
+            return;
+          }
+
+          document.getElementById("chatInput").value = transcript;
+          sendAssistantMessage();
+        };
+
+        rec.onerror = (ev) => {
+          const errCode = ev.error || "mic";
+          if (errCode === "not-allowed") {
+            showToast("Chưa cấp quyền Micrô. Vào Cài đặt ứng dụng bật quyền Micrô.");
+          } else if (errCode === "aborted") {
+            showToast("Đã dừng thu âm micrô.");
+          } else {
+            showToast(`Không thu được giọng nói (${errCode}).`);
           }
         };
-        rec.onerror = (ev) => {
-          showToast(`Lỗi thu giọng nói (${ev.error || "mic"}). Thử kiểm tra quyền Micrô của app.`);
-        };
+
         rec.onend = () => {
           btn.textContent = "🎤";
+          activeSpeechRec = null;
         };
+
         rec.start();
       } catch (e) {
         btn.textContent = "🎤";
-        showToast("Không khởi động được nhận diện giọng nói: " + e.message);
+        activeSpeechRec = null;
+        showToast("Lỗi khởi động micrô: " + e.message);
       }
     }
 
-    /* ---------------- SETTINGS, 3 USERS, GOOGLE RESTORE & BACKUP ---------------- */
+    /* ---------------- SETTINGS, 3 USERS, SYNC & BACKUP ---------------- */
     function loadSettingsForm() {
       document.getElementById("settingTheme").value = state.settings.theme || "light-clean";
       document.getElementById("settingGlassRange").value = state.settings.glassAlpha ?? 92;
+      document.getElementById("settingAutoSpeak").value = String(Boolean(state.settings.autoSpeak));
+      document.getElementById("settingSyncEnabled").value = String(Boolean(state.settings.syncEnabled));
+      document.getElementById("settingWakePhrase").value = state.settings.wakePhrase || "ok trợ lý";
+      document.getElementById("settingWakeEnabled").value = String(Boolean(state.settings.wakeEnabled));
+      const rateVal = Number(state.settings.speechRate) || 1.0;
+      document.getElementById("settingSpeechRate").value = rateVal;
+      document.getElementById("speechRateLabel").textContent = `Tốc độ giọng đọc: ${rateVal.toFixed(2)}x`;
       document.getElementById("settingGeminiKey").value = state.settings.geminiApiKey || "";
       document.getElementById("settingGeminiModel").value = state.settings.geminiModel || "gemini-2.5-flash";
 
@@ -2504,6 +2789,7 @@
         </div>
       `).join("");
 
+      renderDeletedOrders();
       renderOwnerBankList();
     }
 
@@ -2517,6 +2803,11 @@
     function saveSettings() {
       state.settings.theme = document.getElementById("settingTheme").value;
       state.settings.glassAlpha = Number(document.getElementById("settingGlassRange").value) || 92;
+      state.settings.autoSpeak = document.getElementById("settingAutoSpeak").value === "true";
+      state.settings.syncEnabled = document.getElementById("settingSyncEnabled").value === "true";
+      state.settings.wakePhrase = (document.getElementById("settingWakePhrase").value || "ok trợ lý").trim() || "ok trợ lý";
+      state.settings.wakeEnabled = document.getElementById("settingWakeEnabled").value === "true";
+      state.settings.speechRate = Number(document.getElementById("settingSpeechRate").value) || 1.0;
       state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
       state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
       state.settings.activeUserId = document.getElementById("settingActiveUserSelect").value;
@@ -2543,7 +2834,6 @@
     }
 
     function restoreFromGoogle() {
-      // Mở trình chọn file sao lưu hoặc mở Google Drive để tải file .json sao lưu về khôi phục
       showToast("Chọn file sao lưu (.json) tải từ Google Drive để khôi phục");
       document.getElementById("importJsonInput").click();
     }
@@ -2570,6 +2860,7 @@
             ...parsed,
             settings: mergedSettings,
             orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            deletedOrders: Array.isArray(parsed.deletedOrders) ? parsed.deletedOrders : [],
             machines: Array.isArray(parsed.machines) ? parsed.machines : [],
             customers: Array.isArray(parsed.customers) ? parsed.customers : [],
             chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : base.chatHistory
@@ -2626,6 +2917,8 @@
     initBankSelects();
     applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
     document.getElementById("orderDate").value = todayInputDate();
+    document.getElementById("dashboardDayPicker").value = todayInputDate();
+    document.getElementById("dashboardMonthPicker").value = currentMonthInput();
     updateOrderSummary();
     updateHeaderAccountLabel();
     renderDashboard();
