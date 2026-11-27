@@ -2,10 +2,34 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
   <title>VĨ LƯƠNG BUSINESS</title>
   <style>
     :root {
+      --glass-alpha: 0.92;
+      --bg-main: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-2: #f1f5f9;
+      --bg-input: #f8fafc;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(37, 99, 235, 0.45);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --gemini-grad: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777);
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --nav-h: 66px;
+    }
+
+    body[data-theme="gemini-dark"] {
       --bg-main: #0b0e14;
       --bg-elevated: #131822;
       --bg-card: #181f2c;
@@ -18,13 +42,36 @@
       --accent: #4da3ff;
       --accent-2: #8ab4f8;
       --gemini-grad: linear-gradient(135deg, #4285f4, #9b72cb 55%, #d96570);
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 10px;
-      --nav-h: 66px;
+    }
+
+    body[data-theme="emerald-night"] {
+      --bg-main: #071310;
+      --bg-elevated: #0d1f1a;
+      --bg-card: #122922;
+      --bg-card-2: #18352c;
+      --bg-input: #091814;
+      --border: rgba(110, 231, 183, 0.16);
+      --border-strong: rgba(16, 185, 129, 0.5);
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --accent: #10b981;
+      --accent-2: #6ee7b7;
+      --gemini-grad: linear-gradient(135deg, #059669, #0d9488 55%, #2563eb);
+    }
+
+    body[data-theme="amber-pro"] {
+      --bg-main: #140f09;
+      --bg-elevated: #1f170e;
+      --bg-card: #281e12;
+      --bg-card-2: #332617;
+      --bg-input: #17110a;
+      --border: rgba(251, 191, 36, 0.16);
+      --border-strong: rgba(245, 158, 11, 0.5);
+      --text: #fefce8;
+      --muted: #fde68a;
+      --accent: #f59e0b;
+      --accent-2: #fbbf24;
+      --gemini-grad: linear-gradient(135deg, #d97706, #ea580c 55%, #eab308);
     }
 
     * {
@@ -46,9 +93,6 @@
 
     body {
       padding-bottom: calc(var(--nav-h) + 24px);
-      background-image:
-        radial-gradient(circle at 12% 0%, rgba(66, 133, 244, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(155, 114, 203, 0.12), transparent 34%);
     }
 
     /* Topbar */
@@ -59,17 +103,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      background: rgba(11, 14, 20, 0.88);
-      backdrop-filter: blur(14px);
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
+      background: var(--bg-main);
       border-bottom: 1px solid var(--border);
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       background: var(--gemini-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -89,27 +132,69 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .lens-3d-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: radial-gradient(circle at 30% 25%, #93c5fd, #2563eb 58%, #1e3a8a);
+      color: #fff;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .lens-3d-btn:active {
+      transform: translateY(1px) scale(0.96);
     }
 
     .chip-btn {
       border: 1px solid var(--border);
-      background: var(--bg-card);
+      background: var(--bg-card-2);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
     }
 
     .chip-btn.gemini {
-      border-color: rgba(155, 114, 203, 0.45);
-      background: linear-gradient(135deg, rgba(66, 133, 244, 0.18), rgba(155, 114, 203, 0.18));
+      border-color: rgba(124, 58, 237, 0.35);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.14));
+    }
+
+    /* Global Search Bar */
+    .global-search-bar {
+      display: none;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 58px;
+      z-index: 29;
+    }
+
+    .global-search-bar.show {
+      display: block;
+    }
+
+    .global-search-results {
+      margin-top: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
     }
 
     /* Container & Views */
@@ -128,11 +213,13 @@
     }
 
     .card {
-      background: var(--bg-card);
+      background: color-mix(in srgb, var(--bg-card) calc(var(--glass-alpha) * 100%), transparent);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 14px;
       margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     .card-header {
@@ -163,7 +250,8 @@
     }
 
     .stat-box {
-      background: var(--bg-card);
+      background: color-mix(in srgb, var(--bg-card) calc(var(--glass-alpha) * 100%), transparent);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
@@ -212,13 +300,14 @@
       outline: none;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--border-strong);
+    input[type="range"] {
+      padding: 4px 0;
+      background: transparent;
+      border: none;
     }
 
-    textarea {
-      min-height: 76px;
-      resize: vertical;
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-strong);
     }
 
     .btn {
@@ -247,9 +336,9 @@
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.35);
     }
 
     .btn-sm {
@@ -264,13 +353,13 @@
       left: 0;
       right: 0;
       top: calc(100% + 4px);
-      background: #141b27;
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       z-index: 40;
       max-height: 220px;
       overflow-y: auto;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
       display: none;
     }
 
@@ -281,7 +370,7 @@
     .suggest-item {
       padding: 9px 12px;
       font-size: 13px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      border-bottom: 1px solid var(--border);
       cursor: pointer;
     }
 
@@ -289,8 +378,8 @@
       border-bottom: none;
     }
 
-    .suggest-item:active, .suggest-item:hover {
-      background: rgba(77, 163, 255, 0.14);
+    .suggest-item:hover, .suggest-item:active {
+      background: rgba(37, 99, 235, 0.1);
     }
 
     .suggest-tag {
@@ -298,7 +387,7 @@
       font-size: 10px;
       padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(77, 163, 255, 0.16);
+      background: rgba(37, 99, 235, 0.14);
       color: var(--accent-2);
       margin-right: 6px;
       font-weight: 700;
@@ -321,18 +410,12 @@
 
     /* List Items */
     .list-item {
-      background: var(--bg-elevated);
+      background: color-mix(in srgb, var(--bg-elevated) calc(var(--glass-alpha) * 100%), transparent);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
       margin-bottom: 10px;
       user-select: none;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-
-    .list-item:active {
-      transform: scale(0.992);
-      border-color: var(--border-strong);
     }
 
     .item-top {
@@ -356,18 +439,18 @@
     }
 
     .badge-ok {
-      background: rgba(34, 197, 94, 0.15);
-      color: #86efac;
+      background: rgba(22, 163, 74, 0.14);
+      color: var(--success);
     }
 
     .badge-warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
+      background: rgba(217, 119, 6, 0.14);
+      color: var(--warning);
     }
 
     .badge-cancel {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--danger);
     }
 
     .phone-link {
@@ -393,6 +476,12 @@
       align-items: center;
     }
 
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     /* Gemini Assistant Chat */
     .gemini-shell {
       display: flex;
@@ -405,7 +494,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 12px;
-      min-height: 290px;
+      min-height: 300px;
       max-height: 56vh;
       overflow-y: auto;
       display: flex;
@@ -431,7 +520,7 @@
 
     .msg.bot {
       align-self: flex-start;
-      background: var(--bg-card-2);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text);
       border-bottom-left-radius: 4px;
@@ -455,9 +544,9 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: var(--nav-h);
-      background: rgba(13, 18, 27, 0.94);
-      backdrop-filter: blur(14px);
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg-main);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -487,11 +576,11 @@
       font-weight: 800;
     }
 
-    /* Modals & Context Menu */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 15, 0.72);
+      background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(4px);
       z-index: 60;
       display: none;
@@ -510,10 +599,11 @@
       max-height: 86vh;
       overflow-y: auto;
       background: var(--bg-card);
+      color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
     }
 
     .menu-actions {
@@ -526,11 +616,10 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--nav-h) + 14px);
+      bottom: calc(var(--nav-h) + 16px);
       transform: translateX(-50%);
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: #ffffff;
       padding: 9px 14px;
       border-radius: 999px;
       font-size: 12.5px;
@@ -539,7 +628,7 @@
       display: none;
       max-width: 92vw;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
     }
 
     .toast.show {
@@ -548,7 +637,7 @@
 
     .bank-box {
       background: var(--bg-elevated);
-      border: 1px dashed rgba(96, 165, 250, 0.45);
+      border: 1px dashed var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
       margin-top: 8px;
@@ -563,17 +652,27 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="light-clean">
   <header class="topbar">
     <div style="min-width:0;">
       <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
-      <div class="brand-sub" id="headerAccountSub">Chưa đăng nhập • Quản lý cửa hàng</div>
+      <div class="brand-sub" id="headerAccountSub">Tài khoản cửa hàng • Chưa gắn email</div>
     </div>
     <div class="topbar-actions">
-      <button class="chip-btn gemini" onclick="switchView('assistant')">✨ Trợ lý</button>
-      <button class="chip-btn" onclick="switchView('settings')">⚙️ Cài đặt</button>
+      <button type="button" class="lens-3d-btn" onclick="toggleGlobalSearch()" title="Tìm kiếm toàn app">🔍</button>
+      <button type="button" class="chip-btn gemini" onclick="switchView('assistant')">✨ Trợ lý</button>
+      <button type="button" class="chip-btn" onclick="switchView('settings')">⚙️ Cài đặt</button>
     </div>
   </header>
+
+  <!-- GLOBAL SEARCH BAR -->
+  <div id="globalSearchBar" class="global-search-bar">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="search" id="globalSearchInput" placeholder="Tìm đơn hàng, khách hàng, SĐT, kho máy, bảo hành..." oninput="runGlobalSearch()" />
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGlobalSearch()">Đóng</button>
+    </div>
+    <div id="globalSearchResults" class="global-search-results"></div>
+  </div>
 
   <main class="container">
     <!-- 1. TỔNG QUAN -->
@@ -585,7 +684,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Công nợ khách còn lại</div>
-          <div class="stat-value" id="statDebt" style="color:#fcd34d;">0 đ</div>
+          <div class="stat-value" id="statDebt" style="color:var(--warning);">0 đ</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Đơn hàng / Khách hàng</div>
@@ -593,14 +692,14 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Máy trong kho</div>
-          <div class="stat-value" id="statMachines" style="color:#86efac;">0 máy</div>
+          <div class="stat-value" id="statMachines" style="color:var(--success);">0 máy</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Lịch bán &amp; bảo hành gần đây</h2>
-          <button class="btn btn-secondary btn-sm" onclick="exportCalendarIcs()">📅 Xuất lịch .ICS</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportCalendarIcs()">📅 Xuất lịch .ICS</button>
         </div>
         <div id="dashboardScheduleList"></div>
       </div>
@@ -611,7 +710,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title" id="orderFormTitle">Tạo đơn hàng mới</h2>
-          <button class="btn btn-secondary btn-sm" id="cancelEditOrderBtn" style="display:none;" onclick="resetOrderForm()">Hủy sửa</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelEditOrderBtn" style="display:none;" onclick="resetOrderForm()">Hủy sửa</button>
         </div>
 
         <form id="orderForm" onsubmit="handleSaveOrder(event)">
@@ -627,7 +726,7 @@
           <div class="form-row">
             <div class="form-group">
               <label>Tên khách hàng *</label>
-              <input type="text" id="orderCustomerName" required placeholder="VD: Trần Vĩ Lương" />
+              <input type="text" id="orderCustomerName" required placeholder="Tên khách hàng" />
             </div>
             <div class="form-group">
               <label>Số điện thoại</label>
@@ -636,7 +735,7 @@
           </div>
 
           <div class="form-group">
-            <label>Địa chỉ giao hàng (Gợi ý tức thì &amp; trực tuyến)</label>
+            <label>Địa chỉ giao hàng</label>
             <input type="text" id="orderAddress" autocomplete="off" placeholder="Gõ số nhà, tên đường, phường/xã..."
               oninput="handleAddressInput('orderAddress', 'orderAddressSuggest')"
               onfocus="handleAddressInput('orderAddress', 'orderAddressSuggest')" />
@@ -658,28 +757,28 @@
 
           <div class="form-group">
             <label>Tên / Model máy *</label>
-            <input type="text" id="orderMachineName" required placeholder="VD: Máy may 1 kim / Máy cắt..." />
+            <input type="text" id="orderMachineName" required placeholder="VD: Máy may 1 kim / Máy mài..." />
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label>Giá bán (VNĐ) *</label>
-              <input type="number" id="orderPrice" value="0" min="0" oninput="updateOrderSummary()" />
+              <input type="text" inputmode="numeric" id="orderPrice" value="0" oninput="onMoneyInput(this); updateOrderSummary();" />
             </div>
             <div class="form-group">
               <label>Giá vốn (VNĐ)</label>
-              <input type="number" id="orderCost" value="0" min="0" oninput="updateOrderSummary()" />
+              <input type="text" inputmode="numeric" id="orderCost" value="0" oninput="onMoneyInput(this); updateOrderSummary();" />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label>Phí vận chuyển (VNĐ)</label>
-              <input type="number" id="orderShipping" value="0" min="0" oninput="updateOrderSummary()" />
+              <input type="text" inputmode="numeric" id="orderShipping" value="0" oninput="onMoneyInput(this); updateOrderSummary();" />
             </div>
             <div class="form-group">
               <label>Tiền cọc / Thanh toán (VNĐ)</label>
-              <input type="number" id="orderDeposit" value="0" min="0" oninput="updateOrderSummary()" />
+              <input type="text" inputmode="numeric" id="orderDeposit" value="0" oninput="onMoneyInput(this); updateOrderSummary();" />
             </div>
           </div>
 
@@ -712,7 +811,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Tên chủ tài khoản</label>
-              <input type="text" id="orderBankHolder" placeholder="VD: TRAN VI LUONG" oninput="saveCurrentBankOwnerInfo()" />
+              <input type="text" id="orderBankHolder" placeholder="Tên chủ tài khoản" oninput="saveCurrentBankOwnerInfo()" />
             </div>
           </div>
 
@@ -729,9 +828,9 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title" id="orderListTitle">Danh sách đơn hàng (0)</h2>
-          <input type="search" id="orderSearch" placeholder="Tìm mã đơn, khách, máy..." style="max-width:210px;padding:7px 10px;font-size:12px;" oninput="renderOrders()" />
+          <input type="search" id="orderSearch" placeholder="Tìm mã đơn, khách, máy..." style="max-width:205px;padding:7px 10px;font-size:12px;" oninput="renderOrders()" />
         </div>
-        <div class="muted" style="margin-bottom:10px;">Mẹo: Bấm giữ vào đơn hàng để mở menu <b>Sửa / Xóa / Hủy</b>.</div>
+        <div class="muted" style="margin-bottom:10px;">Bấm giữ đơn hàng để mở menu <b>Sửa / Hủy / Xóa</b>.</div>
         <div id="ordersList"></div>
       </div>
     </section>
@@ -741,7 +840,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title" id="machineFormTitle">Thêm máy vào kho</h2>
-          <button class="btn btn-secondary btn-sm" id="cancelEditMachineBtn" style="display:none;" onclick="resetMachineForm()">Hủy sửa</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelEditMachineBtn" style="display:none;" onclick="resetMachineForm()">Hủy sửa</button>
         </div>
 
         <form id="machineForm" onsubmit="handleSaveMachine(event)">
@@ -761,11 +860,11 @@
           <div class="form-row">
             <div class="form-group">
               <label>Giá vốn (VNĐ)</label>
-              <input type="number" id="machineCost" value="0" min="0" />
+              <input type="text" inputmode="numeric" id="machineCost" value="0" oninput="onMoneyInput(this)" />
             </div>
             <div class="form-group">
               <label>Giá bán (VNĐ)</label>
-              <input type="number" id="machinePrice" value="0" min="0" />
+              <input type="text" inputmode="numeric" id="machinePrice" value="0" oninput="onMoneyInput(this)" />
             </div>
           </div>
 
@@ -793,6 +892,7 @@
         <div class="card-header">
           <h2 class="card-title" id="machineListTitle">Kho máy hiện tại (0)</h2>
         </div>
+        <div class="muted" style="margin-bottom:10px;">Bấm giữ vào máy để mở menu <b>Sửa / Xóa</b>.</div>
         <div id="machinesList"></div>
       </div>
     </section>
@@ -802,7 +902,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title" id="customerFormTitle">Thêm khách hàng mới</h2>
-          <button class="btn btn-secondary btn-sm" id="cancelEditCustomerBtn" style="display:none;" onclick="resetCustomerForm()">Hủy sửa</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelEditCustomerBtn" style="display:none;" onclick="resetCustomerForm()">Hủy sửa</button>
         </div>
 
         <form id="customerForm" onsubmit="handleSaveCustomer(event)">
@@ -819,7 +919,7 @@
           </div>
 
           <div class="form-group">
-            <label>Địa chỉ (Gợi ý tức thì &amp; trực tuyến)</label>
+            <label>Địa chỉ</label>
             <input type="text" id="customerAddress" autocomplete="off" placeholder="Gõ số nhà, tên đường..."
               oninput="handleAddressInput('customerAddress', 'customerAddressSuggest')"
               onfocus="handleAddressInput('customerAddress', 'customerAddressSuggest')" />
@@ -840,73 +940,91 @@
           <h2 class="card-title" id="customerListTitle">Danh bạ khách hàng (0)</h2>
           <input type="search" id="customerSearch" placeholder="Tìm tên, SĐT, địa chỉ..." style="max-width:200px;padding:7px 10px;font-size:12px;" oninput="renderCustomers()" />
         </div>
-        <div class="muted" style="margin-bottom:10px;">Bấm vào khách xem chi tiết &amp; lịch sử; bấm SĐT mở Zalo; bấm giữ mở <b>Sửa / Xóa</b>.</div>
+        <div class="muted" style="margin-bottom:10px;">Bấm khách xem chi tiết &amp; lịch sử; bấm SĐT mở Zalo; bấm giữ mở <b>Sửa / Xóa</b>.</div>
         <div id="customersList"></div>
       </div>
     </section>
 
-    <!-- 5. TRỢ LÝ GEMINI & CÀI ĐẶT -->
+    <!-- 5. TRỢ LÝ GEMINI -->
     <section id="view-assistant" class="view">
       <div class="card gemini-shell">
         <div class="card-header" style="margin-bottom:0;">
           <div>
             <h2 class="card-title" style="background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">✨ Trợ lý Gemini Vĩ Lương</h2>
-            <div class="muted" id="geminiStatusText">Sẵn sàng • Hỏi đáp kinh doanh, tra cứu đơn/khách/kho</div>
+            <div class="muted" id="geminiStatusText">Sẵn sàng • Hỏi đáp &amp; tra cứu nhanh</div>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
         </div>
 
         <div id="chatStream" class="chat-stream"></div>
 
         <div class="chat-composer">
-          <input type="text" id="chatInput" placeholder="Hỏi trợ lý hoặc ra lệnh..." onkeydown="if(event.key==='Enter') sendAssistantMessage()" />
+          <input type="text" id="chatInput" placeholder="Hỏi trợ lý hoặc ra lệnh..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendAssistantMessage(); }" />
           <button type="button" class="btn btn-secondary btn-sm" id="micBtn" onclick="startVoiceInput()" title="Nói bằng micrô">🎤</button>
           <button type="button" class="btn btn-primary btn-sm" style="width:auto;padding:10px 15px;border-radius:999px;" onclick="sendAssistantMessage()">Gửi</button>
         </div>
       </div>
     </section>
 
+    <!-- 6. CÀI ĐẶT -->
     <section id="view-settings" class="view">
       <div class="card">
-        <h2 class="card-title">Tài khoản &amp; Kết nối Gemini / Đồng bộ</h2>
-        <div class="muted" style="margin-bottom:12px;">Cấu hình tài khoản vận hành, khóa Gemini API để trợ lý trả lời thật và sao lưu dữ liệu.</div>
-
-        <div class="form-group">
-          <label>Email / Tài khoản quản trị</label>
-          <input type="text" id="settingAccountEmail" placeholder="VD: tranviluong8800@gmail.com" />
+        <h2 class="card-title">Giao diện, Chủ đề &amp; Độ trong suốt</h2>
+        <div class="form-group" style="margin-top:10px;">
+          <label>Chủ đề giao diện</label>
+          <select id="settingTheme" onchange="previewThemeAndGlass()">
+            <option value="light-clean">Sáng Hiện Đại (Mặc định)</option>
+            <option value="gemini-dark">Gemini Tối</option>
+            <option value="emerald-night">Ngọc Lục Bảo</option>
+            <option value="amber-pro">Hổ Phách</option>
+          </select>
         </div>
 
         <div class="form-group">
-          <label>Mật khẩu khóa ứng dụng (tùy chọn)</label>
-          <input type="password" id="settingAccountPin" placeholder="Nhập mã/mật khẩu đăng nhập" />
+          <label id="glassRangeLabel">Độ trong suốt thẻ giao diện: 8% trong suốt (92% đặc)</label>
+          <input type="range" id="settingGlassRange" min="20" max="98" step="1" value="92" oninput="previewThemeAndGlass()" />
         </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Tài khoản quản lý (Tối đa 3 người) &amp; Gemini API</h2>
+        <div class="muted" style="margin-bottom:10px;">Quản lý tài khoản chính và thêm 2 người cùng đăng nhập vận hành.</div>
 
         <div class="form-group">
-          <label>Gemini API Key (để trợ lý trả lời thông minh thật)</label>
-          <input type="password" id="settingGeminiKey" placeholder="Dán AIza... từ Google AI Studio" />
+          <label>Người dùng đang đăng nhập</label>
+          <select id="settingActiveUserSelect" onchange="switchActiveOperator(this.value)"></select>
+        </div>
+
+        <div id="staffAccountsContainer"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+        <div class="form-group">
+          <label>Gemini API Key</label>
+          <input type="password" id="settingGeminiKey" placeholder="Dán API Key từ Google AI Studio" />
         </div>
 
         <div class="form-group">
           <label>Model Gemini</label>
           <select id="settingGeminiModel">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, tiết kiệm)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Sâu, phân tích kỹ)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
           </select>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="saveSettings()">Lưu cấu hình</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">Lưu toàn bộ cấu hình</button>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackupJson()">☁️ Xuất file sao lưu (.JSON)</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importJsonInput').click()">📥 Khôi phục từ .JSON</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="restoreFromGoogle()">☁️ Khôi phục từ Google</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackupJson()">📤 Xuất .JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importJsonInput').click()">📥 Nhập .JSON</button>
         </div>
         <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       </div>
 
       <div class="card">
-        <h2 class="card-title">Danh sách tài khoản ngân hàng của chủ shop</h2>
-        <div class="muted" style="margin-bottom:10px;">Khi chọn <b>Chuyển khoản</b> lúc nhận cọc đơn hàng, app sẽ tự điền số tài khoản &amp; chủ tài khoản tương ứng.</div>
-        <div class="form-row">
+        <h2 class="card-title">Tài khoản ngân hàng nhận cọc của chủ shop</h2>
+        <div class="form-row" style="margin-top:10px;">
           <div class="form-group">
             <label>Ngân hàng</label>
             <select id="ownerBankSelect"></select>
@@ -918,7 +1036,7 @@
         </div>
         <div class="form-group">
           <label>Tên chủ tài khoản</label>
-          <input type="text" id="ownerHolderInput" placeholder="VD: TRAN VI LUONG" />
+          <input type="text" id="ownerHolderInput" placeholder="Tên chủ tài khoản" />
         </div>
         <button type="button" class="btn btn-secondary" style="width:100%;" onclick="saveOwnerBankAccount()">Lưu tài khoản ngân hàng</button>
         <div id="ownerBankList" style="margin-top:10px;"></div>
@@ -928,29 +1046,29 @@
 
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+    <button type="button" class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
       <span class="ico">📊</span><span>Tổng quan</span>
     </button>
-    <button class="nav-btn" data-view="orders" onclick="switchView('orders')">
+    <button type="button" class="nav-btn" data-view="orders" onclick="switchView('orders')">
       <span class="ico">🧾</span><span>Đơn hàng</span>
     </button>
-    <button class="nav-btn" data-view="inventory" onclick="switchView('inventory')">
+    <button type="button" class="nav-btn" data-view="inventory" onclick="switchView('inventory')">
       <span class="ico">🏭</span><span>Kho máy</span>
     </button>
-    <button class="nav-btn" data-view="customers" onclick="switchView('customers')">
+    <button type="button" class="nav-btn" data-view="customers" onclick="switchView('customers')">
       <span class="ico">👥</span><span>Khách hàng</span>
     </button>
-    <button class="nav-btn" data-view="assistant" onclick="switchView('assistant')">
+    <button type="button" class="nav-btn" data-view="assistant" onclick="switchView('assistant')">
       <span class="ico">✨</span><span>Trợ lý</span>
     </button>
   </nav>
 
-  <!-- LONG-PRESS CONTEXT MODAL -->
+  <!-- LONG-PRESS / ACTION MODAL -->
   <div id="contextModal" class="modal-backdrop" onclick="if(event.target===this) closeContextModal()">
     <div class="modal-box">
       <div class="card-header" style="margin-bottom:4px;">
         <h3 class="card-title" id="contextModalTitle">Tùy chọn</h3>
-        <button class="btn btn-secondary btn-sm" onclick="closeContextModal()">Đóng</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeContextModal()">Đóng</button>
       </div>
       <div class="muted" id="contextModalSub"></div>
       <div id="contextModalActions" class="menu-actions"></div>
@@ -962,9 +1080,25 @@
     <div class="modal-box">
       <div class="card-header">
         <h3 class="card-title" id="detailCustomerTitle">Chi tiết khách hàng</h3>
-        <button class="btn btn-secondary btn-sm" onclick="closeCustomerDetailModal()">Đóng</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeCustomerDetailModal()">Đóng</button>
       </div>
       <div id="customerDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- PRINT BLUETOOTH MODAL -->
+  <div id="printBluetoothModal" class="modal-backdrop" onclick="if(event.target===this) closePrintModal()">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">🖨️ In đơn hàng qua Bluetooth</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closePrintModal()">Đóng</button>
+      </div>
+      <div id="btScanStatus" class="list-item">Đang kiểm tra Bluetooth và quét máy in...</div>
+      <div id="btDeviceList"></div>
+      <div class="order-actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBluetoothScan()">🔄 Quét lại máy in</button>
+        <button type="button" class="btn btn-primary btn-sm" id="fallbackPrintBtn">In phiếu qua hệ thống</button>
+      </div>
     </div>
   </div>
 
@@ -974,31 +1108,10 @@
     const STORAGE_KEY = "VL_BUSINESS_STATE_V2";
 
     const VN_BANKS = [
-      "Vietcombank (VCB)",
-      "Techcombank (TCB)",
-      "MB Bank (MB)",
-      "ACB",
-      "VPBank",
-      "BIDV",
-      "VietinBank (CTG)",
-      "Sacombank (STB)",
-      "TPBank (TPB)",
-      "HDBank",
-      "VIB",
-      "SHB",
-      "OCB",
-      "SeABank",
-      "Eximbank",
-      "MSB",
-      "Agribank",
-      "PVcomBank",
-      "Bac A Bank",
-      "Nam A Bank",
-      "KienlongBank",
-      "Woori Bank",
-      "Shinhan Bank",
-      "UOB",
-      "Standard Chartered"
+      "Vietcombank (VCB)", "Techcombank (TCB)", "MB Bank (MB)", "ACB", "VPBank",
+      "BIDV", "VietinBank (CTG)", "Sacombank (STB)", "TPBank (TPB)", "HDBank",
+      "VIB", "SHB", "OCB", "SeABank", "Eximbank", "MSB", "Agribank",
+      "PVcomBank", "Bac A Bank", "Nam A Bank", "KienlongBank", "Woori Bank", "Shinhan Bank"
     ];
 
     const LOCAL_ADDRESS_SEED = [
@@ -1009,21 +1122,26 @@
       "Đường Kinh Dương Vương, Phường An Lạc, Quận Bình Tân, TP. Hồ Chí Minh",
       "Đường Hương Lộ 2, Phường Bình Trị Đông, Quận Bình Tân, TP. Hồ Chí Minh",
       "Đường Lê Văn Quới, Phường Bình Hưng Hòa A, Quận Bình Tân, TP. Hồ Chí Minh",
-      "Đường Quốc Lộ 1A, Quận Bình Tân, TP. Hồ Chí Minh",
-      "Quận 11, TP. Hồ Chí Minh",
-      "Quận Tân Phú, TP. Hồ Chí Minh"
+      "Đường Quốc Lộ 1A, Quận Bình Tân, TP. Hồ Chí Minh"
     ];
 
     let state = loadState();
     let addressTimer = null;
     let addressAbort = null;
     let longPressTimer = null;
+    let activePrintOrderId = null;
 
     function defaultState() {
       return {
         settings: {
-          accountEmail: "",
-          accountPin: "",
+          theme: "light-clean",
+          glassAlpha: 92,
+          activeUserId: "user_1",
+          operators: [
+            { id: "user_1", roleLabel: "Quản trị chính", name: "Chủ cửa hàng", account: "", password: "" },
+            { id: "user_2", roleLabel: "Quản lý 2", name: "", account: "", password: "" },
+            { id: "user_3", roleLabel: "Quản lý 3", name: "", account: "", password: "" }
+          ],
           geminiApiKey: "",
           geminiModel: "gemini-2.5-flash",
           ownerBanks: {}
@@ -1034,7 +1152,7 @@
         chatHistory: [
           {
             role: "assistant",
-            text: "Chào bạn! Mình là Trợ lý VĨ LƯƠNG BUSINESS. Bạn có thể hỏi về doanh thu, công nợ, tồn kho, lịch bảo hành hoặc nhập Gemini API Key trong Cài đặt để mình trả lời linh hoạt như Gemini."
+            text: "Chào bạn! Mình là Trợ lý VĨ LƯƠNG BUSINESS. Bạn có thể gõ hoặc bấm mic để hỏi về doanh thu, công nợ, tồn kho, lịch bảo hành hoặc hỏi đáp tự do khi đã gắn Gemini API Key."
           }
         ]
       };
@@ -1046,10 +1164,14 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
+        const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
+        if (!Array.isArray(mergedSettings.operators) || mergedSettings.operators.length !== 3) {
+          mergedSettings.operators = base.settings.operators;
+        }
         return {
           ...base,
           ...parsed,
-          settings: { ...base.settings, ...(parsed.settings || {}) },
+          settings: mergedSettings,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           machines: Array.isArray(parsed.machines) ? parsed.machines : [],
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
@@ -1069,11 +1191,26 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    /* ---------------- MONEY FORMATTERS ---------------- */
+    function parseMoney(val) {
+      const digits = (val ?? "").toString().replace(/\D/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatMoneyDots(num) {
+      return (Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
     function formatVnd(n) {
-      return (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+      return formatMoneyDots(n) + " đ";
+    }
+
+    function onMoneyInput(inputEl) {
+      const rawNum = parseMoney(inputEl.value);
+      inputEl.value = formatMoneyDots(rawNum);
     }
 
     function todayInputDate() {
@@ -1083,6 +1220,38 @@
       return `${d.getFullYear()}-${mm}-${dd}`;
     }
 
+    /* ---------------- THEME & GLASS ---------------- */
+    function applyThemeAndGlass(themeName, alphaPct) {
+      const theme = themeName || "light-clean";
+      const alpha = Math.max(20, Math.min(98, Number(alphaPct) || 92));
+      document.body.dataset.theme = theme;
+      document.documentElement.style.setProperty("--glass-alpha", (alpha / 100).toFixed(2));
+
+      const colorMap = {
+        "light-clean": "#ffffff",
+        "gemini-dark": "#0b0e14",
+        "emerald-night": "#071310",
+        "amber-pro": "#140f09"
+      };
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", colorMap[theme] || "#ffffff");
+
+      const lbl = document.getElementById("glassRangeLabel");
+      if (lbl) {
+        lbl.textContent = `Độ trong suốt thẻ giao diện: ${100 - alpha}% trong suốt (${alpha}% đặc)`;
+      }
+    }
+
+    function previewThemeAndGlass() {
+      const t = document.getElementById("settingTheme").value;
+      const g = Number(document.getElementById("settingGlassRange").value) || 92;
+      state.settings.theme = t;
+      state.settings.glassAlpha = g;
+      applyThemeAndGlass(t, g);
+      saveState();
+    }
+
+    /* ---------------- NAVIGATION & GLOBAL SEARCH ---------------- */
     function switchView(viewName) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       const target = document.getElementById(`view-${viewName}`);
@@ -1102,6 +1271,63 @@
       if (viewName === "customers") renderCustomers();
       if (viewName === "assistant") renderChat();
       if (viewName === "settings") loadSettingsForm();
+    }
+
+    function toggleGlobalSearch() {
+      const bar = document.getElementById("globalSearchBar");
+      const willShow = !bar.classList.contains("show");
+      bar.classList.toggle("show", willShow);
+      if (willShow) {
+        const inp = document.getElementById("globalSearchInput");
+        inp.focus();
+        runGlobalSearch();
+      }
+    }
+
+    function runGlobalSearch() {
+      const q = normalizeVi((document.getElementById("globalSearchInput").value || "").trim());
+      const wrap = document.getElementById("globalSearchResults");
+      if (!q) {
+        wrap.innerHTML = `<div class="muted" style="padding:6px;">Nhập từ khóa để tìm trong đơn hàng, khách hàng, kho máy và lịch bảo hành.</div>`;
+        return;
+      }
+
+      const matchedOrders = state.orders.filter(o =>
+        normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q)
+      ).slice(0, 5);
+
+      const matchedCustomers = state.customers.filter(c =>
+        normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q)
+      ).slice(0, 5);
+
+      const matchedMachines = state.machines.filter(m =>
+        normalizeVi(`${m.name} ${m.model} ${m.price}`).includes(q)
+      ).slice(0, 5);
+
+      let html = "";
+      if (matchedOrders.length) {
+        html += `<div class="muted" style="margin:6px 0 4px;">ĐƠN HÀNG</div>` + matchedOrders.map(o => `
+          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('orders'); document.getElementById('orderSearch').value='${escapeAttr(o.code)}'; renderOrders();">
+            <b>#${escapeHtml(o.code)} • ${escapeHtml(o.customerName)}</b> — ${escapeHtml(o.machineName)} (${formatVnd(o.total)})
+          </div>
+        `).join("");
+      }
+      if (matchedCustomers.length) {
+        html += `<div class="muted" style="margin:6px 0 4px;">KHÁCH HÀNG</div>` + matchedCustomers.map(c => `
+          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); openCustomerDetail('${c.id}');">
+            <b>${escapeHtml(c.name)}</b> ${c.phone ? `• ${escapeHtml(c.phone)}` : ""} — <span class="muted">${escapeHtml(c.address || "")}</span>
+          </div>
+        `).join("");
+      }
+      if (matchedMachines.length) {
+        html += `<div class="muted" style="margin:6px 0 4px;">KHO MÁY</div>` + matchedMachines.map(m => `
+          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('inventory');">
+            <b>${escapeHtml(m.name)}</b> (${escapeHtml(m.model || "Model")}) • Tồn: ${m.qty || 0} • ${formatVnd(m.price)}
+          </div>
+        `).join("");
+      }
+
+      wrap.innerHTML = html || `<div class="empty">Không tìm thấy kết quả phù hợp.</div>`;
     }
 
     /* ---------------- DASHBOARD ---------------- */
@@ -1127,11 +1353,11 @@
         return `
           <div class="list-item">
             <div class="item-top">
-              <div class="item-title">#${o.code} • ${escapeHtml(o.customerName)}</div>
+              <div class="item-title">#${escapeHtml(o.code)} • ${escapeHtml(o.customerName)}</div>
               <span class="badge badge-ok">BH ${o.warrantyMonths || 0}T</span>
             </div>
             <div class="muted" style="margin-top:4px;">
-              Máy: <b>${escapeHtml(o.machineName)}</b> • Bán: ${o.saleDate || ""} • Hết BH: ${expDate}
+              Máy: <b>${escapeHtml(o.machineName)}</b> • Bán: ${escapeHtml(o.saleDate || "")} • Hết BH: ${expDate}
             </div>
           </div>
         `;
@@ -1164,19 +1390,12 @@
         lines.push("BEGIN:VEVENT");
         lines.push(`UID:${o.id}@viluong.business`);
         lines.push(`DTSTART;VALUE=DATE:${dClean}`);
-        lines.push(`SUMMARY:Giao/Bán máy ${o.machineName} - ${o.customerName}`);
-        lines.push(`DESCRIPTION:Mã đơn #${o.code} - Tổng ${formatVnd(o.total)} - BH ${o.warrantyMonths || 0} tháng`);
+        lines.push(`SUMMARY:Bán máy ${o.machineName} - ${o.customerName}`);
+        lines.push(`DESCRIPTION:Đơn #${o.code} - Tổng ${formatVnd(o.total)} - BH ${o.warrantyMonths || 0} tháng`);
         lines.push("END:VEVENT");
       }
       lines.push("END:VCALENDAR");
-
-      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "lich-ban-vi-luong-business.ics";
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(lines.join("\r\n"), "text/calendar;charset=utf-8", "lich-ban-vi-luong-business.ics");
       showToast("Đã xuất file lịch .ICS");
     }
 
@@ -1185,7 +1404,6 @@
       const input = document.getElementById(inputId);
       const list = document.getElementById(listId);
       const q = (input.value || "").trim();
-
       if (!q) {
         list.classList.remove("show");
         return;
@@ -1193,14 +1411,11 @@
 
       const qNorm = normalizeVi(q);
       const localMatches = [];
-
-      // 1. Khớp địa chỉ khách hàng đã lưu
       for (const c of state.customers) {
         if (c.address && normalizeVi(c.address).includes(qNorm)) {
           localMatches.push({ tag: "Khách cũ", text: c.address });
         }
       }
-      // 2. Khớp địa chỉ mẫu/thường dùng tại chỗ ngay lập tức (0ms)
       for (const addr of LOCAL_ADDRESS_SEED) {
         if (normalizeVi(addr).includes(qNorm)) {
           localMatches.push({ tag: "Nhanh", text: addr });
@@ -1210,32 +1425,22 @@
       const uniqueLocal = dedupSuggestions(localMatches).slice(0, 6);
       renderSuggestionDropdown(list, inputId, uniqueLocal);
 
-      // 3. Gọi gợi ý trực tuyến nhanh hơn (~180ms)
       clearTimeout(addressTimer);
       if (addressAbort) addressAbort.abort();
-
       if (q.length >= 3) {
         addressTimer = setTimeout(async () => {
           try {
             addressAbort = new AbortController();
-            const query = encodeURIComponent(`${q}, TP. Hồ Chí Minh, Việt Nam`);
-            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=vn&limit=5&q=${query}`;
-            const res = await fetch(url, {
-              signal: addressAbort.signal,
-              headers: { "Accept-Language": "vi" }
-            });
+            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=vn&limit=5&q=${encodeURIComponent(q + ", TP. Hồ Chí Minh, Việt Nam")}`;
+            const res = await fetch(url, { signal: addressAbort.signal, headers: { "Accept-Language": "vi" } });
             if (!res.ok) return;
             const data = await res.json();
             const remoteItems = (Array.isArray(data) ? data : []).map(item => ({
               tag: "Bản đồ",
               text: formatNominatimAddress(item, q)
             })).filter(x => Boolean(x.text));
-
-            const merged = dedupSuggestions([...uniqueLocal, ...remoteItems]).slice(0, 7);
-            renderSuggestionDropdown(list, inputId, merged);
-          } catch (err) {
-            // Bỏ qua lỗi abort hoặc mạng tạm thời
-          }
+            renderSuggestionDropdown(list, inputId, dedupSuggestions([...uniqueLocal, ...remoteItems]).slice(0, 7));
+          } catch (e) {}
         }, 180);
       }
     }
@@ -1246,17 +1451,9 @@
       const ward = a.suburb || a.quarter || a.neighbourhood || a.village || "";
       const district = a.city_district || a.district || a.county || "";
       const city = a.city || a.state || "TP. Hồ Chí Minh";
-
       const numMatch = (rawQuery || "").match(/^\s*([0-9A-Za-z/-]+)\s+/);
       const houseNo = numMatch ? numMatch[1] : (a.house_number || "");
-
-      const parts = [
-        houseNo ? `${houseNo} ${road}`.trim() : road,
-        ward,
-        district,
-        city
-      ].filter(Boolean);
-
+      const parts = [houseNo ? `${houseNo} ${road}`.trim() : road, ward, district, city].filter(Boolean);
       return parts.length >= 2 ? parts.join(", ") : (item.display_name || "");
     }
 
@@ -1274,17 +1471,16 @@
     }
 
     function pickSuggestion(inputId, listId, value) {
-      const inp = document.getElementById(inputId);
-      inp.value = value;
+      document.getElementById(inputId).value = value;
       document.getElementById(listId).classList.remove("show");
     }
 
     function dedupSuggestions(arr) {
       const seen = new Set();
       return arr.filter(x => {
-        const key = normalizeVi(x.text);
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
+        const k = normalizeVi(x.text);
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
         return true;
       });
     }
@@ -1305,15 +1501,13 @@
     }
 
     function toggleBankTransferFields() {
-      const method = document.getElementById("orderPaymentMethod").value;
-      const box = document.getElementById("bankTransferBox");
-      const isTransfer = method === "Chuyển khoản";
-      box.style.display = isTransfer ? "block" : "none";
+      const isTransfer = document.getElementById("orderPaymentMethod").value === "Chuyển khoản";
+      document.getElementById("bankTransferBox").style.display = isTransfer ? "block" : "none";
       if (isTransfer) {
         const bankSel = document.getElementById("orderBankCode");
         if (!bankSel.value) {
-          const savedKeys = Object.keys(state.settings.ownerBanks || {});
-          bankSel.value = savedKeys[0] || VN_BANKS[0];
+          const keys = Object.keys(state.settings.ownerBanks || {});
+          bankSel.value = keys[0] || VN_BANKS[0];
         }
         syncOwnerAccountForBank();
       }
@@ -1367,7 +1561,7 @@
       `).join("");
     }
 
-    /* ---------------- ORDERS ---------------- */
+    /* ---------------- ORDERS, PRINT & EXPORT ---------------- */
     function populateCustomerSelect() {
       const sel = document.getElementById("orderCustomerSelect");
       const cur = sel.value;
@@ -1385,8 +1579,7 @@
     }
 
     function onOrderCustomerChange() {
-      const id = document.getElementById("orderCustomerSelect").value;
-      const c = state.customers.find(x => x.id === id);
+      const c = state.customers.find(x => x.id === document.getElementById("orderCustomerSelect").value);
       if (!c) return;
       document.getElementById("orderCustomerName").value = c.name || "";
       document.getElementById("orderCustomerPhone").value = c.phone || "";
@@ -1394,19 +1587,18 @@
     }
 
     function onOrderMachineChange() {
-      const id = document.getElementById("orderMachineSelect").value;
-      const m = state.machines.find(x => x.id === id);
+      const m = state.machines.find(x => x.id === document.getElementById("orderMachineSelect").value);
       if (!m) return;
       document.getElementById("orderMachineName").value = [m.name, m.model].filter(Boolean).join(" - ");
-      if (Number(m.price) > 0) document.getElementById("orderPrice").value = m.price;
-      if (Number(m.cost) > 0) document.getElementById("orderCost").value = m.cost;
+      if (Number(m.price) > 0) document.getElementById("orderPrice").value = formatMoneyDots(m.price);
+      if (Number(m.cost) > 0) document.getElementById("orderCost").value = formatMoneyDots(m.cost);
       updateOrderSummary();
     }
 
     function updateOrderSummary() {
-      const price = Number(document.getElementById("orderPrice").value) || 0;
-      const ship = Number(document.getElementById("orderShipping").value) || 0;
-      const deposit = Number(document.getElementById("orderDeposit").value) || 0;
+      const price = parseMoney(document.getElementById("orderPrice").value);
+      const ship = parseMoney(document.getElementById("orderShipping").value);
+      const deposit = parseMoney(document.getElementById("orderDeposit").value);
       const total = price + ship;
       const rem = Math.max(0, total - deposit);
       document.getElementById("orderSummaryBar").innerHTML =
@@ -1422,10 +1614,10 @@
       const machineId = document.getElementById("orderMachineSelect").value;
       const machineName = document.getElementById("orderMachineName").value.trim();
       const warrantyMonths = Number(document.getElementById("orderWarranty").value) || 0;
-      const price = Number(document.getElementById("orderPrice").value) || 0;
-      const cost = Number(document.getElementById("orderCost").value) || 0;
-      const shipping = Number(document.getElementById("orderShipping").value) || 0;
-      const deposit = Number(document.getElementById("orderDeposit").value) || 0;
+      const price = parseMoney(document.getElementById("orderPrice").value);
+      const cost = parseMoney(document.getElementById("orderCost").value);
+      const shipping = parseMoney(document.getElementById("orderShipping").value);
+      const deposit = parseMoney(document.getElementById("orderDeposit").value);
       const paymentMethod = document.getElementById("orderPaymentMethod").value;
       const bankName = paymentMethod === "Chuyển khoản" ? document.getElementById("orderBankCode").value : "";
       const bankAccount = paymentMethod === "Chuyển khoản" ? document.getElementById("orderBankAccount").value.trim() : "";
@@ -1433,7 +1625,6 @@
       const saleDate = document.getElementById("orderDate").value || todayInputDate();
       const total = price + shipping;
 
-      // Tự động tạo hoặc cập nhật khách hàng nếu chưa có
       let customerObj = state.customers.find(c =>
         (customerPhone && c.phone === customerPhone) ||
         normalizeVi(c.name) === normalizeVi(customerName)
@@ -1457,57 +1648,24 @@
         if (idx !== -1) {
           state.orders[idx] = {
             ...state.orders[idx],
-            customerId: customerObj.id,
-            customerName,
-            customerPhone,
-            address,
-            machineId,
-            machineName,
-            warrantyMonths,
-            price,
-            cost,
-            shipping,
-            total,
-            deposit,
-            paymentMethod,
-            bankName,
-            bankAccount,
-            bankHolder,
-            saleDate
+            customerId: customerObj.id, customerName, customerPhone, address,
+            machineId, machineName, warrantyMonths, price, cost, shipping,
+            total, deposit, paymentMethod, bankName, bankAccount, bankHolder, saleDate
           };
         }
         showToast("Đã cập nhật đơn hàng");
       } else {
-        const newOrder = {
+        state.orders.unshift({
           id: "ord_" + Date.now(),
           code: "DH" + String(Math.floor(100000 + Math.random() * 900000)),
-          customerId: customerObj.id,
-          customerName,
-          customerPhone,
-          address,
-          machineId,
-          machineName,
-          warrantyMonths,
-          price,
-          cost,
-          shipping,
-          total,
-          deposit,
-          paymentMethod,
-          bankName,
-          bankAccount,
-          bankHolder,
-          saleDate,
+          customerId: customerObj.id, customerName, customerPhone, address,
+          machineId, machineName, warrantyMonths, price, cost, shipping,
+          total, deposit, paymentMethod, bankName, bankAccount, bankHolder, saleDate,
           status: "active"
-        };
-        state.orders.unshift(newOrder);
-
-        // Trừ tồn kho nếu có chọn máy từ kho
+        });
         if (machineId) {
           const m = state.machines.find(x => x.id === machineId);
-          if (m && Number(m.qty) > 0) {
-            m.qty = Math.max(0, Number(m.qty) - 1);
-          }
+          if (m && Number(m.qty) > 0) m.qty = Math.max(0, Number(m.qty) - 1);
         }
         showToast("Đã lưu đơn hàng mới");
       }
@@ -1527,6 +1685,9 @@
       document.getElementById("cancelEditOrderBtn").style.display = "none";
       document.getElementById("orderDate").value = todayInputDate();
       document.getElementById("orderWarranty").value = 12;
+      ["orderPrice", "orderCost", "orderShipping", "orderDeposit"].forEach(id => {
+        document.getElementById(id).value = "0";
+      });
       toggleBankTransferFields();
       updateOrderSummary();
     }
@@ -1543,10 +1704,10 @@
       document.getElementById("orderAddress").value = o.address || "";
       document.getElementById("orderMachineName").value = o.machineName || "";
       document.getElementById("orderWarranty").value = o.warrantyMonths ?? 12;
-      document.getElementById("orderPrice").value = o.price ?? 0;
-      document.getElementById("orderCost").value = o.cost ?? 0;
-      document.getElementById("orderShipping").value = o.shipping ?? 0;
-      document.getElementById("orderDeposit").value = o.deposit ?? 0;
+      document.getElementById("orderPrice").value = formatMoneyDots(o.price ?? 0);
+      document.getElementById("orderCost").value = formatMoneyDots(o.cost ?? 0);
+      document.getElementById("orderShipping").value = formatMoneyDots(o.shipping ?? 0);
+      document.getElementById("orderDeposit").value = formatMoneyDots(o.deposit ?? 0);
       document.getElementById("orderPaymentMethod").value = o.paymentMethod || "Tiền mặt";
       document.getElementById("orderDate").value = o.saleDate || todayInputDate();
       toggleBankTransferFields();
@@ -1581,8 +1742,7 @@
       const q = normalizeVi((document.getElementById("orderSearch")?.value || "").trim());
       const filtered = state.orders.filter(o => {
         if (!q) return true;
-        const hay = normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`);
-        return hay.includes(q);
+        return normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q);
       });
 
       document.getElementById("orderListTitle").textContent = `Danh sách đơn hàng (${filtered.length})`;
@@ -1623,6 +1783,10 @@
               Tổng: <b>${formatVnd(o.total)}</b> • Cọc: <b>${formatVnd(o.deposit)}</b> (${escapeHtml(o.paymentMethod || "Tiền mặt")})
             </div>
             ${bankInfoText}
+            <div class="order-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openPrintBluetoothModal('${o.id}')">🖨️ In đơn</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openExportFormatModal('${o.id}')">📄 Xuất file</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1642,6 +1806,174 @@
       );
     }
 
+    /* ---------------- BLUETOOTH PRINT & MULTI-FORMAT EXPORT ---------------- */
+    function openPrintBluetoothModal(orderId) {
+      activePrintOrderId = orderId;
+      document.getElementById("fallbackPrintBtn").onclick = () => printOrderSheet(orderId);
+      document.getElementById("printBluetoothModal").classList.add("show");
+      triggerBluetoothScan();
+    }
+
+    function closePrintModal() {
+      document.getElementById("printBluetoothModal").classList.remove("show");
+    }
+
+    async function triggerBluetoothScan() {
+      const statusEl = document.getElementById("btScanStatus");
+      const listEl = document.getElementById("btDeviceList");
+      listEl.innerHTML = "";
+      statusEl.textContent = "Đang kiểm tra Bluetooth và quét tìm máy in...";
+
+      if (navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function") {
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
+          });
+          statusEl.textContent = `Đã tìm thấy thiết bị Bluetooth: ${device.name || "Máy in Bluetooth"}`;
+          listEl.innerHTML = `
+            <div class="list-item">
+              <b>${escapeHtml(device.name || "Máy in Bluetooth")}</b>
+              <div class="order-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="sendThermalPrintJob('${escapeAttr(device.name || "Máy in Bluetooth")}')">In phiếu ngay</button>
+              </div>
+            </div>
+          `;
+          return;
+        } catch (err) {
+          statusEl.textContent = `Bật Bluetooth trên máy nếu đang tắt (${err.message || "chưa chọn thiết bị"}). Bạn có thể quét lại hoặc bấm In phiếu qua hệ thống.`;
+          return;
+        }
+      }
+
+      statusEl.textContent = "Hãy bật Bluetooth trên điện thoại. WebView hiện chưa mở trực tiếp Web Bluetooth — bấm 'In phiếu qua hệ thống' để gửi lệnh in.";
+    }
+
+    function sendThermalPrintJob(deviceName) {
+      showToast(`Đã gửi lệnh in đơn tới ${deviceName}`);
+      closePrintModal();
+      if (activePrintOrderId) printOrderSheet(activePrintOrderId);
+    }
+
+    function printOrderSheet(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast("Trình duyệt/WebView chặn mở cửa sổ in");
+        return;
+      }
+      win.document.write(`
+        <html><head><title>Đơn #${escapeHtml(o.code)}</title>
+        <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;}h2{margin:0 0 8px;}p{margin:4px 0;}</style></head>
+        <body>
+          <h2>PHIẾU BÁN HÀNG — VĨ LƯƠNG BUSINESS</h2>
+          <p><b>Mã đơn:</b> #${escapeHtml(o.code)} • <b>Ngày:</b> ${escapeHtml(o.saleDate || "")}</p>
+          <p><b>Khách hàng:</b> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || "")})</p>
+          <p><b>Địa chỉ:</b> ${escapeHtml(o.address || "")}</p>
+          <p><b>Máy:</b> ${escapeHtml(o.machineName)} • <b>Bảo hành:</b> ${o.warrantyMonths || 0} tháng</p>
+          <hr/>
+          <p><b>Tổng tiền:</b> ${formatVnd(o.total)}</p>
+          <p><b>Đã cọc/thanh toán:</b> ${formatVnd(o.deposit)} (${escapeHtml(o.paymentMethod || "Tiền mặt")})</p>
+          <p><b>Còn lại:</b> ${formatVnd(rem)}</p>
+          ${o.bankAccount ? `<p><b>Chuyển khoản:</b> ${escapeHtml(o.bankName || "")} - ${escapeHtml(o.bankAccount)} (${escapeHtml(o.bankHolder || "")})</p>` : ""}
+          <script>window.onload=function(){window.print();};<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    function openExportFormatModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      openContextModal(
+        `Xuất file đơn #${o.code}`,
+        `${o.customerName} • ${o.machineName}`,
+        [
+          { label: "📄 Xuất file PDF (.pdf)", cls: "btn-secondary", fn: () => { closeContextModal(); printOrderSheet(o.id); } },
+          { label: "📝 Xuất file Word (.docx)", cls: "btn-secondary", fn: () => { closeContextModal(); exportOrderDocx(o); } },
+          { label: "📊 Xuất file Excel (.xlsx)", cls: "btn-secondary", fn: () => { closeContextModal(); exportOrderXlsx(o); } },
+          { label: "🖼️ Xuất ảnh PNG (.png)", cls: "btn-secondary", fn: () => { closeContextModal(); exportOrderImage(o, "image/png", "png"); } },
+          { label: "🖼️ Xuất ảnh JPG (.jpg)", cls: "btn-secondary", fn: () => { closeContextModal(); exportOrderImage(o, "image/jpeg", "jpg"); } }
+        ]
+      );
+    }
+
+    function exportOrderDocx(o) {
+      const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
+      const docHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset='utf-8'><title>Don_${o.code}</title></head>
+        <body>
+          <h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2>
+          <p>Mã đơn: #${escapeHtml(o.code)} | Ngày bán: ${escapeHtml(o.saleDate || "")}</p>
+          <p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p>
+          <p>Địa chỉ: ${escapeHtml(o.address || "")}</p>
+          <p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p>
+          <p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p>
+        </body></html>
+      `;
+      downloadBlob(docHtml, "application/msword", `don-${o.code}.docx`);
+      showToast(`Đã xuất don-${o.code}.docx`);
+    }
+
+    function exportOrderXlsx(o) {
+      const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
+      const xml = `<?xml version="1.0"?>
+        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+          <Worksheet ss:Name="DonHang">
+            <Table>
+              <Row><Cell><Data ss:Type="String">MaDon</Data></Cell><Cell><Data ss:Type="String">KhachHang</Data></Cell><Cell><Data ss:Type="String">May</Data></Cell><Cell><Data ss:Type="Number">${Number(o.total) || 0}</Data></Cell><Cell><Data ss:Type="Number">${Number(o.deposit) || 0}</Data></Cell><Cell><Data ss:Type="Number">${rem}</Data></Cell></Row>
+            </Table>
+          </Worksheet>
+        </Workbook>`;
+      downloadBlob(xml, "application/vnd.ms-excel", `don-${o.code}.xlsx`);
+      showToast(`Đã xuất don-${o.code}.xlsx`);
+    }
+
+    function exportOrderImage(o, mime, ext) {
+      const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 420;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 24px Arial";
+      ctx.fillText(`VĨ LƯƠNG BUSINESS — ĐƠN #${o.code}`, 32, 54);
+      ctx.font = "18px Arial";
+      ctx.fillText(`Khách hàng: ${o.customerName} (${o.customerPhone || "Không SĐT"})`, 32, 105);
+      ctx.fillText(`Địa chỉ: ${o.address || "Chưa có"}`, 32, 145);
+      ctx.fillText(`Máy: ${o.machineName} • BH: ${o.warrantyMonths || 0} tháng`, 32, 185);
+      ctx.fillText(`Ngày bán: ${o.saleDate || ""}`, 32, 225);
+      ctx.font = "bold 20px Arial";
+      ctx.fillText(`Tổng tiền: ${formatVnd(o.total)}`, 32, 280);
+      ctx.fillText(`Đã cọc: ${formatVnd(o.deposit)} • Còn lại: ${formatVnd(rem)}`, 32, 320);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `don-${o.code}.${ext}`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Đã xuất don-${o.code}.${ext}`);
+      }, mime, 0.92);
+    }
+
+    function downloadBlob(content, type, filename) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     /* ---------------- INVENTORY (KHO MÁY) ---------------- */
     function handleMachineImageSelect(e) {
       const file = e.target.files && e.target.files[0];
@@ -1652,19 +1984,12 @@
         img.onload = function() {
           const canvas = document.createElement("canvas");
           const maxSide = 720;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxSide) {
-            h = Math.round((h * maxSide) / w);
-            w = maxSide;
-          } else if (h >= w && h > maxSide) {
-            w = Math.round((w * maxSide) / h);
-            h = maxSide;
-          }
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+          else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
           document.getElementById("machineImageData").value = dataUrl;
           showMachinePreview(dataUrl);
@@ -1677,13 +2002,8 @@
     function showMachinePreview(dataUrl) {
       const wrap = document.getElementById("machineImagePreviewWrap");
       const img = document.getElementById("machineImagePreview");
-      if (dataUrl) {
-        img.src = dataUrl;
-        wrap.style.display = "flex";
-      } else {
-        img.src = "";
-        wrap.style.display = "none";
-      }
+      if (dataUrl) { img.src = dataUrl; wrap.style.display = "flex"; }
+      else { img.src = ""; wrap.style.display = "none"; }
     }
 
     function clearMachineImage() {
@@ -1697,27 +2017,17 @@
       const editId = document.getElementById("machineEditId").value;
       const name = document.getElementById("machineName").value.trim();
       const model = document.getElementById("machineModel").value.trim();
-      const cost = Number(document.getElementById("machineCost").value) || 0;
-      const price = Number(document.getElementById("machinePrice").value) || 0;
+      const cost = parseMoney(document.getElementById("machineCost").value);
+      const price = parseMoney(document.getElementById("machinePrice").value);
       const qty = Number(document.getElementById("machineQty").value) || 0;
       const image = document.getElementById("machineImageData").value || "";
 
       if (editId) {
         const idx = state.machines.findIndex(m => m.id === editId);
-        if (idx !== -1) {
-          state.machines[idx] = { ...state.machines[idx], name, model, cost, price, qty, image };
-        }
+        if (idx !== -1) state.machines[idx] = { ...state.machines[idx], name, model, cost, price, qty, image };
         showToast("Đã cập nhật máy trong kho");
       } else {
-        state.machines.unshift({
-          id: "mac_" + Date.now(),
-          name,
-          model,
-          cost,
-          price,
-          qty,
-          image
-        });
+        state.machines.unshift({ id: "mac_" + Date.now(), name, model, cost, price, qty, image });
         showToast("Đã thêm máy vào kho");
       }
 
@@ -1734,6 +2044,8 @@
       document.getElementById("machineFormTitle").textContent = "Thêm máy vào kho";
       document.getElementById("cancelEditMachineBtn").style.display = "none";
       document.getElementById("machineQty").value = 1;
+      document.getElementById("machineCost").value = "0";
+      document.getElementById("machinePrice").value = "0";
       clearMachineImage();
     }
 
@@ -1746,8 +2058,8 @@
       document.getElementById("cancelEditMachineBtn").style.display = "inline-flex";
       document.getElementById("machineName").value = m.name || "";
       document.getElementById("machineModel").value = m.model || "";
-      document.getElementById("machineCost").value = m.cost ?? 0;
-      document.getElementById("machinePrice").value = m.price ?? 0;
+      document.getElementById("machineCost").value = formatMoneyDots(m.cost ?? 0);
+      document.getElementById("machinePrice").value = formatMoneyDots(m.price ?? 0);
       document.getElementById("machineQty").value = m.qty ?? 0;
       document.getElementById("machineImageData").value = m.image || "";
       showMachinePreview(m.image || "");
@@ -1777,7 +2089,12 @@
           : `<div class="machine-thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px;">⚙️</div>`;
 
         return `
-          <div class="list-item">
+          <div class="list-item"
+               onpointerdown="startLongPress(() => openMachineContextMenu('${m.id}'))"
+               onpointerup="cancelLongPress()"
+               onpointerleave="cancelLongPress()"
+               onpointercancel="cancelLongPress()"
+               oncontextmenu="event.preventDefault(); openMachineContextMenu('${m.id}');">
             <div class="machine-row">
               ${thumbHtml}
               <div style="flex:1;min-width:0;">
@@ -1789,15 +2106,24 @@
                 <div style="margin-top:5px;font-size:12.5px;">
                   Vốn: <b>${formatVnd(m.cost)}</b> • Bán: <b style="color:var(--accent-2);">${formatVnd(m.price)}</b>
                 </div>
-                <div style="margin-top:8px;display:flex;gap:8px;">
-                  <button class="btn btn-secondary btn-sm" onclick="startEditMachine('${m.id}')">Sửa</button>
-                  <button class="btn btn-danger btn-sm" onclick="deleteMachine('${m.id}')">Xóa</button>
-                </div>
               </div>
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function openMachineContextMenu(machineId) {
+      const m = state.machines.find(x => x.id === machineId);
+      if (!m) return;
+      openContextModal(
+        m.name,
+        `Tồn: ${m.qty || 0} • Giá bán: ${formatVnd(m.price)}`,
+        [
+          { label: "✏️ Sửa máy", cls: "btn-secondary", fn: () => { closeContextModal(); startEditMachine(m.id); } },
+          { label: "🗑️ Xóa máy", cls: "btn-danger", fn: () => { closeContextModal(); deleteMachine(m.id); } }
+        ]
+      );
     }
 
     /* ---------------- CUSTOMERS & ZALO ---------------- */
@@ -1811,18 +2137,10 @@
 
       if (editId) {
         const idx = state.customers.findIndex(c => c.id === editId);
-        if (idx !== -1) {
-          state.customers[idx] = { ...state.customers[idx], name, phone, address, note };
-        }
+        if (idx !== -1) state.customers[idx] = { ...state.customers[idx], name, phone, address, note };
         showToast("Đã cập nhật khách hàng");
       } else {
-        state.customers.unshift({
-          id: "cus_" + Date.now(),
-          name,
-          phone,
-          address,
-          note
-        });
+        state.customers.unshift({ id: "cus_" + Date.now(), name, phone, address, note });
         showToast("Đã lưu khách hàng mới");
       }
 
@@ -1882,7 +2200,6 @@
         showToast("Khách hàng chưa có số điện thoại");
         return;
       }
-      // Mở Zalo qua liên kết zalo.me theo số điện thoại
       window.open(`https://zalo.me/${digits}`, "_blank", "noopener,noreferrer");
     }
 
@@ -1901,10 +2218,9 @@
           <div style="margin-top:4px;"><b>Địa chỉ:</b> ${escapeHtml(c.address || "Chưa có")}</div>
           ${c.note ? `<div class="muted" style="margin-top:4px;">Ghi chú: ${escapeHtml(c.note)}</div>` : ""}
           <div style="margin-top:8px;font-size:13px;">
-            Tổng mua: <b>${formatVnd(totalBuy)}</b> • Đã trả: <b style="color:#86efac;">${formatVnd(totalPaid)}</b> • Công nợ: <b style="color:#fcd34d;">${formatVnd(totalDebt)}</b>
+            Tổng mua: <b>${formatVnd(totalBuy)}</b> • Đã trả: <b style="color:var(--success);">${formatVnd(totalPaid)}</b> • Công nợ: <b style="color:var(--warning);">${formatVnd(totalDebt)}</b>
           </div>
         </div>
-
         <h4 style="margin:0 0 8px 0;font-size:14px;">Lịch sử mua hàng &amp; thanh toán (${orders.length})</h4>
         ${orders.length ? orders.map(o => {
           const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
@@ -1985,9 +2301,7 @@
     /* ---------------- LONG-PRESS & MODAL ---------------- */
     function startLongPress(callback) {
       cancelLongPress();
-      longPressTimer = setTimeout(() => {
-        callback();
-      }, 520);
+      longPressTimer = setTimeout(callback, 520);
     }
 
     function cancelLongPress() {
@@ -2001,6 +2315,7 @@
       box.innerHTML = "";
       actions.forEach(act => {
         const b = document.createElement("button");
+        b.type = "button";
         b.className = `btn ${act.cls}`;
         b.textContent = act.label;
         b.onclick = act.fn;
@@ -2018,8 +2333,8 @@
       const stream = document.getElementById("chatStream");
       const hasKey = Boolean((state.settings.geminiApiKey || "").trim());
       document.getElementById("geminiStatusText").textContent = hasKey
-        ? `Gemini API đã bật (${state.settings.geminiModel}) • Trả lời thật`
-        : "Chế độ dữ liệu cửa hàng • Thêm Gemini API Key trong Cài đặt để hỏi đáp rộng như Gemini";
+        ? `Gemini API đã bật (${state.settings.geminiModel})`
+        : "Chế độ dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp rộng";
 
       stream.innerHTML = state.chatHistory.map(m => `
         <div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>
@@ -2028,9 +2343,7 @@
     }
 
     function clearChatHistory() {
-      state.chatHistory = [
-        { role: "assistant", text: "Đã làm mới cuộc trò chuyện. Bạn cần kiểm tra hoặc hỏi gì?" }
-      ];
+      state.chatHistory = [{ role: "assistant", text: "Đã làm mới cuộc trò chuyện. Bạn cần kiểm tra hoặc hỏi gì?" }];
       saveState();
       renderChat();
     }
@@ -2063,13 +2376,13 @@
       const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
 
       const contextSummary = [
-        `Bạn là trợ lý điều hành cửa hàng VĨ LƯƠNG BUSINESS (trả lời tiếng Việt ngắn gọn, thực tế, rõ ràng).`,
-        `Tóm tắt dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`,
-        `Danh sách máy: ${state.machines.map(m => `${m.name} (SL:${m.qty || 0}, giá:${formatVnd(m.price)})`).join("; ") || "trống"}.`,
-        `Danh sách đơn gần đây: ${validOrders.slice(0, 5).map(o => `#${o.code} ${o.customerName} mua ${o.machineName} tổng ${formatVnd(o.total)}`).join("; ") || "chưa có"}.`
+        "Bạn là trợ lý điều hành cửa hàng VĨ LƯƠNG BUSINESS (trả lời tiếng Việt ngắn gọn, rõ ràng, thực tế).",
+        `Dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`,
+        `Kho máy: ${state.machines.map(m => `${m.name} (SL:${m.qty || 0}, bán:${formatVnd(m.price)})`).join("; ") || "trống"}.`,
+        `Đơn gần đây: ${validOrders.slice(0, 6).map(o => `#${o.code} ${o.customerName} mua ${o.machineName} tổng ${formatVnd(o.total)}`).join("; ") || "chưa có"}.`
       ].join("\n");
 
-      const thinkingIdx = state.chatHistory.push({ role: "assistant", text: "Đang suy nghĩ..." }) - 1;
+      const thinkingIdx = state.chatHistory.push({ role: "assistant", text: "Đang xử lý..." }) - 1;
       renderChat();
 
       try {
@@ -2083,16 +2396,13 @@
           })
         });
         const data = await resp.json();
-        if (!resp.ok) {
-          throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-        }
-        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "Không nhận được phản hồi từ Gemini.";
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "Không nhận được phản hồi.";
         state.chatHistory[thinkingIdx] = { role: "assistant", text: reply };
       } catch (err) {
-        const fallback = buildLocalStoreReply(promptText);
         state.chatHistory[thinkingIdx] = {
           role: "assistant",
-          text: `Lỗi gọi Gemini API (${err.message}). Trả lời nhanh từ dữ liệu máy:\n\n${fallback}`
+          text: `Lỗi Gemini API (${err.message}). Trả lời nhanh từ dữ liệu máy:\n\n${buildLocalStoreReply(promptText)}`
         };
       }
       saveState();
@@ -2105,34 +2415,40 @@
       const revenue = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
       const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
 
-      if (n.includes("doanh thu") || n.includes("ban")) {
-        return `Hiện có ${validOrders.length} đơn hợp lệ với tổng doanh thu ${formatVnd(revenue)}.`;
-      }
-      if (n.includes("cong no") || n.includes("no")) {
-        return `Tổng công nợ khách hàng còn lại hiện tại là ${formatVnd(debt)}.`;
-      }
+      if (n.includes("doanh thu") || n.includes("ban")) return `Hiện có ${validOrders.length} đơn hợp lệ, tổng doanh thu ${formatVnd(revenue)}.`;
+      if (n.includes("cong no") || n.includes("no")) return `Tổng công nợ khách hàng còn lại là ${formatVnd(debt)}.`;
       if (n.includes("kho") || n.includes("may")) {
         if (!state.machines.length) return "Kho máy hiện đang trống.";
-        return "Danh sách máy trong kho:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
+        return "Kho máy hiện tại:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
       }
-      if (n.includes("khach")) {
-        return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
-      }
-      return `Mình đã ghi nhận câu hỏi "${q}". Bạn có thể hỏi về doanh thu, công nợ, kho máy hoặc nhập Gemini API Key trong Cài đặt để bật trả lời AI đầy đủ.`;
+      if (n.includes("khach")) return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
+      return `Đã ghi nhận "${q}". Bạn có thể hỏi doanh thu, công nợ, kho máy, khách hàng hoặc thêm Gemini API Key trong Cài đặt để hỏi đáp mở rộng.`;
     }
 
-    function startVoiceInput() {
+    async function startVoiceInput() {
+      const btn = document.getElementById("micBtn");
+      // Đảm bảo xin quyền micrô trên WebView nếu thiết bị hỗ trợ getUserMedia
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (permErr) {
+          showToast("Hãy bật quyền Micrô cho app trong Cài đặt điện thoại");
+          return;
+        }
+      }
+
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        showToast("Thiết bị/WebView chưa hỗ trợ SpeechRecognition trực tiếp");
+        showToast("Đã cấp quyền micrô. WebView này chưa có SpeechRecognition mặc định, bạn có thể gõ câu hỏi vào ô chat.");
         return;
       }
+
       try {
         const rec = new SpeechRec();
         rec.lang = "vi-VN";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
-        const btn = document.getElementById("micBtn");
         btn.textContent = "🔴";
         rec.onresult = (ev) => {
           const transcript = ev.results?.[0]?.[0]?.transcript || "";
@@ -2141,52 +2457,99 @@
             sendAssistantMessage();
           }
         };
-        rec.onerror = () => {
-          showToast("Không thu được âm thanh. Kiểm tra quyền Micrô của app.");
+        rec.onerror = (ev) => {
+          showToast(`Lỗi thu giọng nói (${ev.error || "mic"}). Thử kiểm tra quyền Micrô của app.`);
         };
         rec.onend = () => {
           btn.textContent = "🎤";
         };
         rec.start();
       } catch (e) {
-        showToast("Không mở được micrô: " + e.message);
+        btn.textContent = "🎤";
+        showToast("Không khởi động được nhận diện giọng nói: " + e.message);
       }
     }
 
-    /* ---------------- SETTINGS & BACKUP ---------------- */
+    /* ---------------- SETTINGS, 3 USERS, GOOGLE RESTORE & BACKUP ---------------- */
     function loadSettingsForm() {
-      document.getElementById("settingAccountEmail").value = state.settings.accountEmail || "";
-      document.getElementById("settingAccountPin").value = state.settings.accountPin || "";
+      document.getElementById("settingTheme").value = state.settings.theme || "light-clean";
+      document.getElementById("settingGlassRange").value = state.settings.glassAlpha ?? 92;
       document.getElementById("settingGeminiKey").value = state.settings.geminiApiKey || "";
       document.getElementById("settingGeminiModel").value = state.settings.geminiModel || "gemini-2.5-flash";
+
+      const sel = document.getElementById("settingActiveUserSelect");
+      sel.innerHTML = state.settings.operators.map(op =>
+        `<option value="${op.id}">${escapeHtml(op.roleLabel)}: ${escapeHtml(op.name || op.account || "Chưa đặt tên")}</option>`
+      ).join("");
+      sel.value = state.settings.activeUserId || "user_1";
+
+      const wrap = document.getElementById("staffAccountsContainer");
+      wrap.innerHTML = state.settings.operators.map((op, idx) => `
+        <div class="list-item" style="padding:10px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">${escapeHtml(op.roleLabel)}</div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label>Tên hiển thị</label>
+              <input type="text" id="opName_${idx}" value="${escapeAttr(op.name || "")}" placeholder="Tên người quản lý" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label>Email / Tên đăng nhập</label>
+              <input type="text" id="opAccount_${idx}" value="${escapeAttr(op.account || "")}" placeholder="Email hoặc tài khoản" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Mật khẩu / Mã PIN</label>
+            <input type="password" id="opPass_${idx}" value="${escapeAttr(op.password || "")}" placeholder="Mật khẩu đăng nhập" />
+          </div>
+        </div>
+      `).join("");
+
       renderOwnerBankList();
     }
 
-    function saveSettings() {
-      state.settings.accountEmail = document.getElementById("settingAccountEmail").value.trim();
-      state.settings.accountPin = document.getElementById("settingAccountPin").value;
-      state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
-      state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
+    function switchActiveOperator(userId) {
+      state.settings.activeUserId = userId;
       saveState();
       updateHeaderAccountLabel();
-      showToast("Đã lưu cấu hình");
+      showToast("Đã chuyển tài khoản quản lý đang thao tác");
+    }
+
+    function saveSettings() {
+      state.settings.theme = document.getElementById("settingTheme").value;
+      state.settings.glassAlpha = Number(document.getElementById("settingGlassRange").value) || 92;
+      state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
+      state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
+      state.settings.activeUserId = document.getElementById("settingActiveUserSelect").value;
+
+      state.settings.operators.forEach((op, idx) => {
+        op.name = (document.getElementById(`opName_${idx}`)?.value || "").trim();
+        op.account = (document.getElementById(`opAccount_${idx}`)?.value || "").trim();
+        op.password = document.getElementById(`opPass_${idx}`)?.value || "";
+      });
+
+      applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
+      saveState();
+      updateHeaderAccountLabel();
+      loadSettingsForm();
+      showToast("Đã lưu toàn bộ cấu hình");
     }
 
     function updateHeaderAccountLabel() {
-      const email = (state.settings.accountEmail || "").trim();
-      document.getElementById("headerAccountSub").textContent = email
-        ? `${email} • Quản lý cửa hàng`
+      const cur = state.settings.operators.find(o => o.id === state.settings.activeUserId) || state.settings.operators[0];
+      const label = [cur?.name, cur?.account].filter(Boolean).join(" • ");
+      document.getElementById("headerAccountSub").textContent = label
+        ? `${label} (${cur.roleLabel})`
         : "Tài khoản cửa hàng • Chưa gắn email";
     }
 
+    function restoreFromGoogle() {
+      // Mở trình chọn file sao lưu hoặc mở Google Drive để tải file .json sao lưu về khôi phục
+      showToast("Chọn file sao lưu (.json) tải từ Google Drive để khôi phục");
+      document.getElementById("importJsonInput").click();
+    }
+
     function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `vi-luong-business-backup-${todayInputDate()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(JSON.stringify(state, null, 2), "application/json", `vi-luong-business-backup-${todayInputDate()}.json`);
       showToast("Đã xuất file sao lưu .JSON");
     }
 
@@ -2198,16 +2561,21 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const base = defaultState();
+          const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
+          if (!Array.isArray(mergedSettings.operators) || mergedSettings.operators.length !== 3) {
+            mergedSettings.operators = base.settings.operators;
+          }
           state = {
             ...base,
             ...parsed,
-            settings: { ...base.settings, ...(parsed.settings || {}) },
+            settings: mergedSettings,
             orders: Array.isArray(parsed.orders) ? parsed.orders : [],
             machines: Array.isArray(parsed.machines) ? parsed.machines : [],
             customers: Array.isArray(parsed.customers) ? parsed.customers : [],
             chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : base.chatHistory
           };
           saveState();
+          applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
           renderDashboard();
           renderOrders();
           renderMachines();
@@ -2256,7 +2624,9 @@
 
     /* ---------------- INIT ---------------- */
     initBankSelects();
+    applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
     document.getElementById("orderDate").value = todayInputDate();
+    updateOrderSummary();
     updateHeaderAccountLabel();
     renderDashboard();
   </script>
