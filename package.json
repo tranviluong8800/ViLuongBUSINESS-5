@@ -1,0 +1,18 @@
+{
+  "name": "vi-luong-business",
+  "version": "1.0.0",
+  "description": "VĨ LƯƠNG BUSINESS - Hệ thống quản lý bán hàng, kho máy, VietQR & trợ lý giọng nói",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo \"Static Liquid Glass web app ready in www\"",
+    "prepare:www": "node -e \"const fs=require('fs'); fs.rmSync('www',{recursive:true,force:true}); fs.mkdirSync('www',{recursive:true}); fs.copyFileSync('index.html','www/index.html'); fs.cpSync('src','www/src',{recursive:true});\"",
+    "cap:sync": "npm run prepare:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
