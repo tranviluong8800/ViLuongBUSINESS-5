@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VĨ LƯƠNG BUSINESS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="src/css/liquid-glass.css" />
+  <link rel="stylesheet" href="src/css/compact-layout.css" />
+</head>
+<body data-theme="ocean-glass">
+  <div class="app-shell">
+    <header class="app-header liquid-glass">
+      <div>
+        <h1 class="app-title">VĨ LƯƠNG BUSINESS</h1>
+        <p id="headerSubtitle" class="app-subtitle">Đang tải thông tin người quản lý...</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnGlobalSearch" type="button" class="icon-btn btn-soft-glass" title="Tìm kiếm toàn app" aria-label="Tìm kiếm toàn app">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button id="btnOpenAssistant" type="button" class="icon-btn btn-primary-glass" title="Trợ lý giọng nói" aria-label="Trợ lý giọng nói">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+          <span>Trợ lý</span>
+        </button>
+        <button id="btnOpenSettings" type="button" class="icon-btn btn-soft-glass">Cài đặt</button>
+      </div>
+    </header>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <nav class="bottom-nav liquid-glass-strong">
+    <button type="button" class="nav-tab active" data-tab="overview">Tổng quan</button>
+    <button type="button" class="nav-tab" data-tab="orders">Đơn hàng</button>
+    <button type="button" class="nav-tab" data-tab="inventory">Kho máy</button>
+    <button type="button" class="nav-tab" data-tab="customers">Khách hàng</button>
+    <button type="button" class="nav-tab" data-tab="finance">Thu &amp; QR</button>
+  </nav>
+
+  <div id="searchModal" class="modal-backdrop">
+    <div class="modal-sheet liquid-glass-strong">
+      <div class="compact-row" style="margin-bottom:8px;">
+        <input id="globalSearchInput" type="text" class="input-glass" placeholder="Tìm đơn hàng, khách hàng, tên máy, SĐT, địa chỉ..." />
+        <button id="btnCloseSearch" type="button" class="icon-btn btn-soft-glass">Đóng</button>
+      </div>
+      <div id="globalSearchResults"></div>
+    </div>
+  </div>
+
+  <div id="assistantModal" class="modal-backdrop">
+    <div class="modal-sheet liquid-glass-strong">
+      <div class="compact-row" style="justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <h3 class="section-title" style="margin:0;">Trợ lý giọng nói &amp; điều hành</h3>
+        <button id="btnToggleListen" type="button" class="icon-btn btn-soft-glass">Nghe giọng nói</button>
+      </div>
+      <div id="assistantStatus" class="app-subtitle" style="margin-bottom:6px;">Sẵn sàng nhận lệnh tạo đơn hoặc hỏi số liệu.</div>
+      <div class="field-group">
+        <input id="assistantInput" type="text" class="input-glass" placeholder="VD: Doanh thu hôm nay, Máy tồn kho, Tạo đơn cho khách..." />
+      </div>
+      <div class="compact-row" style="margin-bottom:8px;">
+        <button id="btnAskAssistant" type="button" class="icon-btn btn-primary-glass">Gửi lệnh</button>
+        <button id="btnCloseAssistant" type="button" class="icon-btn btn-soft-glass">Đóng</button>
+      </div>
+      <div id="assistantReplyBox" class="list-item-compact liquid-glass" style="max-height:220px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div id="settingsModalBody" class="modal-sheet liquid-glass-strong"></div>
+  </div>
+
+  <div id="actionModal" class="modal-backdrop">
+    <div id="actionModalBody" class="modal-sheet liquid-glass-strong"></div>
+  </div>
+
+  <script src="src/data/vn-banks.js"></script>
+  <script src="src/data/address-suggestions.js"></script>
+  <script src="src/js/state-store.js"></script>
+  <script src="src/js/currency-qr.js"></script>
+  <script src="src/js/overview-reports.js"></script>
+  <script src="src/js/finance-history.js"></script>
+  <script src="src/js/printer-export.js"></script>
+  <script src="src/js/voice-assistant.js"></script>
+  <script src="src/js/google-sync-auth.js"></script>
+  <script src="src/js/settings-hub.js"></script>
+  <script src="src/js/app.js"></script>
+</body>
+</html>
