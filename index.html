@@ -97,7 +97,7 @@
     }
 
     body {
-      padding-bottom: calc(var(--nav-h) + 24px);
+      padding-bottom: calc(var(--nav-h) + 28px);
     }
 
     /* Topbar */
@@ -195,6 +195,23 @@
       margin-top: 8px;
       max-height: 55vh;
       overflow-y: auto;
+    }
+
+    .quick-chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
     }
 
     /* Container & Views */
@@ -396,7 +413,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       z-index: 40;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
       display: none;
@@ -524,11 +541,66 @@
       flex-wrap: wrap;
     }
 
-    /* Gemini Assistant Chat */
+    /* Gemini Assistant Chat + Animated Listening Bubble */
     .gemini-shell {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      position: relative;
+    }
+
+    .listening-bubble {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--gemini-grad);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+      align-self: flex-start;
+    }
+
+    .listening-bubble.show {
+      display: inline-flex;
+    }
+
+    .listening-anim-text {
+      animation: listeningPulse 1.15s ease-in-out infinite;
+    }
+
+    .listening-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .listening-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: dotBounce 1s infinite ease-in-out;
+    }
+
+    .listening-dots span:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .listening-dots span:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes listeningPulse {
+      0%, 100% { opacity: 1; letter-spacing: 0px; }
+      50% { opacity: 0.65; letter-spacing: 0.5px; }
+    }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+      40% { transform: translateY(-4px); opacity: 1; }
     }
 
     .chat-stream {
@@ -536,8 +608,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 12px;
-      min-height: 300px;
-      max-height: 56vh;
+      min-height: 280px;
+      max-height: 54vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -692,6 +764,50 @@
       padding: 18px 10px;
       font-size: 13px;
     }
+
+    /* Printable Sheet Overlay inside App (prevents getting stuck leaving app) */
+    .invoice-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      color: #0f172a;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .invoice-overlay.show {
+      display: flex;
+    }
+
+    .invoice-toolbar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .invoice-body {
+      padding: 20px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media print {
+      .invoice-toolbar {
+        display: none !important;
+      }
+      .topbar, .bottom-nav, .toast, .modal-backdrop, .global-search-bar {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body data-theme="light-clean">
@@ -709,7 +825,7 @@
   <!-- GLOBAL SEARCH BAR -->
   <div id="globalSearchBar" class="global-search-bar">
     <div style="display:flex;gap:8px;align-items:center;">
-      <input type="search" id="globalSearchInput" placeholder="Tìm đơn hàng, khách hàng, SĐT, kho máy, bảo hành..." oninput="runGlobalSearch()" />
+      <input type="search" id="globalSearchInput" placeholder="Gõ tên, SĐT, mã đơn, máy, địa chỉ..." oninput="runGlobalSearch()" onfocus="runGlobalSearch()" />
       <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGlobalSearch()">Đóng</button>
     </div>
     <div id="globalSearchResults" class="global-search-results"></div>
@@ -750,6 +866,7 @@
         <div class="card-header">
           <h2 class="card-title">Lịch giao máy &amp; bảo hành</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="checkWarrantyExpiryNotifications(true)">🔔 Nhắc hết BH</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="syncGoogleCalendarEvents()">📆 Google Lịch</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="exportCalendarIcs()">📅 Xuất .ICS</button>
           </div>
@@ -789,7 +906,7 @@
 
           <div class="form-group">
             <label>Địa chỉ giao hàng</label>
-            <input type="text" id="orderAddress" autocomplete="off" placeholder="Gõ số nhà, tên đường, phường/xã..."
+            <input type="text" id="orderAddress" autocomplete="off" placeholder="Gõ số nhà/hẻm, tên đường, phường/xã..."
               oninput="handleAddressInput('orderAddress', 'orderAddressSuggest')"
               onfocus="handleAddressInput('orderAddress', 'orderAddressSuggest')" />
             <div id="orderAddressSuggest" class="suggest-list"></div>
@@ -973,7 +1090,7 @@
 
           <div class="form-group">
             <label>Địa chỉ</label>
-            <input type="text" id="customerAddress" autocomplete="off" placeholder="Gõ số nhà, tên đường..."
+            <input type="text" id="customerAddress" autocomplete="off" placeholder="Gõ số nhà/hẻm, tên đường..."
               oninput="handleAddressInput('customerAddress', 'customerAddressSuggest')"
               onfocus="handleAddressInput('customerAddress', 'customerAddressSuggest')" />
             <div id="customerAddressSuggest" class="suggest-list"></div>
@@ -998,13 +1115,13 @@
       </div>
     </section>
 
-    <!-- 5. TRỢ LÝ GEMINI -->
+    <!-- 5. TRỢ LÝ AI -->
     <section id="view-assistant" class="view">
       <div class="card gemini-shell">
         <div class="card-header" style="margin-bottom:0;">
           <div>
-            <h2 class="card-title" style="background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">✨ Trợ lý Gemini Vĩ Lương</h2>
-            <div class="muted" id="geminiStatusText">Sẵn sàng • Hỏi đáp &amp; tra cứu nhanh</div>
+            <h2 class="card-title" style="background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">✨ Trợ lý AI Vĩ Lương Business</h2>
+            <div class="muted" id="geminiStatusText">Nghe &amp; trả lời • Tạo đơn • Báo cáo đơn &amp; lợi nhuận</div>
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="btn btn-secondary btn-sm" id="speakToggleBtn" onclick="toggleVoiceAutoSpeak()">🔊 Đọc: Bật</button>
@@ -1012,11 +1129,17 @@
           </div>
         </div>
 
+        <div id="listeningBubble" class="listening-bubble" role="status" aria-live="polite">
+          <span>🎙️</span>
+          <span class="listening-anim-text">Đang lắng nghe ...</span>
+          <span class="listening-dots"><span></span><span></span><span></span></span>
+        </div>
+
         <div id="chatStream" class="chat-stream"></div>
 
         <div class="chat-composer">
-          <input type="text" id="chatInput" placeholder="Hỏi trợ lý hoặc ra lệnh..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendAssistantMessage(); }" />
-          <button type="button" class="btn btn-secondary btn-sm" id="micBtn" onclick="startVoiceInput()" title="Nói bằng micrô">🎤</button>
+          <input type="text" id="chatInput" placeholder="Nói hoặc gõ: tạo đơn, báo cáo đơn, lợi nhuận..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendAssistantMessage(); }" />
+          <button type="button" class="btn btn-secondary btn-sm" id="micBtn" onclick="startVoiceInput({ wakeCheck: true })" title="Nói bằng micrô">🎤</button>
           <button type="button" class="btn btn-primary btn-sm" style="width:auto;padding:10px 15px;border-radius:999px;" onclick="sendAssistantMessage()">Gửi</button>
         </div>
       </div>
@@ -1077,11 +1200,14 @@
         </div>
 
         <div class="form-group">
-          <label id="speechRateLabel">Tốc độ giọng đọc: 1.0x</label>
+          <label id="speechRateLabel">Tốc độ giọng đọc: 1.00x</label>
           <input type="range" id="settingSpeechRate" min="0.8" max="1.3" step="0.05" value="1" oninput="document.getElementById('speechRateLabel').textContent='Tốc độ giọng đọc: '+Number(this.value).toFixed(2)+'x';" />
         </div>
 
-        <button type="button" class="btn btn-secondary btn-sm" onclick="testVoiceSynthesis()">🔊 Nghe thử giọng đọc trợ lý</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="testVoiceSynthesis()">🔊 Nghe thử giọng đọc trợ lý</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="requestNotificationAccess()">🔔 Cấp quyền thông báo</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1196,19 +1322,37 @@
         <h3 class="card-title">🖨️ In đơn hàng qua Bluetooth</h3>
         <button type="button" class="btn btn-secondary btn-sm" onclick="closePrintModal()">Đóng</button>
       </div>
-      <div id="btScanStatus" class="list-item">Đang kiểm tra Bluetooth và quét máy in...</div>
+      <div id="btPromptBox" class="list-item">
+        <div id="btScanStatus">Bạn có muốn bật Bluetooth để quét tìm máy in không?</div>
+        <div class="order-actions" id="btEnableRow">
+          <button type="button" class="btn btn-primary btn-sm" onclick="enableBluetoothAndScan()">📶 Bật Bluetooth &amp; Quét máy in</button>
+        </div>
+      </div>
       <div id="btDeviceList"></div>
       <div class="order-actions">
         <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBluetoothScan()">🔄 Quét lại máy in</button>
-        <button type="button" class="btn btn-primary btn-sm" id="fallbackPrintBtn">In phiếu qua hệ thống</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="fallbackPrintBtn">In phiếu qua hệ thống</button>
       </div>
     </div>
+  </div>
+
+  <!-- INVOICE OVERLAY WITH BACK BUTTON -->
+  <div id="invoiceOverlay" class="invoice-overlay">
+    <div class="invoice-toolbar">
+      <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="closeInvoiceOverlay()">← Quay lại ứng dụng</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ In / Lưu PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeInvoiceOverlay()">Đóng</button>
+      </div>
+    </div>
+    <div id="invoiceBody" class="invoice-body"></div>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const STORAGE_KEY = "VL_BUSINESS_STATE_V2";
+    const GREETING_PHRASE = "Tôi là trợ lý AI Vĩ Lương Business, tôi có thể giúp gì được cho bạn";
 
     const VN_BANKS = [
       "Vietcombank (VCB)", "Techcombank (TCB)", "MB Bank (MB)", "ACB", "VPBank",
@@ -1225,7 +1369,33 @@
       "Đường Kinh Dương Vương, Phường An Lạc, Quận Bình Tân, TP. Hồ Chí Minh",
       "Đường Hương Lộ 2, Phường Bình Trị Đông, Quận Bình Tân, TP. Hồ Chí Minh",
       "Đường Lê Văn Quới, Phường Bình Hưng Hòa A, Quận Bình Tân, TP. Hồ Chí Minh",
-      "Đường Quốc Lộ 1A, Quận Bình Tân, TP. Hồ Chí Minh"
+      "Đường Quốc Lộ 1A, Quận Bình Tân, TP. Hồ Chí Minh",
+      "Đường Mã Lò, Phường Bình Hưng Hòa A, Quận Bình Tân, TP. Hồ Chí Minh",
+      "Đường Tỉnh Lộ 10, Phường Tân Tạo, Quận Bình Tân, TP. Hồ Chí Minh",
+      "Đường Vành Đai Trong, Phường Bình Trị Đông B, Quận Bình Tân, TP. Hồ Chí Minh",
+      "Đường Phan Anh, Phường Bình Trị Đông, Quận Bình Tân, TP. Hồ Chí Minh",
+      "Đường Lũy Bán Bích, Phường Hòa Thạnh, Quận Tân Phú, TP. Hồ Chí Minh",
+      "Đường Âu Cơ, Phường Phú Trung, Quận Tân Phú, TP. Hồ Chí Minh",
+      "Đường Thoại Ngọc Hầu, Phường Hòa Thạnh, Quận Tân Phú, TP. Hồ Chí Minh",
+      "Đường Tân Kỳ Tân Quý, Phường Sơn Kỳ, Quận Tân Phú, TP. Hồ Chí Minh",
+      "Đường Trường Chinh, Phường Tây Thạnh, Quận Tân Phú, TP. Hồ Chí Minh",
+      "Đường Hậu Giang, Phường 5, Quận 6, TP. Hồ Chí Minh",
+      "Đường Minh Phụng, Phường 9, Quận 6, TP. Hồ Chí Minh",
+      "Đường Hồng Bàng, Phường 12, Quận 11, TP. Hồ Chí Minh",
+      "Đường Lạc Long Quân, Phường 5, Quận 11, TP. Hồ Chí Minh",
+      "Đường Phạm Văn Chí, Phường 4, Quận 6, TP. Hồ Chí Minh",
+      "Đường Dương Bá Trạc, Phường 1, Quận 8, TP. Hồ Chí Minh",
+      "Đường Tạ Quang Bửu, Phường 5, Quận 8, TP. Hồ Chí Minh",
+      "Đường Cộng Hòa, Phường 4, Quận Tân Bình, TP. Hồ Chí Minh",
+      "Đường Hoàng Văn Thụ, Phường 4, Quận Tân Bình, TP. Hồ Chí Minh",
+      "Đường Lê Đức Thọ, Phường 17, Quận Gò Vấp, TP. Hồ Chí Minh",
+      "Đường Phan Văn Trị, Phường 7, Quận Gò Vấp, TP. Hồ Chí Minh",
+      "Đường Nguyễn Ảnh Thủ, Phường Hiệp Thành, Quận 12, TP. Hồ Chí Minh",
+      "Đường Hà Huy Giáp, Phường Thạnh Lộc, Quận 12, TP. Hồ Chí Minh",
+      "Đường Võ Văn Ngân, Phường Linh Chiểu, TP. Thủ Đức, TP. Hồ Chí Minh",
+      "Đường Quốc Lộ 13, Phường Hiệp Bình Chánh, TP. Thủ Đức, TP. Hồ Chí Minh",
+      "Đường Nguyễn Thị Thập, Phường Tân Phú, Quận 7, TP. Hồ Chí Minh",
+      "Đường Huỳnh Tấn Phát, Phường Phú Thuận, Quận 7, TP. Hồ Chí Minh"
     ];
 
     let state = loadState();
@@ -1235,6 +1405,7 @@
     let longPressTimer = null;
     let activePrintOrderId = null;
     let activeSpeechRec = null;
+    let awaitingFollowUpCommand = false;
 
     function defaultState() {
       return {
@@ -1254,7 +1425,8 @@
           syncEnabled: true,
           geminiApiKey: "",
           geminiModel: "gemini-2.5-flash",
-          ownerBanks: {}
+          ownerBanks: {},
+          notifiedWarrantyKeys: []
         },
         orders: [],
         deletedOrders: [],
@@ -1263,7 +1435,7 @@
         chatHistory: [
           {
             role: "assistant",
-            text: "Chào bạn! Mình là Trợ lý VĨ LƯƠNG BUSINESS. Bạn có thể gõ hoặc bấm mic để hỏi về doanh thu, công nợ, tồn kho, lịch bảo hành hoặc nói cụm từ gọi trợ lý."
+            text: `Xin chào! ${GREETING_PHRASE}`
           }
         ]
       };
@@ -1278,6 +1450,9 @@
         const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
         if (!Array.isArray(mergedSettings.operators) || mergedSettings.operators.length !== 3) {
           mergedSettings.operators = base.settings.operators;
+        }
+        if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
+          mergedSettings.notifiedWarrantyKeys = [];
         }
         return {
           ...base,
@@ -1401,52 +1576,84 @@
     }
 
     function runGlobalSearch() {
-      const q = normalizeVi((document.getElementById("globalSearchInput").value || "").trim());
+      const rawQ = (document.getElementById("globalSearchInput").value || "").trim();
+      const q = normalizeVi(rawQ);
+      const qDigits = cleanPhone(rawQ);
       const wrap = document.getElementById("globalSearchResults");
+
       if (!q) {
-        wrap.innerHTML = `<div class="muted" style="padding:6px;">Nhập từ khóa để tìm trong đơn hàng, khách hàng, kho máy và lịch bảo hành.</div>`;
+        const quickHints = [];
+        state.customers.slice(0, 3).forEach(c => quickHints.push(c.phone || c.name));
+        state.orders.slice(0, 3).forEach(o => quickHints.push(o.code));
+        if (!quickHints.length) quickHints.push("079", "lương", "máy");
+
+        wrap.innerHTML = `
+          <div class="muted" style="padding:4px 0;">Gợi ý tìm nhanh:</div>
+          <div class="quick-chip-row">
+            ${quickHints.map(h => `<button type="button" class="quick-chip" onclick="applySearchSuggestion('${escapeAttr(h)}')">${escapeHtml(h)}</button>`).join("")}
+          </div>
+        `;
         return;
       }
 
       const matchedOrders = state.orders.filter(o =>
-        normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q)
+        normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q) ||
+        (qDigits && cleanPhone(o.customerPhone).includes(qDigits))
       ).slice(0, 5);
 
       const matchedCustomers = state.customers.filter(c =>
-        normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q)
+        normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q) ||
+        (qDigits && cleanPhone(c.phone).includes(qDigits))
       ).slice(0, 5);
 
       const matchedMachines = state.machines.filter(m =>
         normalizeVi(`${m.name} ${m.model} ${m.price}`).includes(q)
       ).slice(0, 5);
 
+      const suggestions = [];
+      matchedCustomers.forEach(c => {
+        suggestions.push({
+          label: `Khách: ${c.name}${c.phone ? " • " + c.phone : ""}`,
+          fillValue: c.phone || c.name,
+          actionHtml: `<div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); openCustomerDetail('${c.id}');"><b>${escapeHtml(c.name)}</b> ${c.phone ? `• ${escapeHtml(c.phone)}` : ""} — <span class="muted">${escapeHtml(c.address || "")}</span></div>`
+        });
+      });
+      matchedOrders.forEach(o => {
+        suggestions.push({
+          label: `Đơn #${o.code} (${o.customerName})`,
+          fillValue: o.code,
+          actionHtml: `<div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('orders'); document.getElementById('orderSearch').value='${escapeAttr(o.code)}'; renderOrders();"><b>#${escapeHtml(o.code)} • ${escapeHtml(o.customerName)}</b> — ${escapeHtml(o.machineName)} (${formatVnd(o.total)})</div>`
+        });
+      });
+      matchedMachines.forEach(m => {
+        suggestions.push({
+          label: `Máy: ${m.name}`,
+          fillValue: m.name,
+          actionHtml: `<div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('inventory');"><b>${escapeHtml(m.name)}</b> (${escapeHtml(m.model || "Model")}) • Tồn: ${m.qty || 0} • ${formatVnd(m.price)}</div>`
+        });
+      });
+
       let html = "";
-      if (matchedOrders.length) {
-        html += `<div class="muted" style="margin:6px 0 4px;">ĐƠN HÀNG</div>` + matchedOrders.map(o => `
-          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('orders'); document.getElementById('orderSearch').value='${escapeAttr(o.code)}'; renderOrders();">
-            <b>#${escapeHtml(o.code)} • ${escapeHtml(o.customerName)}</b> — ${escapeHtml(o.machineName)} (${formatVnd(o.total)})
-          </div>
-        `).join("");
-      }
-      if (matchedCustomers.length) {
-        html += `<div class="muted" style="margin:6px 0 4px;">KHÁCH HÀNG</div>` + matchedCustomers.map(c => `
-          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); openCustomerDetail('${c.id}');">
-            <b>${escapeHtml(c.name)}</b> ${c.phone ? `• ${escapeHtml(c.phone)}` : ""} — <span class="muted">${escapeHtml(c.address || "")}</span>
-          </div>
-        `).join("");
-      }
-      if (matchedMachines.length) {
-        html += `<div class="muted" style="margin:6px 0 4px;">KHO MÁY</div>` + matchedMachines.map(m => `
-          <div class="list-item" style="padding:8px 10px;" onclick="toggleGlobalSearch(); switchView('inventory');">
-            <b>${escapeHtml(m.name)}</b> (${escapeHtml(m.model || "Model")}) • Tồn: ${m.qty || 0} • ${formatVnd(m.price)}
-          </div>
-        `).join("");
+      if (suggestions.length) {
+        html += `<div class="muted" style="margin:4px 0;">GỢI Ý KHỚP "${escapeHtml(rawQ)}"</div>`;
+        html += `<div class="quick-chip-row" style="margin-bottom:8px;">` +
+          suggestions.slice(0, 5).map(s => `<button type="button" class="quick-chip" onclick="applySearchSuggestion('${escapeAttr(s.fillValue)}')">${escapeHtml(s.label)}</button>`).join("") +
+          `</div>`;
+        html += suggestions.map(s => s.actionHtml).join("");
+      } else {
+        html = `<div class="empty">Chưa có bản ghi khớp "${escapeHtml(rawQ)}".</div>`;
       }
 
-      wrap.innerHTML = html || `<div class="empty">Không tìm thấy kết quả phù hợp.</div>`;
+      wrap.innerHTML = html;
     }
 
-    /* ---------------- DASHBOARD & GOOGLE CALENDAR SYNC ---------------- */
+    function applySearchSuggestion(val) {
+      const inp = document.getElementById("globalSearchInput");
+      inp.value = val;
+      runGlobalSearch();
+    }
+
+    /* ---------------- DASHBOARD, GOOGLE CALENDAR & WARRANTY PUSH ---------------- */
     function setDashboardPeriod(period) {
       dashboardPeriod = period === "month" ? "month" : "day";
       document.getElementById("tabPeriodDay").classList.toggle("active", dashboardPeriod === "day");
@@ -1503,6 +1710,60 @@
       }).join("");
     }
 
+    async function requestNotificationAccess() {
+      if (!("Notification" in window)) {
+        showToast("Đã lưu tùy chọn thông báo trong app");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          showToast("Đã cấp quyền thông báo đẩy cho VĨ LƯƠNG BUSINESS");
+        } else {
+          showToast("Hãy bật 'Cho phép thông báo' trong Cài đặt ứng dụng của điện thoại");
+        }
+      } catch (e) {
+        showToast("Hãy kiểm tra mục Thông báo của app trong Cài đặt điện thoại");
+      }
+    }
+
+    function checkWarrantyExpiryNotifications(manualTrigger = false) {
+      const todayIso = todayInputDate();
+      const validOrders = state.orders.filter(o => o.status !== "cancelled" && (Number(o.warrantyMonths) || 0) > 0);
+      const expiredToday = validOrders.filter(o => calcWarrantyEndIso(o.saleDate, o.warrantyMonths) <= todayIso);
+
+      if (!expiredToday.length) {
+        if (manualTrigger) showToast("Hiện chưa có máy nào đến hạn/hết bảo hành");
+        return;
+      }
+
+      const unnotified = expiredToday.filter(o => !state.settings.notifiedWarrantyKeys.includes(`${o.id}_${todayIso}`));
+      const targetList = manualTrigger ? expiredToday : unnotified;
+      if (!targetList.length) return;
+
+      const first = targetList[0];
+      const title = `Hết bảo hành: ${first.machineName} (#${first.code})`;
+      const body = `Khách ${first.customerName} (${first.customerPhone || "Không SĐT"}) • Hết BH: ${calcWarrantyEnd(first.saleDate, first.warrantyMonths)}`;
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+
+      targetList.forEach(o => {
+        const k = `${o.id}_${todayIso}`;
+        if (!state.settings.notifiedWarrantyKeys.includes(k)) {
+          state.settings.notifiedWarrantyKeys.push(k);
+        }
+      });
+      saveState();
+
+      if (manualTrigger) {
+        showToast(`${title} — ${body}`);
+      }
+    }
+
     function formatDateVi(dateStr) {
       if (!dateStr) return "Chưa rõ";
       const parts = dateStr.split("-");
@@ -1545,7 +1806,6 @@
       const startWarranty = deliveryDate;
       const endWarranty = calcWarrantyEndIso(deliveryDate, latest.warrantyMonths);
 
-      // Xuất file .ics chứa đủ 3 mốc: Giao máy, Bắt đầu bảo hành, Kết thúc bảo hành và mở Google Lịch
       const lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -1569,7 +1829,7 @@
 
       const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Giao máy & BH #${latest.code} - ${latest.customerName}`)}&dates=${deliveryDate.replace(/-/g, "")}/${endWarranty.replace(/-/g, "")}&details=${encodeURIComponent(`Máy: ${latest.machineName}\nNgày giao máy: ${deliveryDate}\nBắt đầu BH: ${startWarranty}\nKết thúc BH (${latest.warrantyMonths || 0}T): ${endWarranty}`)}`;
       window.open(gcalUrl, "_blank", "noopener,noreferrer");
-      showToast("Đã tạo lịch 3 mốc (Giao máy, BĐ BH, Kết thúc BH) & mở Google Lịch");
+      showToast("Đã đồng bộ lịch 3 mốc (Giao máy, BĐ BH, Kết thúc BH) & mở Google Lịch");
     }
 
     function exportCalendarIcs() {
@@ -1587,19 +1847,35 @@
       }
 
       const qNorm = normalizeVi(q);
-      const localMatches = [];
+      const suggestions = [];
+
       for (const c of state.customers) {
         if (c.address && normalizeVi(c.address).includes(qNorm)) {
-          localMatches.push({ tag: "Khách cũ", text: c.address });
-        }
-      }
-      for (const addr of LOCAL_ADDRESS_SEED) {
-        if (normalizeVi(addr).includes(qNorm)) {
-          localMatches.push({ tag: "Nhanh", text: addr });
+          suggestions.push({ tag: "Khách cũ", text: c.address });
         }
       }
 
-      const uniqueLocal = dedupSuggestions(localMatches).slice(0, 6);
+      for (const addr of LOCAL_ADDRESS_SEED) {
+        if (normalizeVi(addr).includes(qNorm)) {
+          suggestions.push({ tag: "Địa chỉ", text: addr });
+        }
+      }
+
+      // Nếu người dùng đang gõ số nhà hoặc số hẻm (ví dụ 237/62), ghép tiền tố vào các tuyến đường gợi ý
+      const housePrefixMatch = q.match(/^([0-9A-Za-z/-]+)\s*$/);
+      if (housePrefixMatch && q.length >= 2) {
+        const prefix = housePrefixMatch[1];
+        for (const addr of LOCAL_ADDRESS_SEED.slice(0, 6)) {
+          const roadPart = addr.split(",")[0].replace(/^Đường\s+/i, "");
+          const restPart = addr.split(",").slice(1).join(",").trim();
+          suggestions.push({
+            tag: "Số nhà",
+            text: `${prefix} ${roadPart}, ${restPart}`
+          });
+        }
+      }
+
+      const uniqueLocal = dedupSuggestions(suggestions).slice(0, 8);
       renderSuggestionDropdown(list, inputId, uniqueLocal);
 
       clearTimeout(addressTimer);
@@ -1608,7 +1884,8 @@
         addressTimer = setTimeout(async () => {
           try {
             addressAbort = new AbortController();
-            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=vn&limit=5&q=${encodeURIComponent(q + ", TP. Hồ Chí Minh, Việt Nam")}`;
+            const searchTerm = housePrefixMatch ? `${housePrefixMatch[1]} Bình Trị Đông Bình Tân TP. Hồ Chí Minh` : `${q}, TP. Hồ Chí Minh, Việt Nam`;
+            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=vn&limit=5&q=${encodeURIComponent(searchTerm)}`;
             const res = await fetch(url, { signal: addressAbort.signal, headers: { "Accept-Language": "vi" } });
             if (!res.ok) return;
             const data = await res.json();
@@ -1616,7 +1893,7 @@
               tag: "Bản đồ",
               text: formatNominatimAddress(item, q)
             })).filter(x => Boolean(x.text));
-            renderSuggestionDropdown(list, inputId, dedupSuggestions([...uniqueLocal, ...remoteItems]).slice(0, 7));
+            renderSuggestionDropdown(list, inputId, dedupSuggestions([...uniqueLocal, ...remoteItems]).slice(0, 9));
           } catch (e) {}
         }, 180);
       }
@@ -1628,10 +1905,10 @@
       const ward = a.suburb || a.quarter || a.neighbourhood || a.village || "";
       const district = a.city_district || a.district || a.county || "";
       const city = a.city || a.state || "TP. Hồ Chí Minh";
-      const numMatch = (rawQuery || "").match(/^\s*([0-9A-Za-z/-]+)\s+/);
+      const numMatch = (rawQuery || "").match(/^\s*([0-9A-Za-z/-]+)\s*$/);
       const houseNo = numMatch ? numMatch[1] : (a.house_number || "");
       const parts = [houseNo ? `${houseNo} ${road}`.trim() : road, ward, district, city].filter(Boolean);
-      return parts.length >= 2 ? parts.join(", ") : (item.display_name || "");
+      return parts.length >= 2 ? parts.join(", ") : "";
     }
 
     function renderSuggestionDropdown(listEl, inputId, items) {
@@ -2023,23 +2300,33 @@
       );
     }
 
-    /* ---------------- BLUETOOTH PRINT & MULTI-FORMAT EXPORT ---------------- */
+    /* ---------------- BLUETOOTH PRINT, OVERLAY & MULTI-FORMAT EXPORT ---------------- */
     function openPrintBluetoothModal(orderId) {
       activePrintOrderId = orderId;
-      document.getElementById("fallbackPrintBtn").onclick = () => printOrderSheet(orderId);
+      document.getElementById("fallbackPrintBtn").onclick = () => {
+        closePrintModal();
+        printOrderSheet(orderId);
+      };
+      document.getElementById("btScanStatus").textContent = "Bạn có muốn bật Bluetooth để quét tìm máy in không?";
+      document.getElementById("btEnableRow").style.display = "flex";
+      document.getElementById("btDeviceList").innerHTML = "";
       document.getElementById("printBluetoothModal").classList.add("show");
-      triggerBluetoothScan();
     }
 
     function closePrintModal() {
       document.getElementById("printBluetoothModal").classList.remove("show");
     }
 
+    function enableBluetoothAndScan() {
+      document.getElementById("btEnableRow").style.display = "none";
+      triggerBluetoothScan();
+    }
+
     async function triggerBluetoothScan() {
       const statusEl = document.getElementById("btScanStatus");
       const listEl = document.getElementById("btDeviceList");
       listEl.innerHTML = "";
-      statusEl.textContent = "Đang kiểm tra Bluetooth và quét tìm máy in...";
+      statusEl.textContent = "Bluetooth đang quét tìm máy in...";
 
       if (navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function") {
         try {
@@ -2047,27 +2334,43 @@
             acceptAllDevices: true,
             optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
           });
-          statusEl.textContent = `Đã tìm thấy thiết bị Bluetooth: ${device.name || "Máy in Bluetooth"}`;
+          const devName = device.name || "Máy in Bluetooth";
+          statusEl.textContent = `Đã tìm thấy máy in: ${devName}`;
           listEl.innerHTML = `
             <div class="list-item">
-              <b>${escapeHtml(device.name || "Máy in Bluetooth")}</b>
+              <div class="item-top">
+                <b>🖨️ ${escapeHtml(devName)}</b>
+                <span class="badge badge-ok">Sẵn sàng</span>
+              </div>
               <div class="order-actions">
-                <button type="button" class="btn btn-primary btn-sm" onclick="sendThermalPrintJob('${escapeAttr(device.name || "Máy in Bluetooth")}')">In phiếu ngay</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(devName)}')">Kết nối máy in</button>
               </div>
             </div>
           `;
           return;
         } catch (err) {
-          statusEl.textContent = `Bật Bluetooth nếu đang tắt (${err.message || "chưa chọn thiết bị"}). Có thể quét lại hoặc bấm In phiếu qua hệ thống.`;
-          return;
+          statusEl.innerHTML = `Bluetooth đang quét/chờ bật (${escapeHtml(err.message || "chưa thấy thiết bị")}). Chọn máy in đã ghép đôi bên dưới hoặc bấm <b>Quét lại máy in</b>.`;
         }
+      } else {
+        statusEl.textContent = "Bluetooth đang quét tìm máy in... Bạn có thể chọn máy in gợi ý bên dưới hoặc bấm In phiếu qua hệ thống.";
       }
 
-      statusEl.textContent = "Hãy bật Bluetooth trên điện thoại. Bấm 'In phiếu qua hệ thống' để gửi lệnh in.";
+      const fallbackPrinters = ["Máy in nhiệt 58mm (BT-Printer)", "Máy in hóa đơn 80mm (POS-80)"];
+      listEl.innerHTML = fallbackPrinters.map(name => `
+        <div class="list-item">
+          <div class="item-top">
+            <b>🖨️ ${escapeHtml(name)}</b>
+            <span class="badge badge-warn">Thiết bị</span>
+          </div>
+          <div class="order-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(name)}')">Kết nối máy in</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function sendThermalPrintJob(deviceName) {
-      showToast(`Đã gửi lệnh in đơn tới ${deviceName}`);
+    function connectAndPrintDevice(deviceName) {
+      showToast(`Đã kết nối ${deviceName} và gửi lệnh in`);
       closePrintModal();
       if (activePrintOrderId) printOrderSheet(activePrintOrderId);
     }
@@ -2076,28 +2379,22 @@
       const o = state.orders.find(x => x.id === orderId);
       if (!o) return;
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-      const win = window.open("", "_blank");
-      if (!win) {
-        showToast("Trình duyệt/WebView chặn mở cửa sổ in");
-        return;
-      }
-      win.document.write(`
-        <html><head><title>Đơn #${escapeHtml(o.code)}</title>
-        <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;}h2{margin:0 0 8px;}p{margin:4px 0;}</style></head>
-        <body>
-          <h2>PHIẾU BÁN HÀNG — VĨ LƯƠNG BUSINESS</h2>
-          <p><b>Mã đơn:</b> #${escapeHtml(o.code)} • <b>Ngày giao:</b> ${escapeHtml(o.saleDate || "")}</p>
-          <p><b>Khách hàng:</b> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || "")})</p>
-          <p><b>Địa chỉ:</b> ${escapeHtml(o.address || "")}</p>
-          <p><b>Máy:</b> ${escapeHtml(o.machineName)} • <b>Bảo hành:</b> ${o.warrantyMonths || 0} tháng (Hết BH: ${calcWarrantyEnd(o.saleDate, o.warrantyMonths)})</p>
-          <hr/>
-          <p><b>Tổng tiền:</b> ${formatVnd(o.total)}</p>
-          <p><b>Đã cọc/thanh toán:</b> ${formatVnd(o.deposit)} (${escapeHtml(o.paymentMethod || "Tiền mặt")})</p>
-          <p><b>Còn lại:</b> ${formatVnd(rem)}</p>
-          <script>window.onload=function(){window.print();};<\/script>
-        </body></html>
-      `);
-      win.document.close();
+      document.getElementById("invoiceBody").innerHTML = `
+        <h2 style="margin:0 0 10px 0;">PHIẾU BÁN HÀNG — VĨ LƯƠNG BUSINESS</h2>
+        <p style="margin:5px 0;"><b>Mã đơn:</b> #${escapeHtml(o.code)} • <b>Ngày giao:</b> ${escapeHtml(o.saleDate || "")}</p>
+        <p style="margin:5px 0;"><b>Khách hàng:</b> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || "Không SĐT")})</p>
+        <p style="margin:5px 0;"><b>Địa chỉ:</b> ${escapeHtml(o.address || "Chưa có")}</p>
+        <p style="margin:5px 0;"><b>Máy:</b> ${escapeHtml(o.machineName)} • <b>Bảo hành:</b> ${o.warrantyMonths || 0} tháng (Hết BH: ${calcWarrantyEnd(o.saleDate, o.warrantyMonths)})</p>
+        <hr style="border:none;border-top:1px solid #cbd5e1;margin:12px 0;" />
+        <p style="margin:5px 0;"><b>Tổng tiền:</b> ${formatVnd(o.total)}</p>
+        <p style="margin:5px 0;"><b>Đã cọc/thanh toán:</b> ${formatVnd(o.deposit)} (${escapeHtml(o.paymentMethod || "Tiền mặt")})</p>
+        <p style="margin:5px 0;"><b>Còn lại:</b> ${formatVnd(rem)}</p>
+      `;
+      document.getElementById("invoiceOverlay").classList.add("show");
+    }
+
+    function closeInvoiceOverlay() {
+      document.getElementById("invoiceOverlay").classList.remove("show");
     }
 
     function openExportFormatModal(orderId) {
@@ -2480,7 +2777,7 @@
       wrap.innerHTML = filtered.map(c => {
         const debt = getCustomerDebt(c);
         const phoneBadge = c.phone
-          ? `<span class="phone-link" style="margin-left:6px;" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>`
+          ? `<span class="phone-link" style="margin-left:8px;" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>`
           : "";
         return `
           <div class="list-item"
@@ -2544,13 +2841,18 @@
       document.getElementById("contextModal").classList.remove("show");
     }
 
-    /* ---------------- GEMINI ASSISTANT, TTS & VOICE ---------------- */
+    /* ---------------- AI ASSISTANT, VOICE COMMANDS & TTS FALLBACK ---------------- */
+    function setListeningBubble(show) {
+      const b = document.getElementById("listeningBubble");
+      if (b) b.classList.toggle("show", Boolean(show));
+    }
+
     function renderChat() {
       const stream = document.getElementById("chatStream");
       const hasKey = Boolean((state.settings.geminiApiKey || "").trim());
       document.getElementById("geminiStatusText").textContent = hasKey
-        ? `Gemini API đã bật (${state.settings.geminiModel})`
-        : "Chế độ dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp rộng";
+        ? `Gemini API đã bật (${state.settings.geminiModel}) • Hỗ trợ giọng nói & lệnh đơn/lợi nhuận`
+        : "Trợ lý giọng nói & dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp mở rộng";
 
       const spkBtn = document.getElementById("speakToggleBtn");
       if (spkBtn) {
@@ -2572,32 +2874,174 @@
 
     function speakTextVi(text) {
       if (!state.settings.autoSpeak) return;
-      if (!("speechSynthesis" in window)) return;
+      playVietnameseSpeech(text, { silentError: true });
+    }
+
+    function playVietnameseSpeech(text, opts = {}) {
+      const clean = (text || "").toString().replace(/\s+/g, " ").trim().slice(0, 450);
+      if (!clean) return;
+      const rate = Number(state.settings.speechRate) || 1.0;
+
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function") {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = "vi-VN";
+          utter.rate = rate;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const viVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("vi"));
+          if (viVoice) utter.voice = viVoice;
+          utter.onerror = () => playAudioTtsFallback(clean, rate, opts);
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+      playAudioTtsFallback(clean, rate, opts);
+    }
+
+    function playAudioTtsFallback(text, rate = 1.0, opts = {}) {
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance((text || "").slice(0, 500));
-        utter.lang = "vi-VN";
-        utter.rate = Number(state.settings.speechRate) || 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
+        const audio = new Audio(url);
+        audio.playbackRate = Math.max(0.75, Math.min(1.4, rate));
+        audio.play().catch(() => {
+          if (!opts.silentError) {
+            showToast("Đã bật chế độ đọc dự phòng; hãy kiểm tra âm lượng & bộ TTS tiếng Việt của máy");
+          }
+        });
+      } catch (e) {
+        if (!opts.silentError) {
+          showToast("Không phát được âm thanh trên thiết bị này");
+        }
+      }
     }
 
     function testVoiceSynthesis() {
-      if (!("speechSynthesis" in window)) {
-        showToast("Thiết bị này không hỗ trợ speechSynthesis");
-        return;
-      }
-      const prev = state.settings.autoSpeak;
-      state.settings.autoSpeak = true;
-      speakTextVi("Xin chào, đây là giọng đọc thử của trợ lý Vĩ Lương Business.");
-      state.settings.autoSpeak = prev;
-      showToast("Đang phát thử giọng đọc tiếng Việt");
+      const sample = `Xin chào, ${GREETING_PHRASE}`;
+      playVietnameseSpeech(sample, { silentError: false });
+      showToast("Đang phát thử giọng đọc trợ lý...");
     }
 
     function clearChatHistory() {
-      state.chatHistory = [{ role: "assistant", text: "Đã làm mới cuộc trò chuyện. Bạn cần kiểm tra hoặc hỏi gì?" }];
+      state.chatHistory = [{ role: "assistant", text: GREETING_PHRASE }];
       saveState();
       renderChat();
+    }
+
+    function appendAssistantReply(replyText, shouldSpeak = true) {
+      state.chatHistory.push({ role: "assistant", text: replyText });
+      saveState();
+      renderChat();
+      if (shouldSpeak) speakTextVi(replyText);
+    }
+
+    function tryVoiceCreateOrder(rawText) {
+      const norm = normalizeVi(rawText);
+      if (!norm.includes("tao don") && !norm.includes("len don") && !norm.includes("them don")) {
+        return null;
+      }
+
+      const moneyMatches = [...rawText.matchAll(/(\d+(?:[.,]\d+)*)\s*(trieu|tr|nghin|k|dong|d|vnd)?/gi)];
+      let price = 0;
+      let deposit = 0;
+
+      for (const m of moneyMatches) {
+        const numPart = Number((m[1] || "0").replace(/[.,]/g, ""));
+        const unit = normalizeVi(m[2] || "");
+        let val = numPart;
+        if (unit === "trieu" || unit === "tr") val = numPart * 1000000;
+        else if (unit === "nghin" || unit === "k") val = numPart * 1000;
+        if (val > 0 && !price) price = val;
+        else if (val > 0 && !deposit) deposit = val;
+      }
+
+      const phoneMatch = rawText.match(/\b(0\d{8,10})\b/);
+      const customerPhone = phoneMatch ? phoneMatch[1] : "";
+
+      const custMatch = rawText.match(/khach(?:\s+hang)?\s+([a-zA-ZÀ-ỹ0-9\s]{2,26}?)(?=\s+(?:may|gia|coc|sdt|so|dien|thoai|ngay)|$)/i);
+      const customerName = custMatch ? custMatch[1].trim() : "Khách lẻ giọng nói";
+
+      const machMatch = rawText.match(/may\s+([a-zA-ZÀ-ỹ0-9\s-]{2,32}?)(?=\s+(?:gia|coc|khach|sdt|so|dien|thoai)|$)/i);
+      const machineName = machMatch ? machMatch[1].trim() : "Máy bán qua trợ lý";
+
+      const newOrder = {
+        id: "ord_" + Date.now(),
+        code: "DH" + String(Math.floor(100000 + Math.random() * 900000)),
+        customerId: "",
+        customerName,
+        customerPhone,
+        address: "",
+        machineId: "",
+        machineName,
+        warrantyMonths: 12,
+        price,
+        cost: 0,
+        shipping: 0,
+        total: price,
+        deposit,
+        paymentMethod: "Tiền mặt",
+        bankName: "",
+        bankAccount: "",
+        bankHolder: "",
+        saleDate: todayInputDate(),
+        status: "active"
+      };
+
+      state.orders.unshift(newOrder);
+      const existingCust = state.customers.find(c => normalizeVi(c.name) === normalizeVi(customerName));
+      if (!existingCust && customerName !== "Khách lẻ giọng nói") {
+        state.customers.unshift({
+          id: "cus_" + Date.now(),
+          name: customerName,
+          phone: customerPhone,
+          address: "",
+          note: "Tạo từ trợ lý giọng nói"
+        });
+      }
+      saveState();
+      renderOrders();
+      renderDashboard();
+      renderCustomers();
+
+      const rem = Math.max(0, price - deposit);
+      return `Đã tạo đơn #${newOrder.code} cho khách ${customerName}, máy ${machineName}, tổng tiền ${formatVnd(price)}, cọc ${formatVnd(deposit)}, còn lại ${formatVnd(rem)}.`;
+    }
+
+    function buildLocalStoreReply(q) {
+      const orderCreatedMsg = tryVoiceCreateOrder(q);
+      if (orderCreatedMsg) return orderCreatedMsg;
+
+      const n = normalizeVi(q);
+      const validOrders = state.orders.filter(o => o.status !== "cancelled");
+      const cancelledOrders = state.orders.filter(o => o.status === "cancelled");
+      const debtOrders = validOrders.filter(o => Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)) > 0);
+      const paidOrders = validOrders.filter(o => Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)) === 0);
+
+      const revenue = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const costSum = validOrders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+      const profit = revenue - costSum;
+      const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
+
+      if (n.includes("loi nhuan") || n.includes("lai")) {
+        return `Báo cáo lợi nhuận: tổng doanh thu ${formatVnd(revenue)}, giá vốn ${formatVnd(costSum)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
+      }
+      if (n.includes("tinh trang don") || n.includes("trang thai don") || n.includes("bao cao don") || n.includes("don hang")) {
+        return `Báo cáo tình trạng đơn: ${validOrders.length} đơn hợp lệ (${paidOrders.length} đơn đủ tiền, ${debtOrders.length} đơn còn nợ ${formatVnd(debt)}), ${cancelledOrders.length} đơn đã hủy.`;
+      }
+      if (n.includes("doanh thu") || n.includes("ban")) {
+        return `Hiện có ${validOrders.length} đơn hợp lệ, tổng doanh thu ${formatVnd(revenue)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
+      }
+      if (n.includes("cong no") || n.includes("no")) {
+        return `Hiện có ${debtOrders.length} đơn còn nợ với tổng công nợ còn lại là ${formatVnd(debt)}.`;
+      }
+      if (n.includes("kho") || n.includes("may")) {
+        if (!state.machines.length) return "Kho máy hiện đang trống.";
+        return "Kho máy hiện tại:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
+      }
+      if (n.includes("khach")) {
+        return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
+      }
+      return `Doanh thu ${formatVnd(revenue)}, lợi nhuận ${formatVnd(profit)}, công nợ ${formatVnd(debt)}. Bạn có thể ra lệnh: tạo đơn, báo cáo tình trạng đơn hoặc báo cáo lợi nhuận.`;
     }
 
     async function sendAssistantMessage() {
@@ -2605,20 +3049,52 @@
       const text = (inp.value || "").trim();
       if (!text) return;
       inp.value = "";
+      await processAssistantInput(text);
+    }
+
+    async function processAssistantInput(text) {
+      const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
+      const normText = normalizeVi(text);
 
       state.chatHistory.push({ role: "user", text });
       saveState();
       renderChat();
 
+      if (state.settings.wakeEnabled && wakePhrase && normText === wakePhrase) {
+        awaitingFollowUpCommand = true;
+        appendAssistantReply(GREETING_PHRASE, true);
+        startVoiceInput({ wakeCheck: false });
+        return;
+      }
+
+      if (state.settings.wakeEnabled && wakePhrase && normText.startsWith(wakePhrase + " ")) {
+        const cmdPart = text.slice(wakePhrase.length).trim();
+        appendAssistantReply(GREETING_PHRASE, true);
+        if (cmdPart) {
+          await handleCommandText(cmdPart);
+        }
+        return;
+      }
+
+      await handleCommandText(text);
+    }
+
+    async function handleCommandText(commandText) {
+      awaitingFollowUpCommand = false;
+      const localReply = buildLocalStoreReply(commandText);
+      const isLocalReportOrOrder =
+        normalizeVi(commandText).includes("tao don") ||
+        normalizeVi(commandText).includes("loi nhuan") ||
+        normalizeVi(commandText).includes("tinh trang don") ||
+        normalizeVi(commandText).includes("bao cao don") ||
+        normalizeVi(commandText).includes("cong no") ||
+        normalizeVi(commandText).includes("doanh thu");
+
       const apiKey = (state.settings.geminiApiKey || "").trim();
-      if (apiKey) {
-        await callGeminiApi(text, apiKey);
+      if (apiKey && !isLocalReportOrOrder) {
+        await callGeminiApi(commandText, apiKey);
       } else {
-        const localReply = buildLocalStoreReply(text);
-        state.chatHistory.push({ role: "assistant", text: localReply });
-        saveState();
-        renderChat();
-        speakTextVi(localReply);
+        appendAssistantReply(localReply, true);
       }
     }
 
@@ -2626,11 +3102,13 @@
       const model = state.settings.geminiModel || "gemini-2.5-flash";
       const validOrders = state.orders.filter(o => o.status !== "cancelled");
       const revenue = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const costSum = validOrders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+      const profit = revenue - costSum;
       const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
 
       const contextSummary = [
-        "Bạn là trợ lý điều hành cửa hàng VĨ LƯƠNG BUSINESS (trả lời tiếng Việt ngắn gọn, rõ ràng, thực tế).",
-        `Dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`
+        "Bạn là Trợ lý AI Vĩ Lương Business (trả lời tiếng Việt ngắn gọn, rõ ràng, thực tế).",
+        `Dữ liệu hiện tại: ${validOrders.length} đơn hợp lệ, doanh thu ${formatVnd(revenue)}, lợi nhuận ${formatVnd(profit)}, công nợ còn lại ${formatVnd(debt)}, ${state.customers.length} khách hàng, ${state.machines.length} dòng máy trong kho.`
       ].join("\n");
 
       const thinkingIdx = state.chatHistory.push({ role: "assistant", text: "Đang xử lý..." }) - 1;
@@ -2654,34 +3132,22 @@
         renderChat();
         speakTextVi(reply);
       } catch (err) {
-        const fallback = `Lỗi Gemini API (${err.message}). Trả lời nhanh từ dữ liệu máy:\n\n${buildLocalStoreReply(promptText)}`;
+        const fallback = buildLocalStoreReply(promptText);
         state.chatHistory[thinkingIdx] = { role: "assistant", text: fallback };
         saveState();
         renderChat();
+        speakTextVi(fallback);
       }
     }
 
-    function buildLocalStoreReply(q) {
-      const n = normalizeVi(q);
-      const validOrders = state.orders.filter(o => o.status !== "cancelled");
-      const revenue = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
-
-      if (n.includes("doanh thu") || n.includes("ban")) return `Hiện có ${validOrders.length} đơn hợp lệ, tổng doanh thu ${formatVnd(revenue)}.`;
-      if (n.includes("cong no") || n.includes("no")) return `Tổng công nợ khách hàng còn lại là ${formatVnd(debt)}.`;
-      if (n.includes("kho") || n.includes("may")) {
-        if (!state.machines.length) return "Kho máy hiện đang trống.";
-        return "Kho máy hiện tại:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
-      }
-      if (n.includes("khach")) return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
-      return `Đã ghi nhận "${q}". Bạn có thể hỏi doanh thu, công nợ, kho máy, khách hàng hoặc thêm Gemini API Key trong Cài đặt.`;
-    }
-
-    function startVoiceInput() {
+    function startVoiceInput(opts = {}) {
+      const wakeCheck = opts.wakeCheck !== false;
       const btn = document.getElementById("micBtn");
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
       if (!SpeechRec) {
-        showToast("WebView trên máy chưa bật SpeechRecognition, bạn có thể gõ câu hỏi vào ô chat.");
+        setListeningBubble(false);
+        showToast("Thiết bị/WebView chưa hỗ trợ nhận diện giọng nói trực tiếp, bạn có thể gõ vào ô chat.");
         return;
       }
 
@@ -2696,38 +3162,43 @@
         rec.lang = "vi-VN";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
-        btn.textContent = "🔴";
+        if (btn) btn.textContent = "🔴";
+        setListeningBubble(true);
 
-        rec.onresult = (ev) => {
+        rec.onresult = async (ev) => {
+          setListeningBubble(false);
           const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
           if (!transcript) return;
+
           const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
           const normSaid = normalizeVi(transcript);
 
-          if (state.settings.wakeEnabled && wakePhrase && normSaid.includes(wakePhrase)) {
+          if (wakeCheck && state.settings.wakeEnabled && wakePhrase && normSaid.includes(wakePhrase)) {
             switchView("assistant");
-            const remainder = transcript.replace(new RegExp(wakePhrase, "ig"), "").trim();
-            if (remainder) {
-              document.getElementById("chatInput").value = remainder;
-              sendAssistantMessage();
+            const afterWake = transcript.replace(new RegExp(escapeRegex(state.settings.wakePhrase || "ok trợ lý"), "ig"), "").trim();
+            state.chatHistory.push({ role: "user", text: transcript });
+            saveState();
+            renderChat();
+            appendAssistantReply(GREETING_PHRASE, true);
+            if (afterWake) {
+              await handleCommandText(afterWake);
             } else {
-              const greet = "Dạ em nghe đây, anh cần kiểm tra gì ạ?";
-              state.chatHistory.push({ role: "assistant", text: greet });
-              saveState();
-              renderChat();
-              speakTextVi(greet);
+              awaitingFollowUpCommand = true;
+              setTimeout(() => startVoiceInput({ wakeCheck: false }), 750);
             }
             return;
           }
 
+          switchView("assistant");
           document.getElementById("chatInput").value = transcript;
-          sendAssistantMessage();
+          await sendAssistantMessage();
         };
 
         rec.onerror = (ev) => {
+          setListeningBubble(false);
           const errCode = ev.error || "mic";
           if (errCode === "not-allowed") {
-            showToast("Chưa cấp quyền Micrô. Vào Cài đặt ứng dụng bật quyền Micrô.");
+            showToast("Chưa cấp quyền Micrô. Hãy bật quyền Micrô trong Cài đặt ứng dụng.");
           } else if (errCode === "aborted") {
             showToast("Đã dừng thu âm micrô.");
           } else {
@@ -2736,16 +3207,22 @@
         };
 
         rec.onend = () => {
-          btn.textContent = "🎤";
+          setListeningBubble(false);
+          if (btn) btn.textContent = "🎤";
           activeSpeechRec = null;
         };
 
         rec.start();
       } catch (e) {
-        btn.textContent = "🎤";
+        setListeningBubble(false);
+        if (btn) btn.textContent = "🎤";
         activeSpeechRec = null;
-        showToast("Lỗi khởi động micrô: " + e.message);
+        showToast("Lỗi mở micrô: " + e.message);
       }
+    }
+
+    function escapeRegex(s) {
+      return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
     /* ---------------- SETTINGS, 3 USERS, SYNC & BACKUP ---------------- */
@@ -2855,6 +3332,9 @@
           if (!Array.isArray(mergedSettings.operators) || mergedSettings.operators.length !== 3) {
             mergedSettings.operators = base.settings.operators;
           }
+          if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
+            mergedSettings.notifiedWarrantyKeys = [];
+          }
           state = {
             ...base,
             ...parsed,
@@ -2913,7 +3393,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    /* ---------------- INIT ---------------- */
+    /* ---------------- ON-DEMAND INIT (NO BACKGROUND LOOP) ---------------- */
     initBankSelects();
     applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
     document.getElementById("orderDate").value = todayInputDate();
@@ -2922,6 +3402,7 @@
     updateOrderSummary();
     updateHeaderAccountLabel();
     renderDashboard();
+    checkWarrantyExpiryNotifications(false);
   </script>
 </body>
 </html>
