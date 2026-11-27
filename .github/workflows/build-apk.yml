@@ -1,0 +1,58 @@
+name: Build VĨ LƯƠNG BUSINESS APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & sync Capacitor
+        run: |
+          npm install
+          npm run prepare:www
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Copy custom Android native bridge files
+        run: |
+          MAIN_PKG_DIR=$(find android/app/src/main/java -name "MainActivity.java" -exec dirname {} \; | head -n 1)
+          if [ -n "$MAIN_PKG_DIR" ]; then
+            cp src/android-bridge/MainActivity.java "$MAIN_PKG_DIR/MainActivity.java"
+            cp src/android-bridge/TransferNotificationListener.java "$MAIN_PKG_DIR/TransferNotificationListener.java"
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViLuongBusiness-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
