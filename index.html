@@ -5,92 +5,915 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VĨ LƯƠNG BUSINESS</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="src/css/liquid-glass.css" />
-  <link rel="stylesheet" href="src/css/compact-layout.css" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.94);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 10%, #bae6fd 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, #ddd6fe 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, #bfdbfe 0%, transparent 48%),
+        #f1f5f9;
+      min-height: 100vh;
+      padding-bottom: 86px;
+    }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+    }
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+    }
+    .pulse-ring {
+      animation: pulseRing 1.4s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+  </style>
 </head>
-<body data-theme="ocean-glass">
-  <div class="app-shell">
-    <header class="app-header liquid-glass">
-      <div>
-        <h1 class="app-title">VĨ LƯƠNG BUSINESS</h1>
-        <p id="headerSubtitle" class="app-subtitle">Đang tải thông tin người quản lý...</p>
+<body>
+  <header class="sticky top-0 z-30 glass px-4 py-3 flex items-center justify-between gap-2">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <h1 class="font-extrabold text-base tracking-tight text-slate-900 truncate">VĨ LƯƠNG BUSINESS</h1>
+        <span id="netBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Online</span>
       </div>
-      <div class="header-actions">
-        <button id="btnGlobalSearch" type="button" class="icon-btn btn-soft-glass" title="Tìm kiếm toàn app" aria-label="Tìm kiếm toàn app">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
-        <button id="btnOpenAssistant" type="button" class="icon-btn btn-primary-glass" title="Trợ lý giọng nói" aria-label="Trợ lý giọng nói">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-            <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="22"></line>
-          </svg>
-          <span>Trợ lý</span>
-        </button>
-        <button id="btnOpenSettings" type="button" class="icon-btn btn-soft-glass">Cài đặt</button>
-      </div>
-    </header>
+      <p class="text-xs text-slate-600 truncate">Trần Vĩ Lương • Quản lý máy móc • 0795678923</p>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="activateAssistantNow()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        🎤 Trợ lý
+      </button>
+      <button type="button" onclick="switchTab('settings')" class="px-3 py-2 rounded-xl glass-soft hover:bg-white text-slate-800 text-xs font-bold active:scale-95 transition">
+        ⚙️ Cài đặt
+      </button>
+    </div>
+  </header>
 
-    <main id="mainContent"></main>
+  <div id="assistantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-rose-500 pulse-ring inline-block"></span>
+          <span id="assistantStatusText" class="font-bold text-sm text-slate-900">Đang nghe...</span>
+        </div>
+        <button type="button" onclick="closeAssistant()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700">Đóng</button>
+      </div>
+
+      <div id="assistantTranscript" class="min-h-[60px] rounded-2xl bg-white/85 border border-slate-200/80 p-3 text-sm text-slate-800">
+        Đang lắng nghe giọng nói của bạn...
+      </div>
+
+      <div id="assistantReply" class="rounded-2xl bg-sky-50/90 border border-sky-200/80 p-3 text-sm text-slate-900 font-medium">
+        Sẵn sàng hỗ trợ (<span id="assistantModeLabel">Online + Offline</span>).
+      </div>
+
+      <div class="flex gap-2">
+        <input id="assistantManualInput" type="text" placeholder="Nhập lệnh nhanh nếu không dùng mic..." class="flex-1 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" onkeydown="if(event.key==='Enter') runAssistantCommand(this.value)" />
+        <button type="button" onclick="runAssistantCommand(document.getElementById('assistantManualInput').value)" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">Gửi</button>
+      </div>
+    </div>
   </div>
 
-  <nav class="bottom-nav liquid-glass-strong">
-    <button type="button" class="nav-tab active" data-tab="overview">Tổng quan</button>
-    <button type="button" class="nav-tab" data-tab="orders">Đơn hàng</button>
-    <button type="button" class="nav-tab" data-tab="inventory">Kho máy</button>
-    <button type="button" class="nav-tab" data-tab="customers">Khách hàng</button>
-    <button type="button" class="nav-tab" data-tab="finance">Thu &amp; QR</button>
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <section id="tab-overview" class="space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-xs text-slate-500 font-medium">Doanh thu</div>
+          <div id="statRevenue" class="text-base font-extrabold text-slate-900 mt-1">0 VNĐ</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-xs text-slate-500 font-medium">Đã thu (Cọc)</div>
+          <div id="statCollected" class="text-base font-extrabold text-emerald-700 mt-1">0 VNĐ</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-xs text-slate-500 font-medium">Công nợ còn lại</div>
+          <div id="statDebt" class="text-base font-extrabold text-rose-600 mt-1">0 VNĐ</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-xs text-slate-500 font-medium">Khách hàng</div>
+          <div id="statCustomers" class="text-base font-extrabold text-sky-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 space-y-2">
+        <div class="font-bold text-sm text-slate-900">Cảnh báo kiểm soát & rủi ro</div>
+        <div id="riskAlertsList" class="text-xs text-slate-600">Chưa phát hiện bất thường.</div>
+      </div>
+    </section>
+
+    <section id="tab-orders" class="hidden space-y-4">
+      <form id="orderForm" onsubmit="saveOrder(event)" class="glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 id="orderFormTitle" class="font-extrabold text-base text-slate-900">Tạo đơn hàng mới</h2>
+          <button type="button" onclick="resetOrderForm()" class="text-xs font-semibold text-slate-600 underline">Làm mới</button>
+        </div>
+        <input type="hidden" id="orderEditId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tên khách hàng *</label>
+            <input id="orderCustomerName" type="text" required placeholder="VD: Anh Nam" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại</label>
+            <input id="orderCustomerPhone" type="tel" placeholder="090xxxxxxx" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="relative">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Địa chỉ giao hàng (Gợi ý trực tuyến)</label>
+          <input id="orderAddress" type="text" autocomplete="off" placeholder="Gõ số nhà, đường, phường/xã..." oninput="handleAddressInput(this.value, 'orderAddressSuggest')" onfocus="handleAddressInput(this.value, 'orderAddressSuggest')" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <div id="orderAddressSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-2xl bg-white shadow-xl border border-slate-200 max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tên / Model máy *</label>
+            <input id="orderMachineName" type="text" required placeholder="VD: Máy may trụ cao" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bảo hành (tháng)</label>
+            <input id="orderWarrantyMonths" type="number" min="0" value="12" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Giá bán (VNĐ) *</label>
+            <input id="orderPrice" type="number" min="0" step="1000" required value="0" oninput="recalcOrderTotals()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Giá vốn (VNĐ)</label>
+            <input id="orderCostPrice" type="number" min="0" step="1000" value="0" oninput="recalcOrderTotals()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Phí vận chuyển</label>
+            <input id="orderShipping" type="number" min="0" step="1000" value="0" oninput="recalcOrderTotals()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tiền cọc (VNĐ)</label>
+            <input id="orderDepositAmount" type="number" min="0" step="1000" value="0" oninput="recalcOrderTotals()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm font-bold text-emerald-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hình thức nhận cọc</label>
+            <select id="orderDepositMethod" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm font-medium">
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Chuyển khoản (Tài khoản)">Chuyển khoản (Tài khoản)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày bán</label>
+            <input id="orderSaleDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-100/90 p-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <span>Tổng: <span id="orderTotalPreview">0 VNĐ</span></span>
+          <span>Cọc: <span id="orderDepositPreview" class="text-emerald-700">0 VNĐ</span></span>
+          <span>Còn lại: <span id="orderRemainingPreview" class="text-rose-600">0 VNĐ</span></span>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow">
+          Lưu đơn hàng
+        </button>
+      </form>
+
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-900">Danh sách đơn hàng (<span id="orderCount">0</span>)</h3>
+          <input id="orderSearch" type="text" placeholder="Tìm đơn, khách, máy..." oninput="renderOrders()" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs w-44 sm:w-56" />
+        </div>
+        <div id="ordersList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <section id="tab-machines" class="hidden space-y-4">
+      <form id="machineForm" onsubmit="saveMachine(event)" class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <h2 class="font-extrabold text-base text-slate-900">Thêm máy vào kho</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="macName" type="text" required placeholder="Tên máy (VD: Máy lạng mép da)" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="macBrandModel" type="text" placeholder="Hãng / Model" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <input id="macCost" type="number" min="0" step="1000" placeholder="Giá vốn" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="macSell" type="number" min="0" step="1000" placeholder="Giá bán" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="macQty" type="number" min="0" value="1" placeholder="Tồn kho" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="macWarranty" type="number" min="0" value="12" placeholder="Bảo hành (tháng)" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-sky-600 text-white font-bold text-sm">Lưu kho máy</button>
+      </form>
+
+      <div class="glass rounded-3xl p-4 space-y-2.5">
+        <h3 class="font-extrabold text-sm text-slate-900">Kho máy hiện tại (<span id="machineCount">0</span>)</h3>
+        <div id="machinesList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="tab-customers" class="hidden space-y-4">
+      <form id="customerForm" onsubmit="saveCustomer(event)" class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="customerFormTitle" class="font-extrabold text-base text-slate-900">Thêm khách hàng mới</h2>
+          <button type="button" onclick="resetCustomerForm()" class="text-xs font-semibold text-slate-600 underline">Hủy sửa</button>
+        </div>
+        <input type="hidden" id="customerEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="custName" type="text" required placeholder="Tên khách hàng *" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="custPhone" type="tel" placeholder="Số điện thoại" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        </div>
+        <div class="relative">
+          <input id="custAddress" type="text" autocomplete="off" placeholder="Địa chỉ mới / cũ (Gợi ý trực tuyến)..." oninput="handleAddressInput(this.value, 'custAddressSuggest')" onfocus="handleAddressInput(this.value, 'custAddressSuggest')" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <div id="custAddressSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-2xl bg-white shadow-xl border border-slate-200 max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-sky-600 text-white font-bold text-sm">Lưu khách hàng</button>
+      </form>
+
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm text-slate-900">Danh bạ khách hàng (<span id="customerCount">0</span>)</h3>
+          <input id="customerSearch" type="text" placeholder="Tìm tên, SĐT, địa chỉ..." oninput="renderCustomers()" class="rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs w-44" />
+        </div>
+        <div id="customersList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <h2 class="font-extrabold text-base text-slate-900">Cài đặt Trợ lý</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Từ khóa gọi trợ lý</label>
+            <input id="cfgWakeWord" type="text" value="ok trợ lý" onchange="saveSettingsFromUI()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Chế độ vận hành</label>
+            <select id="cfgAssistantMode" onchange="saveSettingsFromUI()" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm">
+              <option value="auto">Tự động Online + Offline</option>
+              <option value="online">Ưu tiên Online</option>
+              <option value="offline">Chỉ Offline</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+          <input id="cfgWakeEnabled" type="checkbox" checked onchange="saveSettingsFromUI(); initWakeListener();" class="rounded" />
+          Nghe từ khóa gọi trợ lý khi đang mở app
+        </label>
+      </div>
+
+      <div class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <h2 class="font-extrabold text-base text-slate-900">Tài khoản Google, Google Drive & Google Lịch</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/75 p-3 border border-slate-200/80">
+          <div>
+            <div class="text-xs text-slate-500">Tài khoản đang gắn</div>
+            <div id="googleAccountLabel" class="text-sm font-bold text-slate-900">Chưa đăng nhập</div>
+          </div>
+          <button type="button" onclick="toggleGoogleLogin()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+            Đăng nhập / Đổi tài khoản
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" onclick="backupToDrive()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            ☁️ Sao lưu dữ liệu JSON
+          </button>
+          <button type="button" onclick="restoreFromDriveInput.click()" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+            📥 Khôi phục bản lưu
+          </button>
+          <button type="button" onclick="syncSalesAndWarrantyToCalendar()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            📅 Lịch Bán & Bảo hành
+          </button>
+        </div>
+        <input id="restoreFromDriveInput" type="file" accept="application/json" class="hidden" onchange="importBackupJson(event)" />
+        <div id="syncStatusLog" class="text-xs text-slate-600 bg-white/70 rounded-xl p-2.5">Sẵn sàng đồng bộ.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 left-0 right-0 z-30 glass px-2 py-1.5 flex items-center justify-around text-[11px] font-bold">
+    <button type="button" data-nav="overview" onclick="switchTab('overview')" class="nav-btn px-2.5 py-1.5 rounded-xl text-sky-700 bg-sky-100/80">Tổng quan</button>
+    <button type="button" data-nav="orders" onclick="switchTab('orders')" class="nav-btn px-2.5 py-1.5 rounded-xl text-slate-600">Đơn hàng</button>
+    <button type="button" data-nav="machines" onclick="switchTab('machines')" class="nav-btn px-2.5 py-1.5 rounded-xl text-slate-600">Kho máy</button>
+    <button type="button" data-nav="customers" onclick="switchTab('customers')" class="nav-btn px-2.5 py-1.5 rounded-xl text-slate-600">Khách hàng</button>
+    <button type="button" data-nav="settings" onclick="switchTab('settings')" class="nav-btn px-2.5 py-1.5 rounded-xl text-slate-600">Cài đặt</button>
   </nav>
 
-  <div id="searchModal" class="modal-backdrop">
-    <div class="modal-sheet liquid-glass-strong">
-      <div class="compact-row" style="margin-bottom:8px;">
-        <input id="globalSearchInput" type="text" class="input-glass" placeholder="Tìm đơn hàng, khách hàng, tên máy, SĐT, địa chỉ..." />
-        <button id="btnCloseSearch" type="button" class="icon-btn btn-soft-glass">Đóng</button>
-      </div>
-      <div id="globalSearchResults"></div>
-    </div>
-  </div>
+  <script>
+    const STORAGE_KEY = "VI_LUONG_BUSINESS_V2";
 
-  <div id="assistantModal" class="modal-backdrop">
-    <div class="modal-sheet liquid-glass-strong">
-      <div class="compact-row" style="justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <h3 class="section-title" style="margin:0;">Trợ lý giọng nói &amp; điều hành</h3>
-        <button id="btnToggleListen" type="button" class="icon-btn btn-soft-glass">Nghe giọng nói</button>
-      </div>
-      <div id="assistantStatus" class="app-subtitle" style="margin-bottom:6px;">Sẵn sàng nhận lệnh tạo đơn hoặc hỏi số liệu.</div>
-      <div class="field-group">
-        <input id="assistantInput" type="text" class="input-glass" placeholder="VD: Doanh thu hôm nay, Máy tồn kho, Tạo đơn cho khách..." />
-      </div>
-      <div class="compact-row" style="margin-bottom:8px;">
-        <button id="btnAskAssistant" type="button" class="icon-btn btn-primary-glass">Gửi lệnh</button>
-        <button id="btnCloseAssistant" type="button" class="icon-btn btn-soft-glass">Đóng</button>
-      </div>
-      <div id="assistantReplyBox" class="list-item-compact liquid-glass" style="max-height:220px;overflow-y:auto;"></div>
-    </div>
-  </div>
+    const DEFAULT_STATE = {
+      googleEmail: "",
+      settings: {
+        wakeWord: "ok trợ lý",
+        assistantMode: "auto",
+        wakeEnabled: true
+      },
+      customers: [
+        {
+          id: "cust_1",
+          name: "Khách lẻ giao nhanh",
+          phone: "0766660309",
+          address: "48/4/20 Đường Số 6, Phường Bình Trị Đông, TP. Hồ Chí Minh"
+        }
+      ],
+      machines: [],
+      orders: [],
+      auditLogs: []
+    };
 
-  <div id="settingsModal" class="modal-backdrop">
-    <div id="settingsModalBody" class="modal-sheet liquid-glass-strong"></div>
-  </div>
+    let state = loadState();
+    let addressTimer = null;
+    let recognition = null;
 
-  <div id="actionModal" class="modal-backdrop">
-    <div id="actionModalBody" class="modal-sheet liquid-glass-strong"></div>
-  </div>
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
 
-  <script src="src/data/vn-banks.js"></script>
-  <script src="src/data/address-suggestions.js"></script>
-  <script src="src/js/state-store.js"></script>
-  <script src="src/js/currency-qr.js"></script>
-  <script src="src/js/overview-reports.js"></script>
-  <script src="src/js/finance-history.js"></script>
-  <script src="src/js/printer-export.js"></script>
-  <script src="src/js/voice-assistant.js"></script>
-  <script src="src/js/google-sync-auth.js"></script>
-  <script src="src/js/settings-hub.js"></script>
-  <script src="src/js/app.js"></script>
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatVND(n) {
+      return (Number(n) || 0).toLocaleString("vi-VN") + " VNĐ";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateNetBadge() {
+      const online = navigator.onLine;
+      const badge = document.getElementById("netBadge");
+      if (!badge) return;
+      badge.textContent = online ? "Online" : "Offline";
+      badge.className = online
+        ? "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"
+        : "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+    }
+
+    function switchTab(tab) {
+      ["overview", "orders", "machines", "customers", "settings"].forEach((t) => {
+        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? "nav-btn px-2.5 py-1.5 rounded-xl text-sky-700 bg-sky-100/80"
+          : "nav-btn px-2.5 py-1.5 rounded-xl text-slate-600";
+      });
+    }
+
+    function handleAddressInput(query, dropdownId) {
+      const box = document.getElementById(dropdownId);
+      if (!box) return;
+      const q = (query || "").trim();
+      clearTimeout(addressTimer);
+
+      const localMatches = state.customers
+        .map((c) => c.address)
+        .filter((a) => a && (!q || a.toLowerCase().includes(q.toLowerCase())));
+
+      if (!q || !navigator.onLine) {
+        renderAddressDropdown(box, localMatches.slice(0, 6), dropdownId);
+        return;
+      }
+
+      addressTimer = setTimeout(async () => {
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=vn&limit=6&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { headers: { "Accept-Language": "vi" } });
+          const data = await res.json();
+          const apiList = Array.isArray(data) ? data.map((i) => i.display_name).filter(Boolean) : [];
+          renderAddressDropdown(box, [...new Set([...apiList, ...localMatches])].slice(0, 7), dropdownId);
+        } catch {
+          renderAddressDropdown(box, localMatches.slice(0, 6), dropdownId);
+        }
+      }, 280);
+    }
+
+    function renderAddressDropdown(box, items, dropdownId) {
+      if (!items.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      const inputId = dropdownId === "orderAddressSuggest" ? "orderAddress" : "custAddress";
+      box.innerHTML = items.map((addr) => `
+        <button type="button" class="w-full text-left px-3.5 py-2.5 text-xs text-slate-800 hover:bg-sky-50" onclick="selectSuggestedAddress('${inputId}', '${dropdownId}', decodeURIComponent('${encodeURIComponent(addr)}'))">
+          ${escapeHtml(addr)}
+        </button>
+      `).join("");
+      box.classList.remove("hidden");
+    }
+
+    function selectSuggestedAddress(inputId, dropdownId, value) {
+      const el = document.getElementById(inputId);
+      if (el) el.value = value;
+      document.getElementById(dropdownId)?.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#orderAddress") && !e.target.closest("#orderAddressSuggest")) {
+        document.getElementById("orderAddressSuggest")?.classList.add("hidden");
+      }
+      if (!e.target.closest("#custAddress") && !e.target.closest("#custAddressSuggest")) {
+        document.getElementById("custAddressSuggest")?.classList.add("hidden");
+      }
+    });
+
+    function recalcOrderTotals() {
+      const price = Number(document.getElementById("orderPrice")?.value) || 0;
+      const shipping = Number(document.getElementById("orderShipping")?.value) || 0;
+      const total = price + shipping;
+      const deposit = Math.min(Number(document.getElementById("orderDepositAmount")?.value) || 0, total);
+      const remaining = Math.max(0, total - deposit);
+
+      document.getElementById("orderTotalPreview").textContent = formatVND(total);
+      document.getElementById("orderDepositPreview").textContent = formatVND(deposit);
+      document.getElementById("orderRemainingPreview").textContent = formatVND(remaining);
+    }
+
+    function resetOrderForm() {
+      document.getElementById("orderEditId").value = "";
+      document.getElementById("orderFormTitle").textContent = "Tạo đơn hàng mới";
+      document.getElementById("orderForm").reset();
+      document.getElementById("orderSaleDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("orderWarrantyMonths").value = 12;
+      recalcOrderTotals();
+    }
+
+    function saveOrder(e) {
+      e.preventDefault();
+      const editId = document.getElementById("orderEditId").value.trim();
+      const customerName = document.getElementById("orderCustomerName").value.trim();
+      const customerPhone = document.getElementById("orderCustomerPhone").value.trim();
+      const address = document.getElementById("orderAddress").value.trim();
+      const machineName = document.getElementById("orderMachineName").value.trim();
+      const warrantyMonths = Number(document.getElementById("orderWarrantyMonths").value) || 0;
+      const price = Number(document.getElementById("orderPrice").value) || 0;
+      const costPrice = Number(document.getElementById("orderCostPrice").value) || 0;
+      const shipping = Number(document.getElementById("orderShipping").value) || 0;
+      const totalAmount = price + shipping;
+      const depositAmount = Math.min(Number(document.getElementById("orderDepositAmount").value) || 0, totalAmount);
+      const depositMethod = document.getElementById("orderDepositMethod").value;
+      const saleDate = document.getElementById("orderSaleDate").value || new Date().toISOString().slice(0, 10);
+      const remainingAmount = Math.max(0, totalAmount - depositAmount);
+
+      let cust = state.customers.find(
+        (c) => (customerPhone && c.phone === customerPhone) || c.name.toLowerCase() === customerName.toLowerCase()
+      );
+      if (!cust) {
+        cust = { id: "cust_" + Date.now(), name: customerName, phone: customerPhone, address };
+        state.customers.unshift(cust);
+      } else if (address) {
+        cust.address = address;
+      }
+
+      if (editId) {
+        const idx = state.orders.findIndex((o) => o.id === editId);
+        if (idx !== -1) {
+          state.orders[idx] = {
+            ...state.orders[idx],
+            customerId: cust.id, customerName, customerPhone, address,
+            machineName, warrantyMonths, price, costPrice, shipping,
+            totalAmount, depositAmount, depositMethod, remainingAmount, saleDate
+          };
+        }
+      } else {
+        const id = "DH" + String(Date.now()).slice(-6);
+        state.orders.unshift({
+          id, customerId: cust.id, customerName, customerPhone, address,
+          machineName, warrantyMonths, price, costPrice, shipping,
+          totalAmount, depositAmount, depositMethod, remainingAmount, saleDate,
+          status: remainingAmount === 0 ? "Đã thanh toán đủ" : (depositAmount > 0 ? "Đã nhận cọc" : "Chờ thanh toán"),
+          cancelReason: ""
+        });
+      }
+
+      saveState();
+      resetOrderForm();
+    }
+
+    function editOrder(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      switchTab("orders");
+      document.getElementById("orderEditId").value = o.id;
+      document.getElementById("orderFormTitle").textContent = "Sửa đơn hàng #" + o.id;
+      document.getElementById("orderCustomerName").value = o.customerName || "";
+      document.getElementById("orderCustomerPhone").value = o.customerPhone || "";
+      document.getElementById("orderAddress").value = o.address || "";
+      document.getElementById("orderMachineName").value = o.machineName || "";
+      document.getElementById("orderWarrantyMonths").value = o.warrantyMonths ?? 12;
+      document.getElementById("orderPrice").value = o.price ?? 0;
+      document.getElementById("orderCostPrice").value = o.costPrice ?? 0;
+      document.getElementById("orderShipping").value = o.shipping ?? 0;
+      document.getElementById("orderDepositAmount").value = o.depositAmount ?? 0;
+      document.getElementById("orderDepositMethod").value = o.depositMethod || "Tiền mặt";
+      document.getElementById("orderSaleDate").value = o.saleDate || new Date().toISOString().slice(0, 10);
+      recalcOrderTotals();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelOrder(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o || o.status === "Đã hủy") return;
+      const reason = prompt("Nhập lý do hủy đơn #" + id + ":");
+      if (!reason || !reason.trim()) {
+        alert("Cần nhập lý do hủy đơn.");
+        return;
+      }
+      o.status = "Đã hủy";
+      o.cancelReason = reason.trim();
+      o.remainingAmount = 0;
+      saveState();
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById("orderSearch")?.value || "").trim().toLowerCase();
+      const list = document.getElementById("ordersList");
+      const filtered = state.orders.filter((o) => !q || [o.id, o.customerName, o.customerPhone, o.machineName, o.address].filter(Boolean).some((v) => v.toLowerCase().includes(q)));
+      document.getElementById("orderCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-3 text-center">Chưa có đơn hàng.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((o) => {
+        const canceled = o.status === "Đã hủy";
+        return `
+          <div class="rounded-2xl bg-white/85 border border-slate-200/80 p-3 space-y-1.5 ${canceled ? "opacity-65" : ""}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-slate-900">#${escapeHtml(o.id)} • ${escapeHtml(o.customerName)}</div>
+                <div class="text-xs text-slate-600">${escapeHtml(o.machineName)} • Ngày bán: ${escapeHtml(o.saleDate || "")} • BH: ${o.warrantyMonths || 0} tháng</div>
+                ${o.address ? `<div class="text-xs text-slate-500">${escapeHtml(o.address)}</div>` : ""}
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${canceled ? "bg-rose-100 text-rose-700" : "bg-sky-100 text-sky-800"}">${escapeHtml(o.status)}</span>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+              <span>Tổng: ${formatVND(o.totalAmount)}</span>
+              <span class="text-emerald-700">Cọc: ${formatVND(o.depositAmount)} (${escapeHtml(o.depositMethod || "Tiền mặt")})</span>
+              <span class="text-rose-600">Còn lại: ${formatVND(o.remainingAmount)}</span>
+            </div>
+            ${canceled && o.cancelReason ? `<div class="text-xs text-rose-700">Lý do hủy: ${escapeHtml(o.cancelReason)}</div>` : ""}
+            ${!canceled ? `
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="editOrder('${o.id}')" class="px-3 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold">Sửa</button>
+                <button type="button" onclick="cancelOrder('${o.id}')" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Hủy đơn</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetCustomerForm() {
+      document.getElementById("customerEditId").value = "";
+      document.getElementById("customerFormTitle").textContent = "Thêm khách hàng mới";
+      document.getElementById("customerForm").reset();
+    }
+
+    function saveCustomer(e) {
+      e.preventDefault();
+      const editId = document.getElementById("customerEditId").value.trim();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+
+      if (editId) {
+        const c = state.customers.find((x) => x.id === editId);
+        if (c) { c.name = name; c.phone = phone; c.address = address; }
+      } else {
+        state.customers.unshift({ id: "cust_" + Date.now(), name, phone, address });
+      }
+      saveState();
+      resetCustomerForm();
+    }
+
+    function editCustomer(id) {
+      const c = state.customers.find((x) => x.id === id);
+      if (!c) return;
+      switchTab("customers");
+      document.getElementById("customerEditId").value = c.id;
+      document.getElementById("customerFormTitle").textContent = "Sửa khách hàng";
+      document.getElementById("custName").value = c.name || "";
+      document.getElementById("custPhone").value = c.phone || "";
+      document.getElementById("custAddress").value = c.address || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteCustomer(id) {
+      const c = state.customers.find((x) => x.id === id);
+      if (!c) return;
+      if (!confirm(`Xóa khách hàng "${c.name}"?`)) return;
+      state.customers = state.customers.filter((x) => x.id !== id);
+      saveState();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById("customerSearch")?.value || "").trim().toLowerCase();
+      const list = document.getElementById("customersList");
+      const filtered = state.customers.filter((c) => !q || [c.name, c.phone, c.address].filter(Boolean).some((v) => v.toLowerCase().includes(q)));
+      document.getElementById("customerCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-3 text-center">Chưa có khách hàng.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((c) => {
+        const debt = state.orders
+          .filter((o) => o.status !== "Đã hủy" && (o.customerId === c.id || (c.phone && o.customerPhone === c.phone)))
+          .reduce((s, o) => s + (Number(o.remainingAmount) || 0), 0);
+        return `
+          <div class="rounded-2xl bg-white/85 border border-slate-200/80 p-3 space-y-1.5">
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(c.name)} ${c.phone ? `— ${escapeHtml(c.phone)}` : ""}</div>
+            ${c.address ? `<div class="text-xs text-slate-600">Địa chỉ: ${escapeHtml(c.address)}</div>` : ""}
+            <div class="text-xs text-slate-600">Công nợ: <b class="text-rose-600">${formatVND(debt)}</b></div>
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="editCustomer('${c.id}')" class="px-3 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold">Sửa</button>
+              <button type="button" onclick="deleteCustomer('${c.id}')" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveMachine(e) {
+      e.preventDefault();
+      state.machines.unshift({
+        id: "mac_" + Date.now(),
+        name: document.getElementById("macName").value.trim(),
+        brandModel: document.getElementById("macBrandModel").value.trim(),
+        costPrice: Number(document.getElementById("macCost").value) || 0,
+        sellPrice: Number(document.getElementById("macSell").value) || 0,
+        qty: Number(document.getElementById("macQty").value) || 0,
+        warrantyMonths: Number(document.getElementById("macWarranty").value) || 12
+      });
+      saveState();
+      document.getElementById("machineForm").reset();
+      document.getElementById("macQty").value = 1;
+      document.getElementById("macWarranty").value = 12;
+    }
+
+    function renderMachines() {
+      const list = document.getElementById("machinesList");
+      document.getElementById("machineCount").textContent = state.machines.length;
+      if (!state.machines.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-2">Kho máy đang trống.</div>`;
+        return;
+      }
+      list.innerHTML = state.machines.map((m) => `
+        <div class="rounded-2xl bg-white/85 border border-slate-200/80 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(m.name)}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(m.brandModel || "")} • Tồn: <b>${m.qty}</b> • BH: ${m.warrantyMonths || 12} tháng</div>
+          </div>
+          <div class="text-xs font-bold text-sky-800">${formatVND(m.sellPrice)}</div>
+        </div>
+      `).join("");
+    }
+
+    function activateAssistantNow() {
+      const modal = document.getElementById("assistantModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("assistantStatusText").textContent = "Đang nghe...";
+      document.getElementById("assistantModeLabel").textContent =
+        state.settings.assistantMode === "offline" ? "Offline" : (navigator.onLine ? "Online + Offline" : "Offline");
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "vi-VN";
+        rec.interimResults = false;
+        rec.onresult = (ev) => {
+          const text = ev.results?.[0]?.[0]?.transcript || "";
+          document.getElementById("assistantTranscript").textContent = text;
+          runAssistantCommand(text);
+        };
+        rec.start();
+      } catch {}
+    }
+
+    function closeAssistant() {
+      const modal = document.getElementById("assistantModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function initWakeListener() {
+      if (!state.settings.wakeEnabled) return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      try {
+        if (recognition) { try { recognition.stop(); } catch {} }
+        recognition = new SpeechRec();
+        recognition.lang = "vi-VN";
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = (ev) => {
+          const last = ev.results[ev.results.length - 1]?.[0]?.transcript?.toLowerCase() || "";
+          const wake = (state.settings.wakeWord || "ok trợ lý").toLowerCase().trim();
+          if (wake && last.includes(wake)) activateAssistantNow();
+        };
+        recognition.onend = () => {
+          if (state.settings.wakeEnabled && !document.hidden) {
+            try { recognition.start(); } catch {}
+          }
+        };
+        recognition.start();
+      } catch {}
+    }
+
+    function runAssistantCommand(rawText) {
+      const cmd = (rawText || "").trim();
+      if (!cmd) return;
+      document.getElementById("assistantTranscript").textContent = cmd;
+      const lower = cmd.toLowerCase();
+
+      if (lower.includes("còn nợ") || lower.includes("công nợ")) {
+        const debtOrders = state.orders.filter((o) => o.status !== "Đã hủy" && (Number(o.remainingAmount) || 0) > 0);
+        const sum = debtOrders.reduce((s, o) => s + (Number(o.remainingAmount) || 0), 0);
+        setAssistantReply(`Có ${debtOrders.length} đơn còn nợ, tổng ${formatVND(sum)}.`);
+        return;
+      }
+
+      if (lower.includes("doanh thu")) {
+        const valid = state.orders.filter((o) => o.status !== "Đã hủy");
+        const rev = valid.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+        setAssistantReply(`Tổng doanh thu hiện tại là ${formatVND(rev)}.`);
+        return;
+      }
+
+      if (navigator.onLine && state.settings.assistantMode !== "offline") {
+        setAssistantReply(`Đã nhận lệnh online: "${cmd}".`);
+      } else {
+        setAssistantReply(`Chế độ offline: Đã ghi nhận "${cmd}".`);
+      }
+    }
+
+    function setAssistantReply(msg) {
+      document.getElementById("assistantReply").textContent = msg;
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(msg);
+          u.lang = "vi-VN";
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+    }
+
+    function saveSettingsFromUI() {
+      state.settings.wakeWord = (document.getElementById("cfgWakeWord").value || "ok trợ lý").trim();
+      state.settings.assistantMode = document.getElementById("cfgAssistantMode").value;
+      state.settings.wakeEnabled = document.getElementById("cfgWakeEnabled").checked;
+      saveState();
+    }
+
+    function toggleGoogleLogin() {
+      const email = prompt("Nhập Gmail đồng bộ:", state.googleEmail || "tranviluong8800@gmail.com");
+      if (email === null) return;
+      state.googleEmail = email.trim();
+      saveState();
+    }
+
+    function backupToDrive() {
+      const blob = new Blob([JSON.stringify({ appName: "VĨ LƯƠNG BUSINESS", exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vi-luong-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("syncStatusLog").textContent = "Đã xuất file sao lưu JSON.";
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const next = parsed.data || parsed;
+          state = { ...structuredClone(DEFAULT_STATE), ...next, settings: { ...DEFAULT_STATE.settings, ...(next.settings || {}) } };
+          saveState();
+          document.getElementById("syncStatusLog").textContent = "Đã khôi phục dữ liệu từ file JSON.";
+        } catch {
+          alert("File JSON không hợp lệ.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toIcsDate(dateStr, addMonths = 0) {
+      const d = dateStr ? new Date(dateStr + "T09:00:00") : new Date();
+      if (addMonths) d.setMonth(d.getMonth() + Number(addMonths));
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T090000`;
+    }
+
+    function syncSalesAndWarrantyToCalendar() {
+      const valid = state.orders.filter((o) => o.status !== "Đã hủy");
+      if (!valid.length) {
+        alert("Chưa có đơn hàng nào để tạo lịch.");
+        return;
+      }
+      const events = valid.flatMap((o) => {
+        const s = toIcsDate(o.saleDate, 0);
+        const w = toIcsDate(o.saleDate, Number(o.warrantyMonths) || 12);
+        return [
+          ["BEGIN:VEVENT", `UID:sale-${o.id}@viluong`, `DTSTART:${s}`, `DTEND:${s}`, `SUMMARY:Ngày bán #${o.id} - ${o.customerName}`, "END:VEVENT"].join("\r\n"),
+          ["BEGIN:VEVENT", `UID:bh-${o.id}@viluong`, `DTSTART:${w}`, `DTEND:${w}`, `SUMMARY:Hết bảo hành #${o.id} - ${o.customerName}`, "END:VEVENT"].join("\r\n")
+        ];
+      });
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", ...events, "END:VCALENDAR"].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lich-ban-bao-hanh-vi-luong.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("syncStatusLog").textContent = "Đã tạo file lịch .ics (mở bằng Google Lịch để thêm sự kiện).";
+    }
+
+    function renderOverview() {
+      const valid = state.orders.filter((o) => o.status !== "Đã hủy");
+      const rev = valid.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+      const col = valid.reduce((s, o) => s + (Number(o.depositAmount) || 0), 0);
+      const debt = valid.reduce((s, o) => s + (Number(o.remainingAmount) || 0), 0);
+
+      document.getElementById("statRevenue").textContent = formatVND(rev);
+      document.getElementById("statCollected").textContent = formatVND(col);
+      document.getElementById("statDebt").textContent = formatVND(debt);
+      document.getElementById("statCustomers").textContent = state.customers.length;
+
+      const alerts = valid
+        .filter((o) => (Number(o.costPrice) || 0) > 0 && (Number(o.price) || 0) < (Number(o.costPrice) || 0))
+        .map((o) => `Đơn #${o.id} bán thấp hơn giá vốn.`);
+      document.getElementById("riskAlertsList").innerHTML = alerts.length
+        ? alerts.map((a) => `<div class="text-rose-700 font-semibold">• ${escapeHtml(a)}</div>`).join("")
+        : "Chưa phát hiện bất thường.";
+    }
+
+    function renderSettingsUI() {
+      document.getElementById("cfgWakeWord").value = state.settings.wakeWord || "ok trợ lý";
+      document.getElementById("cfgAssistantMode").value = state.settings.assistantMode || "auto";
+      document.getElementById("cfgWakeEnabled").checked = Boolean(state.settings.wakeEnabled);
+      document.getElementById("googleAccountLabel").textContent = state.googleEmail ? `Đã gắn: ${state.googleEmail}` : "Chưa đăng nhập";
+    }
+
+    function renderAll() {
+      updateNetBadge();
+      renderOverview();
+      renderOrders();
+      renderMachines();
+      renderCustomers();
+      renderSettingsUI();
+    }
+
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+
+    resetOrderForm();
+    renderAll();
+    initWakeListener();
+  </script>
 </body>
 </html>
