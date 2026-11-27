@@ -18,19 +18,42 @@ function copyRecursive(src, dest) {
   }
 }
 
+function ensureAndroidPermissions() {
+  const manifestPath = path.join(rootDir, "android", "app", "src", "main", "AndroidManifest.xml");
+  if (!fs.existsSync(manifestPath)) return;
+
+  let xml = fs.readFileSync(manifestPath, "utf8");
+  const requiredPermissions = [
+    '<uses-permission android:name="android.permission.INTERNET" />',
+    '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+    '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+    '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+    '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'
+  ];
+
+  for (const perm of requiredPermissions) {
+    if (!xml.includes(perm)) {
+      xml = xml.replace(/<manifest([^>]*)>/, `<manifest$1>\n    ${perm}`);
+    }
+  }
+
+  fs.writeFileSync(manifestPath, xml, "utf8");
+  console.log("Da cap nhat quyen AndroidManifest.xml thanh cong.");
+}
+
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 const rootIndex = path.join(rootDir, "index.html");
+const srcIndex = path.join(rootDir, "src", "index.html");
+
 if (fs.existsSync(rootIndex)) {
   fs.copyFileSync(rootIndex, path.join(outDir, "index.html"));
-}
-
-const srcIndex = path.join(rootDir, "src", "index.html");
-if (!fs.existsSync(rootIndex) && fs.existsSync(srcIndex)) {
+} else if (fs.existsSync(srcIndex)) {
   fs.copyFileSync(srcIndex, path.join(outDir, "index.html"));
 }
 
 copyRecursive(path.join(rootDir, "src"), path.join(outDir, "src"));
+ensureAndroidPermissions();
 
 console.log("Da chuan bi thu muc www/ thanh cong.");
