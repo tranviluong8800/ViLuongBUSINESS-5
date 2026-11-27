@@ -1,0 +1,115 @@
+:root {
+  --bg-grad-1: #eef6ff;
+  --bg-grad-2: #dceeff;
+  --bg-grad-3: #f7fbff;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 8px 24px rgba(14, 78, 158, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --primary: #0b6efd;
+  --primary-dark: #074ec0;
+  --primary-soft: rgba(11, 110, 253, 0.12);
+  --text-main: #0f2942;
+  --text-muted: #526b82;
+  --wallpaper-url: none;
+}
+
+body[data-theme="ocean-glass"] {
+  --bg-grad-1: #e6f4ff;
+  --bg-grad-2: #bae0ff;
+  --bg-grad-3: #f5faff;
+  --primary: #0958d9;
+  --primary-dark: #003eb3;
+  --primary-soft: rgba(9, 88, 217, 0.13);
+}
+
+body[data-theme="mint-white"] {
+  --bg-grad-1: #e6fffb;
+  --bg-grad-2: #d6f5ff;
+  --bg-grad-3: #f6fffe;
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --primary-soft: rgba(2, 132, 199, 0.12);
+}
+
+body[data-theme="royal-sapphire"] {
+  --bg-grad-1: #e8efff;
+  --bg-grad-2: #cddcff;
+  --bg-grad-3: #f6f8ff;
+  --primary: #1d4ed8;
+  --primary-dark: #1e3a8a;
+  --primary-soft: rgba(29, 78, 216, 0.13);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+  background-color: var(--bg-grad-1);
+  background-image:
+    var(--wallpaper-url),
+    radial-gradient(circle at 12% 8%, var(--bg-grad-2) 0%, transparent 48%),
+    radial-gradient(circle at 88% 15%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
+    linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-grad-3) 55%, var(--bg-grad-2) 100%);
+  background-size: cover, auto, auto, auto;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+}
+
+.liquid-glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 28px rgba(10, 66, 138, 0.12);
+  border-radius: 16px;
+}
+
+.btn-primary-glass {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(11, 110, 253, 0.28);
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-soft-glass {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid rgba(11, 110, 253, 0.2);
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.input-glass {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 76, 150, 0.18);
+  border-radius: 11px;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-glass:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(11, 110, 253, 0.14);
+}
