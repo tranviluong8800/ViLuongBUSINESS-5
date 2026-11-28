@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
   <title>VĨ LƯƠNG BUSINESS</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --glass-alpha: 0.92;
@@ -829,6 +830,31 @@
       margin: 0 auto;
     }
 
+    .google-auth-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .google-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
     @media print {
       .invoice-toolbar {
         display: none !important;
@@ -843,7 +869,7 @@
   <header class="topbar">
     <div style="min-width:0;">
       <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
-      <div class="brand-sub" id="headerAccountSub">Quản trị chính • Chưa gắn tài khoản Google</div>
+      <div class="brand-sub" id="headerAccountSub">Quản trị chính • Chưa đăng nhập Google</div>
     </div>
     <div class="topbar-actions">
       <button type="button" class="lens-3d-btn" onclick="toggleGlobalSearch(true)" title="Tìm kiếm toàn app">🔍</button>
@@ -1293,9 +1319,19 @@
       <div class="card">
         <div class="card-header" style="margin-bottom:6px;">
           <h2 class="card-title">Tài khoản quản lý &amp; Gemini API</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loginWithGoogle(true)">🔐 Đăng nhập Google</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="startRealGoogleSignIn()">🔐 Đăng nhập Google</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="googleSignOutBtn" style="display:none;" onclick="signOutRealGoogle()">Đăng xuất</button>
+          </div>
         </div>
-        <div class="muted" style="margin-bottom:10px;">Duy nhất tài khoản Quản trị chính vận hành hệ thống.</div>
+        <div class="muted" style="margin-bottom:10px;">Đăng nhập Google OAuth thật qua Google Identity Services (cần cấu hình OAuth 2.0 Client ID trên origin HTTPS).</div>
+
+        <div id="googleAuthStatusBox"></div>
+
+        <div class="form-group">
+          <label>Google OAuth 2.0 Client ID (Web Client ID từ Google Cloud Console)</label>
+          <input type="text" id="settingGoogleClientId" placeholder="VD: 1234567890-abcdefg.apps.googleusercontent.com" oninput="state.settings.googleClientId = this.value.trim(); saveState();" />
+        </div>
 
         <div id="adminAccountContainer"></div>
 
@@ -1369,29 +1405,6 @@
     </button>
   </nav>
 
-  <!-- GOOGLE LOGIN MODAL -->
-  <div id="googleLoginModal" class="modal-backdrop" onclick="if(event.target===this) closeGoogleLoginModal(true)">
-    <div class="modal-box">
-      <div class="card-header">
-        <h3 class="card-title">🔐 Đăng nhập tài khoản Google</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeGoogleLoginModal(true)">Đóng</button>
-      </div>
-      <div class="muted" style="margin-bottom:10px;">Chọn email Google hoặc nhập trực tiếp địa chỉ email cho Quản trị chính.</div>
-      <div id="googleQuickAccounts" class="quick-chip-row" style="margin-bottom:10px;"></div>
-      <div class="form-group">
-        <label>Tên hiển thị</label>
-        <input type="text" id="googleLoginNameInput" placeholder="Trần Vĩ Lương" />
-      </div>
-      <div class="form-group">
-        <label>Địa chỉ email Google *</label>
-        <input type="email" id="googleLoginEmailInput" placeholder="vd: tranviluong8800@gmail.com" onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmGoogleLogin(); }" />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-primary" onclick="confirmGoogleLogin()">Xác nhận đăng nhập Google</button>
-      </div>
-    </div>
-  </div>
-
   <!-- LONG-PRESS / ACTION MODAL -->
   <div id="contextModal" class="modal-backdrop" onclick="if(event.target===this) closeContextModal(true)">
     <div class="modal-box">
@@ -1459,7 +1472,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "VL_BUSINESS_STATE_V2";
+    const STORAGE_KEY = "VL_BUSINESS_STATE_V3";
     const GREETING_PHRASE = "Tôi là trợ lý AI Vĩ Lương Business, tôi có thể giúp gì được cho bạn";
 
     const VN_BANKS = [
@@ -1521,20 +1534,21 @@
     let currentTtsAudio = null;
     let navHistoryStack = ["dashboard"];
     let ignoringPopState = false;
+    let activeGoogleAccessToken = "";
 
     function defaultState() {
       return {
         settings: {
           theme: "light-clean",
           glassAlpha: 92,
-          activeUserId: "user_1",
+          googleClientId: "",
+          googleAuth: null,
           admin: {
             roleLabel: "Quản trị chính",
             name: "Trần Vĩ Lương",
             account: "",
             password: ""
           },
-          googleAccounts: [],
           autoSpeak: true,
           speechRate: 1.0,
           wakePhrase: "ok trợ lý",
@@ -1560,7 +1574,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("VL_BUSINESS_STATE_V2");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
@@ -1575,9 +1589,6 @@
           };
         }
         delete mergedSettings.operators;
-        if (!Array.isArray(mergedSettings.googleAccounts)) {
-          mergedSettings.googleAccounts = [];
-        }
         if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
           mergedSettings.notifiedWarrantyKeys = [];
         }
@@ -1605,7 +1616,162 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3400);
+    }
+
+    /* ---------------- REAL GOOGLE IDENTITY SERVICES (OAUTH 2.0) ---------------- */
+    function decodeJwtPayload(jwt) {
+      if (!jwt || typeof jwt !== "string") return null;
+      const parts = jwt.split(".");
+      if (parts.length !== 3) return null;
+      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function getConfiguredGoogleClientId() {
+      const fromInput = document.getElementById("settingGoogleClientId")?.value?.trim();
+      if (fromInput) {
+        state.settings.googleClientId = fromInput;
+      }
+      return (state.settings.googleClientId || "").trim();
+    }
+
+    function startRealGoogleSignIn() {
+      const clientId = getConfiguredGoogleClientId();
+      if (!clientId) {
+        switchView("settings", true);
+        const inp = document.getElementById("settingGoogleClientId");
+        if (inp) inp.focus();
+        showToast("Hãy nhập Google OAuth 2.0 Client ID trước khi đăng nhập Google");
+        return;
+      }
+
+      if (window.location.protocol !== "https:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        showToast("Google OAuth yêu cầu chạy qua link HTTPS (hoặc localhost)");
+        return;
+      }
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast("Đang tải thư viện Google Identity Services, hãy thử bấm lại sau 1 giây");
+        return;
+      }
+
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: "openid profile email",
+          prompt: "select_account",
+          callback: async (tokenResponse) => {
+            if (!tokenResponse || tokenResponse.error) {
+              const reason = tokenResponse?.error_description || tokenResponse?.error || "Hủy đăng nhập Google";
+              showToast(`Đăng nhập Google chưa hoàn tất: ${reason}`);
+              return;
+            }
+            activeGoogleAccessToken = tokenResponse.access_token || "";
+            try {
+              const userInfoResp = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                headers: { Authorization: `Bearer ${activeGoogleAccessToken}` }
+              });
+              const profile = await userInfoResp.json();
+              if (!userInfoResp.ok || !profile.email) {
+                throw new Error(profile.error_description || "Không lấy được thông tin tài khoản Google");
+              }
+              finalizeRealGoogleUser({
+                sub: profile.sub || "",
+                name: profile.name || state.settings.admin?.name || "Trần Vĩ Lương",
+                email: profile.email,
+                picture: profile.picture || "",
+                verifiedAt: new Date().toISOString()
+              });
+            } catch (err) {
+              showToast("Lỗi lấy hồ sơ Google: " + err.message);
+            }
+          },
+          error_callback: (err) => {
+            showToast("Không mở được cửa sổ Google OAuth: " + (err?.message || "Kiểm tra Authorized JavaScript origins trên Google Cloud"));
+          }
+        });
+
+        tokenClient.requestAccessToken({ prompt: "select_account" });
+      } catch (err) {
+        showToast("Lỗi khởi tạo Google OAuth: " + err.message);
+      }
+    }
+
+    function finalizeRealGoogleUser(authProfile) {
+      state.settings.googleAuth = authProfile;
+      state.settings.admin = {
+        ...(state.settings.admin || {}),
+        roleLabel: "Quản trị chính",
+        name: authProfile.name,
+        account: authProfile.email
+      };
+      saveState();
+      updateHeaderAccountLabel();
+      if (getCurrentViewName() === "settings") {
+        loadSettingsForm();
+      }
+      showToast(`Đã xác thực Google thật: ${authProfile.email}`);
+    }
+
+    function signOutRealGoogle() {
+      const tokenToRevoke = activeGoogleAccessToken;
+      activeGoogleAccessToken = "";
+      if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
+        try {
+          window.google.accounts.oauth2.revoke(tokenToRevoke, () => {});
+        } catch (e) {}
+      }
+      if (window.google?.accounts?.id?.disableAutoSelect) {
+        try {
+          window.google.accounts.id.disableAutoSelect();
+        } catch (e) {}
+      }
+      state.settings.googleAuth = null;
+      saveState();
+      updateHeaderAccountLabel();
+      if (getCurrentViewName() === "settings") {
+        loadSettingsForm();
+      }
+      showToast("Đã đăng xuất khỏi phiên Google");
+    }
+
+    function renderGoogleAuthStatusBox() {
+      const box = document.getElementById("googleAuthStatusBox");
+      const signOutBtn = document.getElementById("googleSignOutBtn");
+      if (!box) return;
+
+      const gAuth = state.settings.googleAuth;
+      if (gAuth && gAuth.email) {
+        if (signOutBtn) signOutBtn.style.display = "inline-flex";
+        const avatarHtml = gAuth.picture
+          ? `<img src="${escapeAttr(gAuth.picture)}" class="google-avatar" alt="${escapeAttr(gAuth.name || "Google")}" />`
+          : `<div class="google-avatar">${escapeHtml((gAuth.email[0] || "G").toUpperCase())}</div>`;
+        box.innerHTML = `
+          <div class="google-auth-banner">
+            ${avatarHtml}
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13.5px;">${escapeHtml(gAuth.name || "Tài khoản Google")} <span class="badge badge-ok">Đã xác thực Google (OAuth)</span></div>
+              <div class="muted">${escapeHtml(gAuth.email)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        if (signOutBtn) signOutBtn.style.display = "none";
+        box.innerHTML = `
+          <div class="google-auth-banner">
+            <div class="google-avatar">G</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13px;">Chưa đăng nhập Google OAuth</div>
+              <div class="muted">Dán Client ID (nếu chưa có) rồi bấm <b>Đăng nhập Google</b> để chọn tài khoản Google thật.</div>
+            </div>
+          </div>
+        `;
+      }
     }
 
     /* ---------------- MONEY FORMATTERS ---------------- */
@@ -1716,10 +1882,6 @@
       }
       if (document.getElementById("printBluetoothModal").classList.contains("show")) {
         closePrintModal(false);
-        return true;
-      }
-      if (document.getElementById("googleLoginModal").classList.contains("show")) {
-        closeGoogleLoginModal(false);
         return true;
       }
       if (document.getElementById("customerDetailModal").classList.contains("show")) {
@@ -3873,7 +4035,7 @@
       return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    /* ---------------- SETTINGS, ADMIN ONLY, GOOGLE LOGIN & BACKUP ---------------- */
+    /* ---------------- SETTINGS, ADMIN ONLY, GOOGLE OAUTH & BACKUP ---------------- */
     function loadSettingsForm() {
       document.getElementById("settingTheme").value = state.settings.theme || "light-clean";
       document.getElementById("settingGlassRange").value = state.settings.glassAlpha ?? 92;
@@ -3884,8 +4046,11 @@
       const rateVal = Number(state.settings.speechRate) || 1.0;
       document.getElementById("settingSpeechRate").value = rateVal;
       document.getElementById("speechRateLabel").textContent = `Tốc độ giọng đọc: ${rateVal.toFixed(2)}x`;
+      document.getElementById("settingGoogleClientId").value = state.settings.googleClientId || "";
       document.getElementById("settingGeminiKey").value = state.settings.geminiApiKey || "";
       document.getElementById("settingGeminiModel").value = state.settings.geminiModel || "gemini-2.5-flash";
+
+      renderGoogleAuthStatusBox();
 
       const admin = state.settings.admin || { roleLabel: "Quản trị chính", name: "Trần Vĩ Lương", account: "", password: "" };
       document.getElementById("adminAccountContainer").innerHTML = `
@@ -3912,81 +4077,6 @@
       renderOwnerBankList();
     }
 
-    async function loginWithGoogle(recordHistory = false) {
-      const currentName = (document.getElementById("adminNameInput")?.value || state.settings.admin?.name || "Trần Vĩ Lương").trim();
-      const currentEmail = (document.getElementById("adminAccountInput")?.value || state.settings.admin?.account || "").trim();
-
-      if (navigator.credentials && typeof navigator.credentials.get === "function" && window.PasswordCredential) {
-        try {
-          const cred = await navigator.credentials.get({ password: true, mediation: "optional" });
-          if (cred && cred.id && cred.id.includes("@")) {
-            applyGoogleAccountLogin(cred.name || currentName, cred.id);
-            return;
-          }
-        } catch (e) {}
-      }
-
-      document.getElementById("googleLoginNameInput").value = currentName;
-      document.getElementById("googleLoginEmailInput").value = currentEmail;
-
-      const quickWrap = document.getElementById("googleQuickAccounts");
-      const savedList = Array.from(new Set([
-        ...(state.settings.googleAccounts || []),
-        currentEmail
-      ].filter(Boolean)));
-
-      if (savedList.length) {
-        quickWrap.innerHTML = `<span class="muted" style="width:100%;">Email Google đã dùng:</span>` +
-          savedList.map(em => `<button type="button" class="quick-chip" onclick="document.getElementById('googleLoginEmailInput').value='${escapeAttr(em)}'">${escapeHtml(em)}</button>`).join("");
-      } else {
-        quickWrap.innerHTML = "";
-      }
-
-      document.getElementById("googleLoginModal").classList.add("show");
-      if (recordHistory) pushAppHistoryState("modal:google");
-      setTimeout(() => document.getElementById("googleLoginEmailInput").focus(), 60);
-    }
-
-    function closeGoogleLoginModal(syncHistory = false) {
-      const m = document.getElementById("googleLoginModal");
-      if (!m.classList.contains("show")) return;
-      m.classList.remove("show");
-      if (syncHistory && history.state?.vlTag === "modal:google") {
-        ignoringPopState = true;
-        history.back();
-        setTimeout(() => { ignoringPopState = false; }, 60);
-      }
-    }
-
-    function confirmGoogleLogin() {
-      const nameVal = (document.getElementById("googleLoginNameInput").value || state.settings.admin?.name || "Trần Vĩ Lương").trim();
-      const emailVal = (document.getElementById("googleLoginEmailInput").value || "").trim();
-      if (!emailVal || !emailVal.includes("@")) {
-        showToast("Nhập địa chỉ email Google hợp lệ (VD: ten@gmail.com)");
-        document.getElementById("googleLoginEmailInput").focus();
-        return;
-      }
-      applyGoogleAccountLogin(nameVal, emailVal);
-      closeGoogleLoginModal(false);
-    }
-
-    function applyGoogleAccountLogin(nameVal, emailVal) {
-      if (!Array.isArray(state.settings.googleAccounts)) state.settings.googleAccounts = [];
-      if (!state.settings.googleAccounts.includes(emailVal)) {
-        state.settings.googleAccounts.unshift(emailVal);
-      }
-      state.settings.admin = {
-        ...(state.settings.admin || {}),
-        roleLabel: "Quản trị chính",
-        name: nameVal,
-        account: emailVal
-      };
-      saveState();
-      updateHeaderAccountLabel();
-      if (getCurrentViewName() === "settings") loadSettingsForm();
-      showToast(`Đã đăng nhập Google: ${emailVal}`);
-    }
-
     function saveSettings() {
       state.settings.theme = document.getElementById("settingTheme").value;
       state.settings.glassAlpha = Number(document.getElementById("settingGlassRange").value) || 92;
@@ -3996,6 +4086,7 @@
       state.settings.wakeEnabled = document.getElementById("settingWakeEnabled").value === "true";
       userManuallyStoppedVoice = !state.settings.wakeEnabled;
       state.settings.speechRate = Number(document.getElementById("settingSpeechRate").value) || 1.0;
+      state.settings.googleClientId = document.getElementById("settingGoogleClientId").value.trim();
       state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
       state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
 
@@ -4005,9 +4096,6 @@
         account: (document.getElementById("adminAccountInput")?.value || "").trim(),
         password: document.getElementById("adminPassInput")?.value || ""
       };
-      if (state.settings.admin.account && !state.settings.googleAccounts.includes(state.settings.admin.account)) {
-        state.settings.googleAccounts.unshift(state.settings.admin.account);
-      }
 
       applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
       saveState();
@@ -4020,10 +4108,12 @@
 
     function updateHeaderAccountLabel() {
       const adm = state.settings.admin || {};
+      const gAuth = state.settings.googleAuth;
+      const authTag = gAuth && gAuth.email ? " • Google OAuth" : "";
       const label = [adm.name, adm.account].filter(Boolean).join(" • ");
       document.getElementById("headerAccountSub").textContent = label
-        ? `Quản trị chính • ${label}`
-        : "Quản trị chính • Chưa gắn tài khoản Google";
+        ? `Quản trị chính • ${label}${authTag}`
+        : "Quản trị chính • Chưa đăng nhập Google";
     }
 
     function restoreFromGoogle() {
@@ -4056,9 +4146,6 @@
             };
           }
           delete mergedSettings.operators;
-          if (!Array.isArray(mergedSettings.googleAccounts)) {
-            mergedSettings.googleAccounts = [];
-          }
           if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
             mergedSettings.notifiedWarrantyKeys = [];
           }
@@ -4133,4 +4220,5 @@
     if (state.settings.wakeEnabled) scheduleWakeWatcher();
   </script>
 </body>
-</html>
+  </html>
+  
