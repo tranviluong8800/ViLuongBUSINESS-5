@@ -1202,7 +1202,8 @@
             <h2 class="card-title" style="background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">✨ Trợ lý AI Vĩ Lương Business</h2>
             <div class="muted" id="geminiStatusText">Nghe &amp; trả lời • Tạo đơn • Báo cáo đơn &amp; lợi nhuận</div>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger btn-sm" id="stopAssistantBtn" onclick="turnOffAssistantCompletely()">⏹ Tắt trợ lý</button>
             <button type="button" class="btn btn-secondary btn-sm" id="speakToggleBtn" onclick="toggleVoiceAutoSpeak()">🔊 Đọc: Bật</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
           </div>
@@ -1292,7 +1293,7 @@
       <div class="card">
         <div class="card-header" style="margin-bottom:6px;">
           <h2 class="card-title">Tài khoản quản lý &amp; Gemini API</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loginWithGoogle()">🔐 Đăng nhập Google</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loginWithGoogle(true)">🔐 Đăng nhập Google</button>
         </div>
         <div class="muted" style="margin-bottom:10px;">Duy nhất tài khoản Quản trị chính vận hành hệ thống.</div>
 
@@ -1367,6 +1368,29 @@
       <span class="ico">✨</span><span>Trợ lý</span>
     </button>
   </nav>
+
+  <!-- GOOGLE LOGIN MODAL -->
+  <div id="googleLoginModal" class="modal-backdrop" onclick="if(event.target===this) closeGoogleLoginModal(true)">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">🔐 Đăng nhập tài khoản Google</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeGoogleLoginModal(true)">Đóng</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">Chọn email Google hoặc nhập trực tiếp địa chỉ email cho Quản trị chính.</div>
+      <div id="googleQuickAccounts" class="quick-chip-row" style="margin-bottom:10px;"></div>
+      <div class="form-group">
+        <label>Tên hiển thị</label>
+        <input type="text" id="googleLoginNameInput" placeholder="Trần Vĩ Lương" />
+      </div>
+      <div class="form-group">
+        <label>Địa chỉ email Google *</label>
+        <input type="email" id="googleLoginEmailInput" placeholder="vd: tranviluong8800@gmail.com" onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmGoogleLogin(); }" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="confirmGoogleLogin()">Xác nhận đăng nhập Google</button>
+      </div>
+    </div>
+  </div>
 
   <!-- LONG-PRESS / ACTION MODAL -->
   <div id="contextModal" class="modal-backdrop" onclick="if(event.target===this) closeContextModal(true)">
@@ -1493,6 +1517,8 @@
     let wakeWatcherRec = null;
     let wakeWatcherRestartTimer = null;
     let isAppBackgrounded = false;
+    let userManuallyStoppedVoice = false;
+    let currentTtsAudio = null;
     let navHistoryStack = ["dashboard"];
     let ignoringPopState = false;
 
@@ -1508,6 +1534,7 @@
             account: "",
             password: ""
           },
+          googleAccounts: [],
           autoSpeak: true,
           speechRate: 1.0,
           wakePhrase: "ok trợ lý",
@@ -1548,6 +1575,9 @@
           };
         }
         delete mergedSettings.operators;
+        if (!Array.isArray(mergedSettings.googleAccounts)) {
+          mergedSettings.googleAccounts = [];
+        }
         if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
           mergedSettings.notifiedWarrantyKeys = [];
         }
@@ -1686,6 +1716,10 @@
       }
       if (document.getElementById("printBluetoothModal").classList.contains("show")) {
         closePrintModal(false);
+        return true;
+      }
+      if (document.getElementById("googleLoginModal").classList.contains("show")) {
+        closeGoogleLoginModal(false);
         return true;
       }
       if (document.getElementById("customerDetailModal").classList.contains("show")) {
@@ -3271,17 +3305,32 @@
       if (btn) btn.textContent = isMicListening ? "🔴" : "🎤";
     }
 
+    function updateAssistantOffButtonUi() {
+      const btn = document.getElementById("stopAssistantBtn");
+      if (!btn) return;
+      if (userManuallyStoppedVoice) {
+        btn.textContent = "▶ Bật lại trợ lý";
+        btn.className = "btn btn-secondary btn-sm";
+      } else {
+        btn.textContent = "⏹ Tắt trợ lý";
+        btn.className = "btn btn-danger btn-sm";
+      }
+    }
+
     function renderChat() {
       const stream = document.getElementById("chatStream");
       const hasKey = Boolean((state.settings.geminiApiKey || "").trim());
-      document.getElementById("geminiStatusText").textContent = hasKey
-        ? `Gemini API đã bật (${state.settings.geminiModel}) • Hỗ trợ giọng nói & lệnh đơn/lợi nhuận`
-        : "Trợ lý giọng nói & dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp mở rộng";
+      document.getElementById("geminiStatusText").textContent = userManuallyStoppedVoice
+        ? "Trợ lý giọng nói đang TẮT (bấm 'Bật lại trợ lý' hoặc '🎤' để nghe lại)"
+        : (hasKey
+          ? `Gemini API đã bật (${state.settings.geminiModel}) • Hỗ trợ giọng nói & lệnh đơn/lợi nhuận`
+          : "Trợ lý giọng nói & dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp mở rộng");
 
       const spkBtn = document.getElementById("speakToggleBtn");
       if (spkBtn) {
         spkBtn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
       }
+      updateAssistantOffButtonUi();
 
       stream.innerHTML = state.chatHistory.map(m => `
         <div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>
@@ -3291,21 +3340,39 @@
 
     function toggleVoiceAutoSpeak() {
       state.settings.autoSpeak = !state.settings.autoSpeak;
+      if (!state.settings.autoSpeak) {
+        stopSpeechPlaybackOnly();
+      }
       saveState();
       renderChat();
       showToast(state.settings.autoSpeak ? "Đã bật đọc câu trả lời" : "Đã tắt đọc câu trả lời");
     }
 
+    function stopSpeechPlaybackOnly() {
+      if (currentTtsAudio) {
+        try {
+          currentTtsAudio.pause();
+          currentTtsAudio.currentTime = 0;
+        } catch (e) {}
+        currentTtsAudio = null;
+      }
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
     function speakTextVi(text) {
-      if (!state.settings.autoSpeak) return;
+      if (!state.settings.autoSpeak || userManuallyStoppedVoice || isAppBackgrounded) return;
       playVietnameseSpeech(text, { silentError: true });
     }
 
     function playVietnameseSpeech(text, opts = {}) {
-      if (isAppBackgrounded) return;
+      if (isAppBackgrounded || (!opts.forceTest && userManuallyStoppedVoice)) return;
       const clean = (text || "").toString().replace(/\s+/g, " ").trim().slice(0, 450);
       if (!clean) return;
       const rate = Number(state.settings.speechRate) || 1.0;
+
+      stopSpeechPlaybackOnly();
 
       if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
         try {
@@ -3316,7 +3383,6 @@
 
       if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function") {
         try {
-          window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(clean);
           utter.lang = "vi-VN";
           utter.rate = rate;
@@ -3332,10 +3398,11 @@
     }
 
     function playAudioTtsFallback(text, rate = 1.0, opts = {}) {
-      if (isAppBackgrounded) return;
+      if (isAppBackgrounded || (!opts.forceTest && userManuallyStoppedVoice)) return;
       try {
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
         const audio = new Audio(url);
+        currentTtsAudio = audio;
         audio.playbackRate = Math.max(0.75, Math.min(1.4, rate));
         audio.play().catch(() => {
           if (!opts.silentError) {
@@ -3350,7 +3417,7 @@
     }
 
     function testVoiceSynthesis() {
-      playVietnameseSpeech(GREETING_PHRASE, { silentError: false });
+      playVietnameseSpeech(GREETING_PHRASE, { silentError: false, forceTest: true });
       showToast("Đang phát thử giọng đọc trợ lý...");
     }
 
@@ -3367,10 +3434,35 @@
       if (shouldSpeak) speakTextVi(replyText);
     }
 
+    function turnOffAssistantCompletely() {
+      if (userManuallyStoppedVoice) {
+        userManuallyStoppedVoice = false;
+        state.settings.wakeEnabled = true;
+        saveState();
+        updateAssistantOffButtonUi();
+        renderChat();
+        scheduleWakeWatcher();
+        showToast("Đã bật lại trợ lý giọng nói");
+        return;
+      }
+      userManuallyStoppedVoice = true;
+      state.settings.wakeEnabled = false;
+      saveState();
+      stopAllVoiceSessions();
+      updateAssistantOffButtonUi();
+      renderChat();
+      showToast("Đã tắt trợ lý — ngừng nghe hoàn toàn");
+    }
+
     function toggleMicButton() {
       if (isMicListening) {
-        stopMicSession();
+        userManuallyStoppedVoice = true;
+        stopAllVoiceSessions();
+        updateAssistantOffButtonUi();
+        renderChat();
+        showToast("Đã tắt micrô trợ lý");
       } else {
+        userManuallyStoppedVoice = false;
         startMicSession({ fromWake: false });
       }
     }
@@ -3380,29 +3472,36 @@
       setListeningBubble(false);
       updateMicButtonUi();
       if (activeSpeechRec) {
-        try { activeSpeechRec.stop(); } catch (e) {}
+        const recRef = activeSpeechRec;
         activeSpeechRec = null;
+        recRef.onresult = null;
+        recRef.onerror = null;
+        recRef.onend = null;
+        try { recRef.abort ? recRef.abort() : recRef.stop(); } catch (e) {}
       }
     }
 
     function stopWakeWatcher() {
       clearTimeout(wakeWatcherRestartTimer);
+      wakeWatcherRestartTimer = null;
       if (wakeWatcherRec) {
-        try { wakeWatcherRec.stop(); } catch (e) {}
+        const wRef = wakeWatcherRec;
         wakeWatcherRec = null;
+        wRef.onresult = null;
+        wRef.onerror = null;
+        wRef.onend = null;
+        try { wRef.abort ? wRef.abort() : wRef.stop(); } catch (e) {}
       }
     }
 
     function stopAllVoiceSessions() {
       stopMicSession();
       stopWakeWatcher();
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {}
+      stopSpeechPlaybackOnly();
     }
 
     function startMicSession(opts = {}) {
-      if (isAppBackgrounded) return;
+      if (isAppBackgrounded || userManuallyStoppedVoice) return;
       const fromWake = Boolean(opts.fromWake);
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -3428,6 +3527,7 @@
         rec.onresult = async (ev) => {
           const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
           stopMicSession();
+          if (userManuallyStoppedVoice || isAppBackgrounded) return;
           if (!transcript) {
             scheduleWakeWatcher();
             return;
@@ -3445,9 +3545,12 @@
             appendAssistantReply(GREETING_PHRASE, true);
             if (afterWake) {
               await handleCommandText(afterWake);
+              scheduleWakeWatcher();
             } else {
               setTimeout(() => {
-                if (!isAppBackgrounded) startMicSession({ fromWake: true });
+                if (!isAppBackgrounded && !userManuallyStoppedVoice) {
+                  startMicSession({ fromWake: true });
+                }
               }, 850);
             }
             return;
@@ -3462,7 +3565,7 @@
         rec.onerror = (ev) => {
           stopMicSession();
           const errCode = ev.error || "mic";
-          if (!fromWake) {
+          if (!fromWake && !userManuallyStoppedVoice) {
             if (errCode === "not-allowed") {
               showToast("Chưa cấp quyền Micrô. Hãy bật quyền Micrô trong Cài đặt ứng dụng.");
             } else if (errCode === "aborted") {
@@ -3489,12 +3592,13 @@
 
     function scheduleWakeWatcher() {
       clearTimeout(wakeWatcherRestartTimer);
-      if (isAppBackgrounded || isMicListening || !state.settings.wakeEnabled) return;
+      wakeWatcherRestartTimer = null;
+      if (isAppBackgrounded || isMicListening || userManuallyStoppedVoice || !state.settings.wakeEnabled) return;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return;
 
       wakeWatcherRestartTimer = setTimeout(() => {
-        if (isAppBackgrounded || isMicListening || !state.settings.wakeEnabled || wakeWatcherRec) return;
+        if (isAppBackgrounded || isMicListening || userManuallyStoppedVoice || !state.settings.wakeEnabled || wakeWatcherRec) return;
         try {
           const wRec = new SpeechRec();
           wakeWatcherRec = wRec;
@@ -3503,6 +3607,10 @@
           wRec.maxAlternatives = 1;
 
           wRec.onresult = (ev) => {
+            if (userManuallyStoppedVoice || isAppBackgrounded) {
+              stopWakeWatcher();
+              return;
+            }
             const said = (ev.results?.[0]?.[0]?.transcript || "").trim();
             const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
             if (said && wakePhrase && normalizeVi(said).includes(wakePhrase)) {
@@ -3513,7 +3621,9 @@
               renderChat();
               appendAssistantReply(GREETING_PHRASE, true);
               setTimeout(() => {
-                if (!isAppBackgrounded) startMicSession({ fromWake: true });
+                if (!isAppBackgrounded && !userManuallyStoppedVoice) {
+                  startMicSession({ fromWake: true });
+                }
               }, 850);
             }
           };
@@ -3532,7 +3642,7 @@
         } catch (e) {
           wakeWatcherRec = null;
         }
-      }, 900);
+      }, 950);
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -3671,6 +3781,7 @@
       const text = (inp.value || "").trim();
       if (!text) return;
       inp.value = "";
+      userManuallyStoppedVoice = false;
       await processAssistantInput(text);
     }
 
@@ -3801,25 +3912,79 @@
       renderOwnerBankList();
     }
 
-    function loginWithGoogle() {
+    async function loginWithGoogle(recordHistory = false) {
+      const currentName = (document.getElementById("adminNameInput")?.value || state.settings.admin?.name || "Trần Vĩ Lương").trim();
       const currentEmail = (document.getElementById("adminAccountInput")?.value || state.settings.admin?.account || "").trim();
-      const entered = window.prompt("Nhập địa chỉ email tài khoản Google của Quản trị chính:", currentEmail);
-      if (entered === null) return;
-      const cleanEmail = entered.trim();
-      if (!cleanEmail) {
-        showToast("Chưa nhập địa chỉ email Google");
+
+      if (navigator.credentials && typeof navigator.credentials.get === "function" && window.PasswordCredential) {
+        try {
+          const cred = await navigator.credentials.get({ password: true, mediation: "optional" });
+          if (cred && cred.id && cred.id.includes("@")) {
+            applyGoogleAccountLogin(cred.name || currentName, cred.id);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById("googleLoginNameInput").value = currentName;
+      document.getElementById("googleLoginEmailInput").value = currentEmail;
+
+      const quickWrap = document.getElementById("googleQuickAccounts");
+      const savedList = Array.from(new Set([
+        ...(state.settings.googleAccounts || []),
+        currentEmail
+      ].filter(Boolean)));
+
+      if (savedList.length) {
+        quickWrap.innerHTML = `<span class="muted" style="width:100%;">Email Google đã dùng:</span>` +
+          savedList.map(em => `<button type="button" class="quick-chip" onclick="document.getElementById('googleLoginEmailInput').value='${escapeAttr(em)}'">${escapeHtml(em)}</button>`).join("");
+      } else {
+        quickWrap.innerHTML = "";
+      }
+
+      document.getElementById("googleLoginModal").classList.add("show");
+      if (recordHistory) pushAppHistoryState("modal:google");
+      setTimeout(() => document.getElementById("googleLoginEmailInput").focus(), 60);
+    }
+
+    function closeGoogleLoginModal(syncHistory = false) {
+      const m = document.getElementById("googleLoginModal");
+      if (!m.classList.contains("show")) return;
+      m.classList.remove("show");
+      if (syncHistory && history.state?.vlTag === "modal:google") {
+        ignoringPopState = true;
+        history.back();
+        setTimeout(() => { ignoringPopState = false; }, 60);
+      }
+    }
+
+    function confirmGoogleLogin() {
+      const nameVal = (document.getElementById("googleLoginNameInput").value || state.settings.admin?.name || "Trần Vĩ Lương").trim();
+      const emailVal = (document.getElementById("googleLoginEmailInput").value || "").trim();
+      if (!emailVal || !emailVal.includes("@")) {
+        showToast("Nhập địa chỉ email Google hợp lệ (VD: ten@gmail.com)");
+        document.getElementById("googleLoginEmailInput").focus();
         return;
+      }
+      applyGoogleAccountLogin(nameVal, emailVal);
+      closeGoogleLoginModal(false);
+    }
+
+    function applyGoogleAccountLogin(nameVal, emailVal) {
+      if (!Array.isArray(state.settings.googleAccounts)) state.settings.googleAccounts = [];
+      if (!state.settings.googleAccounts.includes(emailVal)) {
+        state.settings.googleAccounts.unshift(emailVal);
       }
       state.settings.admin = {
         ...(state.settings.admin || {}),
         roleLabel: "Quản trị chính",
-        name: (document.getElementById("adminNameInput")?.value || state.settings.admin?.name || "Trần Vĩ Lương").trim(),
-        account: cleanEmail
+        name: nameVal,
+        account: emailVal
       };
       saveState();
       updateHeaderAccountLabel();
-      loadSettingsForm();
-      showToast(`Đã đăng nhập Google: ${cleanEmail}`);
+      if (getCurrentViewName() === "settings") loadSettingsForm();
+      showToast(`Đã đăng nhập Google: ${emailVal}`);
     }
 
     function saveSettings() {
@@ -3829,6 +3994,7 @@
       state.settings.syncEnabled = document.getElementById("settingSyncEnabled").value === "true";
       state.settings.wakePhrase = (document.getElementById("settingWakePhrase").value || "ok trợ lý").trim() || "ok trợ lý";
       state.settings.wakeEnabled = document.getElementById("settingWakeEnabled").value === "true";
+      userManuallyStoppedVoice = !state.settings.wakeEnabled;
       state.settings.speechRate = Number(document.getElementById("settingSpeechRate").value) || 1.0;
       state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
       state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
@@ -3839,12 +4005,16 @@
         account: (document.getElementById("adminAccountInput")?.value || "").trim(),
         password: document.getElementById("adminPassInput")?.value || ""
       };
+      if (state.settings.admin.account && !state.settings.googleAccounts.includes(state.settings.admin.account)) {
+        state.settings.googleAccounts.unshift(state.settings.admin.account);
+      }
 
       applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
       saveState();
       updateHeaderAccountLabel();
       loadSettingsForm();
-      scheduleWakeWatcher();
+      if (state.settings.wakeEnabled) scheduleWakeWatcher();
+      else stopAllVoiceSessions();
       showToast("Đã lưu toàn bộ cấu hình");
     }
 
@@ -3886,6 +4056,9 @@
             };
           }
           delete mergedSettings.operators;
+          if (!Array.isArray(mergedSettings.googleAccounts)) {
+            mergedSettings.googleAccounts = [];
+          }
           if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
             mergedSettings.notifiedWarrantyKeys = [];
           }
@@ -3957,7 +4130,7 @@
     updateHeaderAccountLabel();
     renderDashboard();
     checkWarrantyExpiryNotifications(false);
-    scheduleWakeWatcher();
+    if (state.settings.wakeEnabled) scheduleWakeWatcher();
   </script>
 </body>
 </html>
