@@ -79,789 +79,218 @@
       --gemini-grad: linear-gradient(135deg, #d97706, #ea580c 55%, #eab308);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-main);
-      background-image: var(--bg-pattern);
+      margin: 0; padding: 0;
+      background: var(--bg-main); background-image: var(--bg-pattern);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.45;
-      min-height: 100vh;
-      overflow-x: hidden;
+      font-size: 15px; line-height: 1.45; min-height: 100vh; overflow-x: hidden;
     }
 
-    body {
-      padding-bottom: calc(var(--nav-h) + 28px);
-    }
+    body { padding-bottom: calc(var(--nav-h) + 28px); }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
-      background: var(--bg-main);
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-main); border-bottom: 1px solid var(--border);
     }
 
     .brand-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      background: var(--gemini-grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 15.5px; font-weight: 800; letter-spacing: 0.3px;
+      background: var(--gemini-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .lens-3d-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: 36px; height: 36px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.45);
       background: radial-gradient(circle at 30% 25%, #93c5fd, #2563eb 58%, #1e3a8a);
-      color: #fff;
-      font-size: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+      color: #fff; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.75);
       transform: translateY(-1px);
     }
 
-    .lens-3d-btn:active {
-      transform: translateY(1px) scale(0.96);
-    }
+    .lens-3d-btn:active { transform: translateY(1px) scale(0.96); }
 
     .chip-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
 
     .global-search-bar {
-      display: none;
-      padding: 10px 12px;
-      background: var(--bg-elevated);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 58px;
-      z-index: 29;
+      display: none; padding: 10px 12px; background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border); position: sticky; top: 58px; z-index: 29;
     }
 
-    .global-search-bar.show {
-      display: block;
-    }
+    .global-search-bar.show { display: block; }
+    .global-search-results { margin-top: 8px; max-height: 55vh; overflow-y: auto; }
+    .quick-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .quick-chip { border: 1px solid var(--border); background: var(--bg-card); color: var(--text); border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; }
 
-    .global-search-results {
-      margin-top: 8px;
-      max-height: 55vh;
-      overflow-y: auto;
-    }
-
-    .quick-chip-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .quick-chip {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-
-    .container {
-      padding: 14px;
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
+    .container { padding: 14px; max-width: 780px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
 
     .card {
-      background: var(--bg-card);
-      opacity: var(--glass-alpha);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      transition: opacity 0.08s linear;
+      background: var(--bg-card); opacity: var(--glass-alpha); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 14px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); transition: opacity 0.08s linear;
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
-    }
+    .period-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .period-tabs { display: inline-flex; background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+    .period-tab { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .period-tab.active { background: var(--gemini-grad); color: #fff; }
 
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .period-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .period-tabs {
-      display: inline-flex;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-    }
-
-    .period-tab {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .period-tab.active {
-      background: var(--gemini-grad);
-      color: #fff;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-box {
-      background: var(--bg-card);
-      opacity: var(--glass-alpha);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      transition: opacity 0.08s linear;
+      background: var(--bg-card); opacity: var(--glass-alpha); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; transition: opacity 0.08s linear;
     }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--accent-2); }
 
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 17px;
-      font-weight: 800;
-      margin-top: 4px;
-      color: var(--accent-2);
-    }
-
-    .form-group {
-      margin-bottom: 11px;
-      position: relative;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
+    .form-group { margin-bottom: 11px; position: relative; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
 
     input, select, textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; outline: none;
     }
 
-    input[type="range"] {
-      padding: 4px 0;
-      background: transparent;
-      border: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--border-strong);
-    }
+    input[type="range"] { padding: 4px 0; background: transparent; border: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--border-strong); }
 
     .btn {
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: none; border-radius: var(--radius-sm); padding: 11px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
 
-    .btn-primary {
-      width: 100%;
-      background: var(--gemini-grad);
-      color: #fff;
-    }
+    .btn-primary { width: 100%; background: var(--gemini-grad); color: #fff; }
+    .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(220, 38, 38, 0.14); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.35); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
 
-    .btn-secondary {
-      background: var(--bg-card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(220, 38, 38, 0.14);
-      color: var(--danger);
-      border: 1px solid rgba(220, 38, 38, 0.35);
-    }
-
-    .btn-sm {
-      padding: 7px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
-
-    .ai-extract-panel {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .ai-extract-panel.show {
-      display: block;
-    }
+    .ai-extract-panel { background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px; margin-bottom: 12px; display: none; }
+    .ai-extract-panel.show { display: block; }
 
     .suggest-list {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 4px);
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      z-index: 40;
-      max-height: 230px;
-      overflow-y: auto;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
-      display: none;
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm); z-index: 40;
+      max-height: 230px; overflow-y: auto; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25); display: none;
     }
 
-    .suggest-list.show {
-      display: block;
-    }
-
-    .suggest-item {
-      padding: 9px 12px;
-      font-size: 13px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .suggest-item:last-child {
-      border-bottom: none;
-    }
-
-    .suggest-item:hover, .suggest-item:active {
-      background: rgba(37, 99, 235, 0.1);
-    }
-
-    .suggest-tag {
-      display: inline-block;
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(37, 99, 235, 0.14);
-      color: var(--accent-2);
-      margin-right: 6px;
-      font-weight: 700;
-    }
+    .suggest-list.show { display: block; }
+    .suggest-item { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover, .suggest-item:active { background: rgba(37, 99, 235, 0.1); }
+    .suggest-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(37, 99, 235, 0.14); color: var(--accent-2); margin-right: 6px; font-weight: 700; }
 
     .summary-strip {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 11px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px;
+      border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; margin-bottom: 11px; flex-wrap: wrap;
     }
 
     .list-item {
-      background: var(--bg-elevated);
-      opacity: var(--glass-alpha);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 10px;
-      user-select: none;
-      transition: opacity 0.08s linear;
+      background: var(--bg-elevated); opacity: var(--glass-alpha); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; user-select: none; transition: opacity 0.08s linear;
     }
 
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+    .badge-ok { background: rgba(22, 163, 74, 0.14); color: var(--success); }
+    .badge-warn { background: rgba(217, 119, 6, 0.14); color: var(--warning); }
+    .badge-cancel { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .phone-link { color: var(--accent-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
 
-    .item-title {
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge-ok {
-      background: rgba(22, 163, 74, 0.14);
-      color: var(--success);
-    }
-
-    .badge-warn {
-      background: rgba(217, 119, 6, 0.14);
-      color: var(--warning);
-    }
-
-    .badge-cancel {
-      background: rgba(220, 38, 38, 0.14);
-      color: var(--danger);
-    }
-
-    .phone-link {
-      color: var(--accent-2);
-      font-weight: 700;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .machine-thumb {
-      width: 64px;
-      height: 64px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      background: var(--bg-input);
-    }
-
-    .machine-row {
-      display: flex;
-      gap: 11px;
-      align-items: center;
-    }
-
-    .order-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .gemini-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      position: relative;
-    }
+    .machine-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: var(--bg-input); }
+    .machine-row { display: flex; gap: 11px; align-items: center; }
+    .order-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .gemini-shell { display: flex; flex-direction: column; gap: 10px; position: relative; }
 
     .listening-bubble {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      background: var(--gemini-grad);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
-      align-self: flex-start;
+      display: none; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px;
+      background: var(--gemini-grad); color: #ffffff; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28); align-self: flex-start;
     }
 
-    .listening-bubble.show {
-      display: inline-flex;
-    }
+    .listening-bubble.show { display: inline-flex; }
+    .listening-anim-text { animation: listeningPulse 1.15s ease-in-out infinite; }
+    .listening-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .listening-dots span { width: 6px; height: 6px; border-radius: 50%; background: #ffffff; animation: dotBounce 1s infinite ease-in-out; }
+    .listening-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .listening-dots span:nth-child(3) { animation-delay: 0.36s; }
 
-    .listening-anim-text {
-      animation: listeningPulse 1.15s ease-in-out infinite;
-    }
+    @keyframes listeningPulse { 0%, 100% { opacity: 1; letter-spacing: 0px; } 50% { opacity: 0.65; letter-spacing: 0.5px; } }
+    @keyframes dotBounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-4px); opacity: 1; } }
 
-    .listening-dots {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
-    }
-
-    .listening-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #ffffff;
-      animation: dotBounce 1s infinite ease-in-out;
-    }
-
-    .listening-dots span:nth-child(2) {
-      animation-delay: 0.18s;
-    }
-
-    .listening-dots span:nth-child(3) {
-      animation-delay: 0.36s;
-    }
-
-    @keyframes listeningPulse {
-      0%, 100% { opacity: 1; letter-spacing: 0px; }
-      50% { opacity: 0.65; letter-spacing: 0.5px; }
-    }
-
-    @keyframes dotBounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
-      40% { transform: translateY(-4px); opacity: 1; }
-    }
-
-    .bt-scan-anim {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px dashed var(--border-strong);
-      margin-bottom: 10px;
-    }
-
-    .bt-scan-anim.show {
-      display: flex;
-    }
-
-    .bt-spinner {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 3px solid rgba(37, 99, 235, 0.2);
-      border-top-color: var(--accent);
-      animation: btSpin 0.85s linear infinite;
-      flex-shrink: 0;
-    }
-
-    @keyframes btSpin {
-      to { transform: rotate(360deg); }
-    }
+    .bt-scan-anim { display: none; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px dashed var(--border-strong); margin-bottom: 10px; }
+    .bt-scan-anim.show { display: flex; }
+    .bt-spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(37, 99, 235, 0.2); border-top-color: var(--accent); animation: btSpin 0.85s linear infinite; flex-shrink: 0; }
+    @keyframes btSpin { to { transform: rotate(360deg); } }
 
     .chat-stream {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      min-height: 280px;
-      max-height: 54vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 12px; min-height: 280px; max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
 
-    .msg {
-      max-width: 88%;
-      padding: 10px 13px;
-      border-radius: 16px;
-      font-size: 13.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.bot {
-      align-self: flex-start;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .chat-composer {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .chat-composer input {
-      flex: 1;
-      border-radius: 999px;
-      padding: 11px 14px;
-    }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+    .chat-composer { display: flex; gap: 8px; align-items: center; }
+    .chat-composer input { flex: 1; border-radius: 999px; padding: 11px 14px; }
 
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      position: fixed; left: 0; right: 0; bottom: 0;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--bg-main);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 35;
+      background: var(--bg-main); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 35;
     }
 
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+    .nav-btn .ico { font-size: 17px; }
+    .nav-btn.active { color: var(--accent-2); font-weight: 800; }
 
-    .nav-btn .ico {
-      font-size: 17px;
-    }
-
-    .nav-btn.active {
-      color: var(--accent-2);
-      font-weight: 800;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 520px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
-    }
-
-    .menu-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.show { display: flex; }
+    .modal-box { width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto; background: var(--bg-card); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35); }
+    .menu-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--nav-h) + 16px);
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      z-index: 80;
-      display: none;
-      max-width: 92vw;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px); transform: translateX(-50%);
+      background: #0f172a; color: #ffffff; padding: 9px 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 80; display: none; max-width: 92vw;
+      text-align: center; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
     }
 
-    .toast.show {
-      display: block;
-    }
+    .toast.show { display: block; }
+    .bank-box { background: var(--bg-elevated); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 8px; font-size: 12.5px; }
+    .empty { text-align: center; color: var(--muted); padding: 18px 10px; font-size: 13px; }
+    .invoice-overlay { position: fixed; inset: 0; background: #ffffff; color: #0f172a; z-index: 90; display: none; flex-direction: column; overflow-y: auto; }
+    .invoice-overlay.show { display: flex; }
+    .invoice-toolbar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+    .invoice-body { padding: 20px; max-width: 680px; width: 100%; margin: 0 auto; }
 
-    .bank-box {
-      background: var(--bg-elevated);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 12.5px;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 18px 10px;
-      font-size: 13px;
-    }
-
-    .invoice-overlay {
-      position: fixed;
-      inset: 0;
-      background: #ffffff;
-      color: #0f172a;
-      z-index: 90;
-      display: none;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
-    .invoice-overlay.show {
-      display: flex;
-    }
-
-    .invoice-toolbar {
-      position: sticky;
-      top: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px 14px;
-      background: #f1f5f9;
-      border-bottom: 1px solid #cbd5e1;
-    }
-
-    .invoice-body {
-      padding: 20px;
-      max-width: 680px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .google-auth-banner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .google-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
+    .google-auth-banner { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 10px; }
+    .google-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--bg-card-2); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
 
     @media print {
-      .invoice-toolbar {
-        display: none !important;
-      }
-      .topbar, .bottom-nav, .toast, .modal-backdrop, .global-search-bar {
-        display: none !important;
-      }
+      .invoice-toolbar, .topbar, .bottom-nav, .toast, .modal-backdrop, .global-search-bar { display: none !important; }
     }
   </style>
 </head>
@@ -886,7 +315,6 @@
   </div>
 
   <main class="container">
-    <!-- 1. TỔNG QUAN -->
     <section id="view-dashboard" class="view active">
       <div class="period-bar">
         <div class="period-tabs">
@@ -929,7 +357,6 @@
       </div>
     </section>
 
-    <!-- 2. ĐƠN HÀNG -->
     <section id="view-orders" class="view">
       <div class="card">
         <div class="card-header">
@@ -1110,7 +537,6 @@
       </div>
     </section>
 
-    <!-- 3. KHO MÁY -->
     <section id="view-inventory" class="view">
       <div class="card">
         <div class="card-header">
@@ -1172,7 +598,6 @@
       </div>
     </section>
 
-    <!-- 4. KHÁCH HÀNG -->
     <section id="view-customers" class="view">
       <div class="card">
         <div class="card-header">
@@ -1220,7 +645,6 @@
       </div>
     </section>
 
-    <!-- 5. TRỢ LÝ AI -->
     <section id="view-assistant" class="view">
       <div class="card gemini-shell">
         <div class="card-header" style="margin-bottom:0;">
@@ -1251,7 +675,6 @@
       </div>
     </section>
 
-    <!-- 6. CÀI ĐẶT -->
     <section id="view-settings" class="view">
       <div class="card">
         <h2 class="card-title">Giao diện, Chủ đề &amp; Độ trong suốt</h2>
@@ -1324,7 +747,7 @@
             <button type="button" class="btn btn-secondary btn-sm" id="googleSignOutBtn" style="display:none;" onclick="signOutRealGoogle()">Đăng xuất</button>
           </div>
         </div>
-        <div class="muted" style="margin-bottom:10px;">Đăng nhập Google OAuth thật qua Google Identity Services (cần cấu hình OAuth 2.0 Client ID trên origin HTTPS).</div>
+        <div class="muted" style="margin-bottom:10px;">Đăng nhập Google OAuth thật qua Google Identity Services hoặc Android Credential Manager.</div>
 
         <div id="googleAuthStatusBox"></div>
 
@@ -1405,7 +828,6 @@
     </button>
   </nav>
 
-  <!-- LONG-PRESS / ACTION MODAL -->
   <div id="contextModal" class="modal-backdrop" onclick="if(event.target===this) closeContextModal(true)">
     <div class="modal-box">
       <div class="card-header" style="margin-bottom:4px;">
@@ -1417,7 +839,6 @@
     </div>
   </div>
 
-  <!-- CUSTOMER DETAIL MODAL -->
   <div id="customerDetailModal" class="modal-backdrop" onclick="if(event.target===this) closeCustomerDetailModal(true)">
     <div class="modal-box">
       <div class="card-header">
@@ -1428,7 +849,6 @@
     </div>
   </div>
 
-  <!-- PRINT BLUETOOTH MODAL -->
   <div id="printBluetoothModal" class="modal-backdrop" onclick="if(event.target===this) closePrintModal(true)">
     <div class="modal-box">
       <div class="card-header">
@@ -1456,7 +876,6 @@
     </div>
   </div>
 
-  <!-- INVOICE OVERLAY WITH BACK BUTTON & REAL PDF EXPORT -->
   <div id="invoiceOverlay" class="invoice-overlay">
     <div class="invoice-toolbar">
       <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="closeInvoiceOverlay(true)">← Quay lại ứng dụng</button>
@@ -1619,19 +1038,6 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 3400);
     }
 
-    /* ---------------- REAL GOOGLE IDENTITY SERVICES (OAUTH 2.0) ---------------- */
-    function decodeJwtPayload(jwt) {
-      if (!jwt || typeof jwt !== "string") return null;
-      const parts = jwt.split(".");
-      if (parts.length !== 3) return null;
-      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-      const binary = atob(padded);
-      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-      const jsonStr = new TextDecoder().decode(bytes);
-      return JSON.parse(jsonStr);
-    }
-
     function getConfiguredGoogleClientId() {
       const fromInput = document.getElementById("settingGoogleClientId")?.value?.trim();
       if (fromInput) {
@@ -1640,7 +1046,61 @@
       return (state.settings.googleClientId || "").trim();
     }
 
+    /* ---------------- ANDROID NATIVE / CREDENTIAL MANAGER BRIDGE ---------------- */
+    function isAndroidBridgeAvailable() {
+      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.startGoogleSignIn === "function");
+    }
+
+    window.AndroidBridgeCallbacks = {
+      onGoogleSignedIn: function(payload) {
+        try {
+          const data = typeof payload === "string" ? JSON.parse(payload) : (payload || {});
+          const email = (data.email || "").trim();
+          if (!email) {
+            showToast("Android Credential Manager không trả về email hợp lệ");
+            return;
+          }
+          finalizeRealGoogleUser({
+            sub: data.sub || data.id || data.idToken || "",
+            name: (data.name || data.displayName || state.settings.admin?.name || "Trần Vĩ Lương").trim(),
+            email,
+            picture: data.picture || data.avatarUrl || "",
+            provider: data.provider || "android-credential-manager",
+            verifiedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          showToast("Lỗi xử lý dữ liệu đăng nhập Google từ Android: " + err.message);
+        }
+      },
+      onGoogleSignInError: function(message) {
+        showToast("Đăng nhập Google Android thất bại: " + (message || "Đã hủy hoặc lỗi xác thực"));
+      },
+      onGoogleSignedOut: function() {
+        state.settings.googleAuth = null;
+        saveState();
+        updateHeaderAccountLabel();
+        if (getCurrentViewName() === "settings") {
+          loadSettingsForm();
+        }
+        showToast("Đã đăng xuất tài khoản Google khỏi thiết bị Android");
+      }
+    };
+
+    window.onGoogleSignedIn = function(payload) {
+      window.AndroidBridgeCallbacks.onGoogleSignedIn(payload);
+    };
+
     function startRealGoogleSignIn() {
+      if (isAndroidBridgeAvailable()) {
+        try {
+          const clientId = getConfiguredGoogleClientId();
+          window.AndroidBridge.startGoogleSignIn(clientId);
+          return;
+        } catch (err) {
+          showToast("Lỗi gọi Android Credential Manager: " + err.message);
+        }
+      }
+
       const clientId = getConfiguredGoogleClientId();
       if (!clientId) {
         switchView("settings", true);
@@ -1719,6 +1179,12 @@
     }
 
     function signOutRealGoogle() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.signOutGoogle === "function") {
+        try {
+          window.AndroidBridge.signOutGoogle();
+        } catch (e) {}
+      }
+
       const tokenToRevoke = activeGoogleAccessToken;
       activeGoogleAccessToken = "";
       if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
@@ -1755,7 +1221,7 @@
           <div class="google-auth-banner">
             ${avatarHtml}
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:700;font-size:13.5px;">${escapeHtml(gAuth.name || "Tài khoản Google")} <span class="badge badge-ok">Đã xác thực Google (OAuth)</span></div>
+              <div style="font-weight:700;font-size:13.5px;">${escapeHtml(gAuth.name || "Tài khoản Google")} <span class="badge badge-ok">Đã xác thực Google</span></div>
               <div class="muted">${escapeHtml(gAuth.email)}</div>
             </div>
           </div>
@@ -1766,15 +1232,14 @@
           <div class="google-auth-banner">
             <div class="google-avatar">G</div>
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:700;font-size:13px;">Chưa đăng nhập Google OAuth</div>
-              <div class="muted">Dán Client ID (nếu chưa có) rồi bấm <b>Đăng nhập Google</b> để chọn tài khoản Google thật.</div>
+              <div style="font-weight:700;font-size:13px;">Chưa đăng nhập Google</div>
+              <div class="muted">Bấm <b>Đăng nhập Google</b> để mở hộp chọn tài khoản Google thật trên thiết bị.</div>
             </div>
           </div>
         `;
       }
     }
 
-    /* ---------------- MONEY FORMATTERS ---------------- */
     function parseMoney(val) {
       const digits = (val ?? "").toString().replace(/\D/g, "");
       return digits ? Number(digits) : 0;
@@ -1804,7 +1269,6 @@
       return todayInputDate().slice(0, 7);
     }
 
-    /* ---------------- THEME & GLASS ---------------- */
     function applyThemeAndGlass(themeName, alphaPct) {
       const theme = themeName || "light-clean";
       const alpha = Math.max(25, Math.min(100, Number(alphaPct) || 92));
@@ -1835,7 +1299,6 @@
       saveState();
     }
 
-    /* ---------------- NAVIGATION, POPSTATE & GLOBAL SEARCH ---------------- */
     function getCurrentViewName() {
       const active = document.querySelector(".view.active");
       return active ? active.id.replace("view-", "") : "dashboard";
@@ -2008,7 +1471,6 @@
       runGlobalSearch();
     }
 
-    /* ---------------- DASHBOARD, GOOGLE CALENDAR & WARRANTY PUSH ---------------- */
     function setDashboardPeriod(period) {
       dashboardPeriod = period === "month" ? "month" : "day";
       document.getElementById("tabPeriodDay").classList.toggle("active", dashboardPeriod === "day");
@@ -2101,9 +1563,7 @@
       const body = `Khách ${first.customerName} (${first.customerPhone || "Không SĐT"}) • Hết BH: ${calcWarrantyEnd(first.saleDate, first.warrantyMonths)}`;
 
       if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(title, { body });
-        } catch (e) {}
+        try { new Notification(title, { body }); } catch (e) {}
       }
 
       targetList.forEach(o => {
@@ -2114,9 +1574,7 @@
       });
       saveState();
 
-      if (manualTrigger) {
-        showToast(`${title} — ${body}`);
-      }
+      if (manualTrigger) showToast(`${title} — ${body}`);
     }
 
     function formatDateVi(dateStr) {
@@ -2161,22 +1619,15 @@
       const startWarranty = deliveryDate;
       const endWarranty = calcWarrantyEndIso(deliveryDate, latest.warrantyMonths);
 
-      const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//VI LUONG BUSINESS//Google Calendar Sync//VI"
-      ];
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VI LUONG BUSINESS//Google Calendar Sync//VI"];
       for (const o of validOrders) {
         const d1 = (o.saleDate || todayInputDate()).replace(/-/g, "");
         const d2 = d1;
         const d3 = calcWarrantyEndIso(o.saleDate, o.warrantyMonths).replace(/-/g, "");
         lines.push(
-          "BEGIN:VEVENT", `UID:giao-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d1}`,
-          `SUMMARY:Giao máy #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT",
-          "BEGIN:VEVENT", `UID:bh-start-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d2}`,
-          `SUMMARY:Bắt đầu bảo hành #${o.code} - ${o.customerName} (${o.warrantyMonths || 0}T)`, "END:VEVENT",
-          "BEGIN:VEVENT", `UID:bh-end-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d3}`,
-          `SUMMARY:Kết thúc bảo hành #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT"
+          "BEGIN:VEVENT", `UID:giao-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d1}`, `SUMMARY:Giao máy #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT",
+          "BEGIN:VEVENT", `UID:bh-start-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d2}`, `SUMMARY:Bắt đầu bảo hành #${o.code} - ${o.customerName} (${o.warrantyMonths || 0}T)`, "END:VEVENT",
+          "BEGIN:VEVENT", `UID:bh-end-${o.id}@viluong.business`, `DTSTART;VALUE=DATE:${d3}`, `SUMMARY:Kết thúc bảo hành #${o.code} - ${o.customerName} (${o.machineName})`, "END:VEVENT"
         );
       }
       lines.push("END:VCALENDAR");
@@ -2191,41 +1642,27 @@
       syncGoogleCalendarEvents();
     }
 
-    /* ---------------- ADDRESS AUTOCOMPLETE ---------------- */
     function handleAddressInput(inputId, listId) {
       const input = document.getElementById(inputId);
       const list = document.getElementById(listId);
       const q = (input.value || "").trim();
-      if (!q) {
-        list.classList.remove("show");
-        return;
-      }
+      if (!q) { list.classList.remove("show"); return; }
 
       const qNorm = normalizeVi(q);
       const suggestions = [];
-
       for (const c of state.customers) {
-        if (c.address && normalizeVi(c.address).includes(qNorm)) {
-          suggestions.push({ tag: "Khách cũ", text: c.address });
-        }
+        if (c.address && normalizeVi(c.address).includes(qNorm)) suggestions.push({ tag: "Khách cũ", text: c.address });
       }
-
       for (const addr of LOCAL_ADDRESS_SEED) {
-        if (normalizeVi(addr).includes(qNorm)) {
-          suggestions.push({ tag: "Địa chỉ", text: addr });
-        }
+        if (normalizeVi(addr).includes(qNorm)) suggestions.push({ tag: "Địa chỉ", text: addr });
       }
-
       const housePrefixMatch = q.match(/^([0-9A-Za-z/-]+)\s*$/);
       if (housePrefixMatch && q.length >= 2) {
         const prefix = housePrefixMatch[1];
         for (const addr of LOCAL_ADDRESS_SEED.slice(0, 6)) {
           const roadPart = addr.split(",")[0].replace(/^Đường\s+/i, "");
           const restPart = addr.split(",").slice(1).join(",").trim();
-          suggestions.push({
-            tag: "Số nhà",
-            text: `${prefix} ${roadPart}, ${restPart}`
-          });
+          suggestions.push({ tag: "Số nhà", text: `${prefix} ${roadPart}, ${restPart}` });
         }
       }
 
@@ -2266,10 +1703,7 @@
     }
 
     function renderSuggestionDropdown(listEl, inputId, items) {
-      if (!items.length) {
-        listEl.classList.remove("show");
-        return;
-      }
+      if (!items.length) { listEl.classList.remove("show"); return; }
       listEl.innerHTML = items.map(it => `
         <div class="suggest-item" onmousedown="pickSuggestion('${inputId}', '${listEl.id}', '${escapeAttr(it.text)}')">
           <span class="suggest-tag">${escapeHtml(it.tag)}</span>${escapeHtml(it.text)}
@@ -2299,7 +1733,6 @@
       }
     });
 
-    /* ---------------- BANK & PAYMENT ---------------- */
     function initBankSelects() {
       const orderBank = document.getElementById("orderBankCode");
       const remBank = document.getElementById("orderRemainingBankCode");
@@ -2392,10 +1825,7 @@
       const bank = document.getElementById("ownerBankSelect").value;
       const acc = document.getElementById("ownerAccountInput").value.trim();
       const holder = document.getElementById("ownerHolderInput").value.trim().toUpperCase();
-      if (!bank || !acc) {
-        showToast("Chọn ngân hàng và nhập số tài khoản");
-        return;
-      }
+      if (!bank || !acc) { showToast("Chọn ngân hàng và nhập số tài khoản"); return; }
       state.settings.ownerBanks[bank] = { account: acc, holder };
       saveState();
       renderOwnerBankList();
@@ -2405,10 +1835,7 @@
     function renderOwnerBankList() {
       const wrap = document.getElementById("ownerBankList");
       const entries = Object.entries(state.settings.ownerBanks || {});
-      if (!entries.length) {
-        wrap.innerHTML = `<div class="muted">Chưa lưu tài khoản ngân hàng nào.</div>`;
-        return;
-      }
+      if (!entries.length) { wrap.innerHTML = `<div class="muted">Chưa lưu tài khoản ngân hàng nào.</div>`; return; }
       wrap.innerHTML = entries.map(([bank, info]) => `
         <div class="list-item" style="padding:9px 11px;">
           <b>${escapeHtml(bank)}</b> • STK: <b>${escapeHtml(info.account)}</b>
@@ -2417,7 +1844,6 @@
       `).join("");
     }
 
-    /* ---------------- AI ORDER TEXT EXTRACTION ---------------- */
     function toggleAiOrderExtractPanel(forceState) {
       const panel = document.getElementById("aiOrderExtractPanel");
       const next = typeof forceState === "boolean" ? forceState : !panel.classList.contains("show");
@@ -2436,10 +1862,7 @@
 
     function applyAiOrderExtraction() {
       const raw = (document.getElementById("aiOrderRawText").value || "").trim();
-      if (!raw) {
-        showToast("Hãy nhập hoặc dán văn bản đơn hàng trước");
-        return;
-      }
+      if (!raw) { showToast("Hãy nhập hoặc dán văn bản đơn hàng trước"); return; }
 
       const phoneMatch = raw.match(/\b(0\d{8,10})\b/);
       if (phoneMatch) document.getElementById("orderCustomerPhone").value = phoneMatch[1];
@@ -2492,7 +1915,6 @@
       showToast("Đã nhận diện văn bản và điền vào form đơn hàng");
     }
 
-    /* ---------------- ORDERS, PRINT & PDF EXPORT ---------------- */
     function populateCustomerSelect() {
       const sel = document.getElementById("orderCustomerSelect");
       const cur = sel.value;
@@ -2538,9 +1960,7 @@
         if (remEl) remEl.value = formatMoneyDots(rem);
       }
       const bankDepEl = document.getElementById("orderBankDepositAmount");
-      if (bankDepEl && document.activeElement !== bankDepEl) {
-        bankDepEl.value = formatMoneyDots(deposit);
-      }
+      if (bankDepEl && document.activeElement !== bankDepEl) bankDepEl.value = formatMoneyDots(deposit);
 
       document.getElementById("orderSummaryBar").innerHTML =
         `<span>Tổng: ${formatVnd(total)}</span><span>Cọc: ${formatVnd(deposit)}</span><span>Còn lại: ${formatVnd(rem)}</span>`;
@@ -2577,13 +1997,7 @@
         normalizeVi(c.name) === normalizeVi(customerName)
       );
       if (!customerObj) {
-        customerObj = {
-          id: "cus_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          name: customerName,
-          phone: customerPhone,
-          address,
-          note: ""
-        };
+        customerObj = { id: "cus_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: customerName, phone: customerPhone, address, note: "" };
         state.customers.unshift(customerObj);
       } else {
         if (address) customerObj.address = address;
@@ -2603,12 +2017,7 @@
         if (idx !== -1) state.orders[idx] = { ...state.orders[idx], ...payloadFields };
         showToast("Đã cập nhật đơn hàng");
       } else {
-        state.orders.unshift({
-          id: "ord_" + Date.now(),
-          code: "DH" + String(Math.floor(100000 + Math.random() * 900000)),
-          ...payloadFields,
-          status: "active"
-        });
+        state.orders.unshift({ id: "ord_" + Date.now(), code: "DH" + String(Math.floor(100000 + Math.random() * 900000)), ...payloadFields, status: "active" });
         if (machineId) {
           const m = state.machines.find(x => x.id === machineId);
           if (m && Number(m.qty) > 0) m.qty = Math.max(0, Number(m.qty) - 1);
@@ -2691,10 +2100,7 @@
     function deleteOrder(orderId) {
       const target = state.orders.find(x => x.id === orderId);
       if (!target) return;
-      state.deletedOrders.unshift({
-        ...target,
-        deletedAt: new Date().toLocaleString("vi-VN")
-      });
+      state.deletedOrders.unshift({ ...target, deletedAt: new Date().toLocaleString("vi-VN") });
       state.orders = state.orders.filter(x => x.id !== orderId);
       saveState();
       renderOrders();
@@ -2718,10 +2124,7 @@
     function renderDeletedOrders() {
       const wrap = document.getElementById("deletedOrdersList");
       if (!wrap) return;
-      if (!state.deletedOrders.length) {
-        wrap.innerHTML = `<div class="empty">Chưa có đơn hàng nào bị xóa.</div>`;
-        return;
-      }
+      if (!state.deletedOrders.length) { wrap.innerHTML = `<div class="empty">Chưa có đơn hàng nào bị xóa.</div>`; return; }
       wrap.innerHTML = state.deletedOrders.map((o, idx) => `
         <div class="list-item">
           <div class="item-top">
@@ -2737,26 +2140,16 @@
 
     function renderOrders() {
       const q = normalizeVi((document.getElementById("orderSearch")?.value || "").trim());
-      const filtered = state.orders.filter(o => {
-        if (!q) return true;
-        return normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q);
-      });
-
+      const filtered = state.orders.filter(o => !q || normalizeVi(`${o.code} ${o.customerName} ${o.customerPhone} ${o.machineName} ${o.address}`).includes(q));
       document.getElementById("orderListTitle").textContent = `Danh sách đơn hàng (${filtered.length})`;
       const wrap = document.getElementById("ordersList");
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty">Chưa có đơn hàng nào.</div>`;
-        return;
-      }
+      if (!filtered.length) { wrap.innerHTML = `<div class="empty">Chưa có đơn hàng nào.</div>`; return; }
 
       wrap.innerHTML = filtered.map(o => {
         const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
         let badgeHtml = `<span class="badge badge-ok">Đã thanh toán đủ</span>`;
-        if (o.status === "cancelled") {
-          badgeHtml = `<span class="badge badge-cancel">Đã hủy đơn</span>`;
-        } else if (rem > 0) {
-          badgeHtml = `<span class="badge badge-warn">Còn nợ ${formatVnd(rem)}</span>`;
-        }
+        if (o.status === "cancelled") badgeHtml = `<span class="badge badge-cancel">Đã hủy đơn</span>`;
+        else if (rem > 0) badgeHtml = `<span class="badge badge-warn">Còn nợ ${formatVnd(rem)}</span>`;
 
         const bankInfoText = o.paymentMethod === "Chuyển khoản" && (o.bankName || o.bankAccount)
           ? `<div class="muted" style="margin-top:3px;">Cọc CK: ${escapeHtml(o.bankName || "")} • ${formatVnd(o.bankDepositAmount ?? o.deposit)} • STK: <b>${escapeHtml(o.bankAccount || "")}</b> ${o.bankHolder ? `(${escapeHtml(o.bankHolder)})` : ""}</div>`
@@ -2809,13 +2202,9 @@
       );
     }
 
-    /* ---------------- BLUETOOTH PRINT WITH CONTINUOUS ANIMATION, PDF & EXPORT ---------------- */
     function openPrintBluetoothModal(orderId, recordHistory = false) {
       activePrintOrderId = orderId;
-      document.getElementById("fallbackPrintBtn").onclick = () => {
-        closePrintModal(false);
-        printOrderSheet(orderId, false);
-      };
+      document.getElementById("fallbackPrintBtn").onclick = () => { closePrintModal(false); printOrderSheet(orderId, false); };
       document.getElementById("btScanStatus").textContent = "Bạn có muốn bật Bluetooth để quét tìm máy in không?";
       document.getElementById("btEnableRow").style.display = "flex";
       document.getElementById("btScanAnim").classList.remove("show");
@@ -2851,7 +2240,6 @@
       statusEl.textContent = "Đang bật Bluetooth và quét tìm máy in...";
       animTxt.textContent = "Đang quét tìm máy in Bluetooth...";
       animEl.classList.add("show");
-
       await new Promise(r => setTimeout(r, 900));
 
       if (navigator.bluetooth && typeof navigator.bluetooth.requestDevice === "function") {
@@ -2865,13 +2253,8 @@
           statusEl.textContent = `Đã tìm thấy máy in: ${devName}`;
           listEl.innerHTML = `
             <div class="list-item">
-              <div class="item-top">
-                <b>🖨️ ${escapeHtml(devName)}</b>
-                <span class="badge badge-ok">Sẵn sàng</span>
-              </div>
-              <div class="order-actions">
-                <button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(devName)}')">Kết nối máy in</button>
-              </div>
+              <div class="item-top"><b>🖨️ ${escapeHtml(devName)}</b><span class="badge badge-ok">Sẵn sàng</span></div>
+              <div class="order-actions"><button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(devName)}')">Kết nối máy in</button></div>
             </div>
           `;
           return;
@@ -2889,13 +2272,8 @@
       const fallbackPrinters = ["Máy in nhiệt 58mm (BT-Printer)", "Máy in hóa đơn 80mm (POS-80)"];
       listEl.innerHTML = fallbackPrinters.map(name => `
         <div class="list-item">
-          <div class="item-top">
-            <b>🖨️ ${escapeHtml(name)}</b>
-            <span class="badge badge-ok">Đã tìm thấy</span>
-          </div>
-          <div class="order-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(name)}')">Kết nối máy in</button>
-          </div>
+          <div class="item-top"><b>🖨️ ${escapeHtml(name)}</b><span class="badge badge-ok">Đã tìm thấy</span></div>
+          <div class="order-actions"><button type="button" class="btn btn-primary btn-sm" onclick="connectAndPrintDevice('${escapeAttr(name)}')">Kết nối máy in</button></div>
         </div>
       `).join("");
     }
@@ -2978,10 +2356,7 @@
 
       let offset = 0;
       const xrefOffsets = [0];
-      for (const p of pdfParts) {
-        xrefOffsets.push(offset);
-        offset += p.length;
-      }
+      for (const p of pdfParts) { xrefOffsets.push(offset); offset += p.length; }
       const xrefStart = offset;
       const xrefTable = `xref\n0 ${xrefOffsets.length}\n0000000000 65535 f \n` +
         xrefOffsets.slice(1).map(off => `${String(off).padStart(10, "0")} 00000 n \n`).join("") +
@@ -3012,32 +2387,14 @@
 
     function exportOrderDocx(o) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-      const docHtml = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-        <head><meta charset='utf-8'><title>Don_${o.code}</title></head>
-        <body>
-          <h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2>
-          <p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p>
-          <p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p>
-          <p>Địa chỉ: ${escapeHtml(o.address || "")}</p>
-          <p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p>
-          <p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p>
-        </body></html>
-      `;
+      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Don_${o.code}</title></head><body><h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2><p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p><p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p><p>Địa chỉ: ${escapeHtml(o.address || "")}</p><p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p><p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p></body></html>`;
       downloadBlob(docHtml, "application/msword", `don-${o.code}.docx`);
       showToast(`Đã lưu don-${o.code}.docx vào thư mục Tải về (Download)`);
     }
 
     function exportOrderXlsx(o) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-      const xml = `<?xml version="1.0"?>
-        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-          <Worksheet ss:Name="DonHang">
-            <Table>
-              <Row><Cell><Data ss:Type="String">MaDon</Data></Cell><Cell><Data ss:Type="String">KhachHang</Data></Cell><Cell><Data ss:Type="String">May</Data></Cell><Cell><Data ss:Type="Number">${Number(o.total) || 0}</Data></Cell><Cell><Data ss:Type="Number">${Number(o.deposit) || 0}</Data></Cell><Cell><Data ss:Type="Number">${rem}</Data></Cell></Row>
-            </Table>
-          </Worksheet>
-        </Workbook>`;
+      const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="DonHang"><Table><Row><Cell><Data ss:Type="String">MaDon</Data></Cell><Cell><Data ss:Type="String">KhachHang</Data></Cell><Cell><Data ss:Type="String">May</Data></Cell><Cell><Data ss:Type="Number">${Number(o.total) || 0}</Data></Cell><Cell><Data ss:Type="Number">${Number(o.deposit) || 0}</Data></Cell><Cell><Data ss:Type="Number">${rem}</Data></Cell></Row></Table></Worksheet></Workbook>`;
       downloadBlob(xml, "application/vnd.ms-excel", `don-${o.code}.xlsx`);
       showToast(`Đã lưu don-${o.code}.xlsx vào thư mục Tải về (Download)`);
     }
@@ -3045,13 +2402,10 @@
     function exportOrderImage(o, mime, ext) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
       const canvas = document.createElement("canvas");
-      canvas.width = 720;
-      canvas.height = 420;
+      canvas.width = 720; canvas.height = 420;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 24px Arial";
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px Arial";
       ctx.fillText(`VĨ LƯƠNG BUSINESS — ĐƠN #${o.code}`, 32, 54);
       ctx.font = "18px Arial";
       ctx.fillText(`Khách hàng: ${o.customerName} (${o.customerPhone || "Không SĐT"})`, 32, 105);
@@ -3061,14 +2415,11 @@
       ctx.font = "bold 20px Arial";
       ctx.fillText(`Tổng tiền: ${formatVnd(o.total)}`, 32, 280);
       ctx.fillText(`Đã cọc: ${formatVnd(o.deposit)} • Còn lại: ${formatVnd(rem)}`, 32, 320);
-
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `don-${o.code}.${ext}`;
-        a.click();
+        a.href = url; a.download = `don-${o.code}.${ext}`; a.click();
         URL.revokeObjectURL(url);
         showToast(`Đã lưu don-${o.code}.${ext} vào thư mục Tải về (Download)`);
       }, mime, 0.92);
@@ -3078,13 +2429,10 @@
       const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
 
-    /* ---------------- INVENTORY (KHO MÁY) ---------------- */
     function handleMachineImageSelect(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -3097,8 +2445,7 @@
           let w = img.width, h = img.height;
           if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
           else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
           document.getElementById("machineImageData").value = dataUrl;
@@ -3188,10 +2535,7 @@
     function renderMachines() {
       document.getElementById("machineListTitle").textContent = `Kho máy hiện tại (${state.machines.length})`;
       const wrap = document.getElementById("machinesList");
-      if (!state.machines.length) {
-        wrap.innerHTML = `<div class="empty">Kho máy đang trống.</div>`;
-        return;
-      }
+      if (!state.machines.length) { wrap.innerHTML = `<div class="empty">Kho máy đang trống.</div>`; return; }
 
       wrap.innerHTML = state.machines.map(m => {
         const thumbHtml = m.image
@@ -3237,7 +2581,6 @@
       );
     }
 
-    /* ---------------- CUSTOMERS & ZALO ---------------- */
     function handleSaveCustomer(e) {
       e.preventDefault();
       const editId = document.getElementById("customerEditId").value;
@@ -3307,10 +2650,7 @@
     function openZaloByPhone(phone, ev) {
       if (ev) ev.stopPropagation();
       const digits = cleanPhone(phone);
-      if (!digits) {
-        showToast("Khách hàng chưa có số điện thoại");
-        return;
-      }
+      if (!digits) { showToast("Khách hàng chưa có số điện thoại"); return; }
       window.open(`https://zalo.me/${digits}`, "_blank", "noopener,noreferrer");
     }
 
@@ -3368,23 +2708,14 @@
 
     function renderCustomers() {
       const q = normalizeVi((document.getElementById("customerSearch")?.value || "").trim());
-      const filtered = state.customers.filter(c => {
-        if (!q) return true;
-        return normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q);
-      });
-
+      const filtered = state.customers.filter(c => !q || normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q));
       document.getElementById("customerListTitle").textContent = `Danh bạ khách hàng (${filtered.length})`;
       const wrap = document.getElementById("customersList");
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty">Chưa có khách hàng nào.</div>`;
-        return;
-      }
+      if (!filtered.length) { wrap.innerHTML = `<div class="empty">Chưa có khách hàng nào.</div>`; return; }
 
       wrap.innerHTML = filtered.map(c => {
         const debt = getCustomerDebt(c);
-        const phoneBadge = c.phone
-          ? `<span class="phone-link" style="margin-left:8px;" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>`
-          : "";
+        const phoneBadge = c.phone ? `<span class="phone-link" style="margin-left:8px;" onclick="openZaloByPhone('${escapeAttr(c.phone)}', event)">${escapeHtml(c.phone)}</span>` : "";
         return `
           <div class="list-item"
                onclick="openCustomerDetail('${c.id}', true)"
@@ -3418,15 +2749,8 @@
       );
     }
 
-    /* ---------------- LONG-PRESS & MODAL ---------------- */
-    function startLongPress(callback) {
-      cancelLongPress();
-      longPressTimer = setTimeout(callback, 520);
-    }
-
-    function cancelLongPress() {
-      clearTimeout(longPressTimer);
-    }
+    function startLongPress(callback) { cancelLongPress(); longPressTimer = setTimeout(callback, 520); }
+    function cancelLongPress() { clearTimeout(longPressTimer); }
 
     function openContextModal(title, sub, actions, recordHistory = false) {
       document.getElementById("contextModalTitle").textContent = title;
@@ -3435,10 +2759,7 @@
       box.innerHTML = "";
       actions.forEach(act => {
         const b = document.createElement("button");
-        b.type = "button";
-        b.className = `btn ${act.cls}`;
-        b.textContent = act.label;
-        b.onclick = act.fn;
+        b.type = "button"; b.className = `btn ${act.cls}`; b.textContent = act.label; b.onclick = act.fn;
         box.appendChild(b);
       });
       document.getElementById("contextModal").classList.add("show");
@@ -3456,7 +2777,6 @@
       }
     }
 
-    /* ---------------- VOICE ENGINE, WAKE LISTENER & TTS ---------------- */
     function setListeningBubble(show) {
       const b = document.getElementById("listeningBubble");
       if (b) b.classList.toggle("show", Boolean(show));
@@ -3489,22 +2809,16 @@
           : "Trợ lý giọng nói & dữ liệu cửa hàng • Gắn Gemini API Key trong Cài đặt để hỏi đáp mở rộng");
 
       const spkBtn = document.getElementById("speakToggleBtn");
-      if (spkBtn) {
-        spkBtn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
-      }
+      if (spkBtn) spkBtn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
       updateAssistantOffButtonUi();
 
-      stream.innerHTML = state.chatHistory.map(m => `
-        <div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>
-      `).join("");
+      stream.innerHTML = state.chatHistory.map(m => `<div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>`).join("");
       stream.scrollTop = stream.scrollHeight;
     }
 
     function toggleVoiceAutoSpeak() {
       state.settings.autoSpeak = !state.settings.autoSpeak;
-      if (!state.settings.autoSpeak) {
-        stopSpeechPlaybackOnly();
-      }
+      if (!state.settings.autoSpeak) stopSpeechPlaybackOnly();
       saveState();
       renderChat();
       showToast(state.settings.autoSpeak ? "Đã bật đọc câu trả lời" : "Đã tắt đọc câu trả lời");
@@ -3512,15 +2826,10 @@
 
     function stopSpeechPlaybackOnly() {
       if (currentTtsAudio) {
-        try {
-          currentTtsAudio.pause();
-          currentTtsAudio.currentTime = 0;
-        } catch (e) {}
+        try { currentTtsAudio.pause(); currentTtsAudio.currentTime = 0; } catch (e) {}
         currentTtsAudio = null;
       }
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {}
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
     }
 
     function speakTextVi(text) {
@@ -3537,17 +2846,13 @@
       stopSpeechPlaybackOnly();
 
       if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
-        try {
-          window.AndroidBridge.speak(clean, rate);
-          return;
-        } catch (e) {}
+        try { window.AndroidBridge.speak(clean, rate); return; } catch (e) {}
       }
 
       if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function") {
         try {
           const utter = new SpeechSynthesisUtterance(clean);
-          utter.lang = "vi-VN";
-          utter.rate = rate;
+          utter.lang = "vi-VN"; utter.rate = rate;
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
           const viVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("vi"));
           if (viVoice) utter.voice = viVoice;
@@ -3567,14 +2872,10 @@
         currentTtsAudio = audio;
         audio.playbackRate = Math.max(0.75, Math.min(1.4, rate));
         audio.play().catch(() => {
-          if (!opts.silentError) {
-            showToast("Đã bật chế độ đọc dự phòng; hãy kiểm tra âm lượng & bộ TTS tiếng Việt của máy");
-          }
+          if (!opts.silentError) showToast("Đã bật chế độ đọc dự phòng; hãy kiểm tra âm lượng & bộ TTS tiếng Việt của máy");
         });
       } catch (e) {
-        if (!opts.silentError) {
-          showToast("Không phát được âm thanh trên thiết bị này");
-        }
+        if (!opts.silentError) showToast("Không phát được âm thanh trên thiết bị này");
       }
     }
 
@@ -3636,9 +2937,7 @@
       if (activeSpeechRec) {
         const recRef = activeSpeechRec;
         activeSpeechRec = null;
-        recRef.onresult = null;
-        recRef.onerror = null;
-        recRef.onend = null;
+        recRef.onresult = null; recRef.onerror = null; recRef.onend = null;
         try { recRef.abort ? recRef.abort() : recRef.stop(); } catch (e) {}
       }
     }
@@ -3649,9 +2948,7 @@
       if (wakeWatcherRec) {
         const wRef = wakeWatcherRec;
         wakeWatcherRec = null;
-        wRef.onresult = null;
-        wRef.onerror = null;
-        wRef.onend = null;
+        wRef.onresult = null; wRef.onerror = null; wRef.onend = null;
         try { wRef.abort ? wRef.abort() : wRef.stop(); } catch (e) {}
       }
     }
@@ -3679,21 +2976,14 @@
       try {
         const rec = new SpeechRec();
         activeSpeechRec = rec;
-        rec.lang = "vi-VN";
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        isMicListening = true;
-        setListeningBubble(true);
-        updateMicButtonUi();
+        rec.lang = "vi-VN"; rec.interimResults = false; rec.maxAlternatives = 1;
+        isMicListening = true; setListeningBubble(true); updateMicButtonUi();
 
         rec.onresult = async (ev) => {
           const transcript = (ev.results?.[0]?.[0]?.transcript || "").trim();
           stopMicSession();
           if (userManuallyStoppedVoice || isAppBackgrounded) return;
-          if (!transcript) {
-            scheduleWakeWatcher();
-            return;
-          }
+          if (!transcript) { scheduleWakeWatcher(); return; }
 
           const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
           const normSaid = normalizeVi(transcript);
@@ -3702,19 +2992,10 @@
             switchView("assistant", true);
             const afterWake = transcript.replace(new RegExp(escapeRegex(state.settings.wakePhrase || "ok trợ lý"), "ig"), "").trim();
             state.chatHistory.push({ role: "user", text: transcript });
-            saveState();
-            renderChat();
+            saveState(); renderChat();
             appendAssistantReply(GREETING_PHRASE, true);
-            if (afterWake) {
-              await handleCommandText(afterWake);
-              scheduleWakeWatcher();
-            } else {
-              setTimeout(() => {
-                if (!isAppBackgrounded && !userManuallyStoppedVoice) {
-                  startMicSession({ fromWake: true });
-                }
-              }, 850);
-            }
+            if (afterWake) { await handleCommandText(afterWake); scheduleWakeWatcher(); }
+            else { setTimeout(() => { if (!isAppBackgrounded && !userManuallyStoppedVoice) startMicSession({ fromWake: true }); }, 850); }
             return;
           }
 
@@ -3728,22 +3009,14 @@
           stopMicSession();
           const errCode = ev.error || "mic";
           if (!fromWake && !userManuallyStoppedVoice) {
-            if (errCode === "not-allowed") {
-              showToast("Chưa cấp quyền Micrô. Hãy bật quyền Micrô trong Cài đặt ứng dụng.");
-            } else if (errCode === "aborted") {
-              showToast("Đã dừng thu âm micrô.");
-            } else {
-              showToast(`Không thu được giọng nói (${errCode}).`);
-            }
+            if (errCode === "not-allowed") showToast("Chưa cấp quyền Micrô. Hãy bật quyền Micrô trong Cài đặt ứng dụng.");
+            else if (errCode === "aborted") showToast("Đã dừng thu âm micrô.");
+            else showToast(`Không thu được giọng nói (${errCode}).`);
           }
           scheduleWakeWatcher();
         };
 
-        rec.onend = () => {
-          stopMicSession();
-          scheduleWakeWatcher();
-        };
-
+        rec.onend = () => { stopMicSession(); scheduleWakeWatcher(); };
         rec.start();
       } catch (e) {
         stopMicSession();
@@ -3764,79 +3037,40 @@
         try {
           const wRec = new SpeechRec();
           wakeWatcherRec = wRec;
-          wRec.lang = "vi-VN";
-          wRec.interimResults = false;
-          wRec.maxAlternatives = 1;
-
+          wRec.lang = "vi-VN"; wRec.interimResults = false; wRec.maxAlternatives = 1;
           wRec.onresult = (ev) => {
-            if (userManuallyStoppedVoice || isAppBackgrounded) {
-              stopWakeWatcher();
-              return;
-            }
+            if (userManuallyStoppedVoice || isAppBackgrounded) { stopWakeWatcher(); return; }
             const said = (ev.results?.[0]?.[0]?.transcript || "").trim();
             const wakePhrase = normalizeVi(state.settings.wakePhrase || "ok trợ lý");
             if (said && wakePhrase && normalizeVi(said).includes(wakePhrase)) {
               stopWakeWatcher();
               switchView("assistant", true);
               state.chatHistory.push({ role: "user", text: said });
-              saveState();
-              renderChat();
+              saveState(); renderChat();
               appendAssistantReply(GREETING_PHRASE, true);
-              setTimeout(() => {
-                if (!isAppBackgrounded && !userManuallyStoppedVoice) {
-                  startMicSession({ fromWake: true });
-                }
-              }, 850);
+              setTimeout(() => { if (!isAppBackgrounded && !userManuallyStoppedVoice) startMicSession({ fromWake: true }); }, 850);
             }
           };
-
-          wRec.onerror = () => {
-            wakeWatcherRec = null;
-            scheduleWakeWatcher();
-          };
-
-          wRec.onend = () => {
-            wakeWatcherRec = null;
-            scheduleWakeWatcher();
-          };
-
+          wRec.onerror = () => { wakeWatcherRec = null; scheduleWakeWatcher(); };
+          wRec.onend = () => { wakeWatcherRec = null; scheduleWakeWatcher(); };
           wRec.start();
-        } catch (e) {
-          wakeWatcherRec = null;
-        }
+        } catch (e) { wakeWatcherRec = null; }
       }, 950);
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        isAppBackgrounded = true;
-        stopAllVoiceSessions();
-      } else {
-        isAppBackgrounded = false;
-        scheduleWakeWatcher();
-      }
+      if (document.hidden) { isAppBackgrounded = true; stopAllVoiceSessions(); }
+      else { isAppBackgrounded = false; scheduleWakeWatcher(); }
     });
-
-    window.addEventListener("pagehide", () => {
-      isAppBackgrounded = true;
-      stopAllVoiceSessions();
-    });
-
-    window.addEventListener("pageshow", () => {
-      isAppBackgrounded = false;
-      scheduleWakeWatcher();
-    });
+    window.addEventListener("pagehide", () => { isAppBackgrounded = true; stopAllVoiceSessions(); });
+    window.addEventListener("pageshow", () => { isAppBackgrounded = false; scheduleWakeWatcher(); });
 
     function tryVoiceCreateOrder(rawText) {
       const norm = normalizeVi(rawText);
-      if (!norm.includes("tao don") && !norm.includes("len don") && !norm.includes("them don")) {
-        return null;
-      }
+      if (!norm.includes("tao don") && !norm.includes("len don") && !norm.includes("them don")) return null;
 
       const moneyMatches = [...rawText.matchAll(/(\d+(?:[.,]\d+)*)\s*(trieu|tr|cu|nghin|ngan|k|dong|d|vnd)?/gi)];
-      let price = 0;
-      let deposit = 0;
-
+      let price = 0, deposit = 0;
       for (const m of moneyMatches) {
         const val = parseVnCurrencyToken(m[1], m[2]);
         if (val > 0 && !price) price = val;
@@ -3845,57 +3079,28 @@
 
       const phoneMatch = rawText.match(/\b(0\d{8,10})\b/);
       const customerPhone = phoneMatch ? phoneMatch[1] : "";
-
       const custMatch = rawText.match(/khach(?:\s+hang)?\s+([a-zA-ZÀ-ỹ0-9\s]{2,26}?)(?=\s+(?:may|gia|coc|sdt|so|dien|thoai|ngay)|$)/i);
       const customerName = custMatch ? custMatch[1].trim() : "Khách lẻ giọng nói";
-
       const machMatch = rawText.match(/may\s+([a-zA-ZÀ-ỹ0-9\s-]{2,32}?)(?=\s+(?:gia|coc|khach|sdt|so|dien|thoai)|$)/i);
       const machineName = machMatch ? machMatch[1].trim() : "Máy bán qua trợ lý";
 
       const newOrder = {
-        id: "ord_" + Date.now(),
-        code: "DH" + String(Math.floor(100000 + Math.random() * 900000)),
-        customerId: "",
-        customerName,
-        customerPhone,
-        address: "",
-        machineId: "",
-        machineName,
-        warrantyMonths: 12,
-        price,
-        cost: 0,
-        shipping: 0,
-        total: price,
-        deposit,
-        paymentMethod: "Tiền mặt",
-        bankName: "",
-        bankDepositAmount: 0,
-        bankAccount: "",
-        bankHolder: "",
-        remainingAmount: Math.max(0, price - deposit),
-        remainingMethod: "Tiền mặt",
-        remainingBankName: "",
-        remainingBankAccount: "",
-        remainingBankHolder: "",
-        saleDate: todayInputDate(),
-        status: "active"
+        id: "ord_" + Date.now(), code: "DH" + String(Math.floor(100000 + Math.random() * 900000)),
+        customerId: "", customerName, customerPhone, address: "", machineId: "", machineName,
+        warrantyMonths: 12, price, cost: 0, shipping: 0, total: price, deposit,
+        paymentMethod: "Tiền mặt", bankName: "", bankDepositAmount: 0, bankAccount: "", bankHolder: "",
+        remainingAmount: Math.max(0, price - deposit), remainingMethod: "Tiền mặt",
+        remainingBankName: "", remainingBankAccount: "", remainingBankHolder: "",
+        saleDate: todayInputDate(), status: "active"
       };
 
       state.orders.unshift(newOrder);
       const existingCust = state.customers.find(c => normalizeVi(c.name) === normalizeVi(customerName));
       if (!existingCust && customerName !== "Khách lẻ giọng nói") {
-        state.customers.unshift({
-          id: "cus_" + Date.now(),
-          name: customerName,
-          phone: customerPhone,
-          address: "",
-          note: "Tạo từ trợ lý giọng nói"
-        });
+        state.customers.unshift({ id: "cus_" + Date.now(), name: customerName, phone: customerPhone, address: "", note: "Tạo từ trợ lý giọng nói" });
       }
       saveState();
-      renderOrders();
-      renderDashboard();
-      renderCustomers();
+      renderOrders(); renderDashboard(); renderCustomers();
 
       const rem = Math.max(0, price - deposit);
       return `Đã tạo đơn #${newOrder.code} cho khách ${customerName}, máy ${machineName}, tổng tiền ${formatVnd(price)}, cọc ${formatVnd(deposit)}, còn lại ${formatVnd(rem)}.`;
@@ -3916,25 +3121,15 @@
       const profit = revenue - costSum;
       const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
 
-      if (n.includes("loi nhuan") || n.includes("lai")) {
-        return `Báo cáo lợi nhuận: tổng doanh thu ${formatVnd(revenue)}, giá vốn ${formatVnd(costSum)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
-      }
-      if (n.includes("tinh trang don") || n.includes("trang thai don") || n.includes("bao cao don") || n.includes("don hang")) {
-        return `Báo cáo tình trạng đơn: ${validOrders.length} đơn hợp lệ (${paidOrders.length} đơn đủ tiền, ${debtOrders.length} đơn còn nợ ${formatVnd(debt)}), ${cancelledOrders.length} đơn đã hủy.`;
-      }
-      if (n.includes("doanh thu") || n.includes("ban")) {
-        return `Hiện có ${validOrders.length} đơn hợp lệ, tổng doanh thu ${formatVnd(revenue)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
-      }
-      if (n.includes("cong no") || n.includes("no")) {
-        return `Hiện có ${debtOrders.length} đơn còn nợ với tổng công nợ còn lại là ${formatVnd(debt)}.`;
-      }
+      if (n.includes("loi nhuan") || n.includes("lai")) return `Báo cáo lợi nhuận: tổng doanh thu ${formatVnd(revenue)}, giá vốn ${formatVnd(costSum)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
+      if (n.includes("tinh trang don") || n.includes("trang thai don") || n.includes("bao cao don") || n.includes("don hang")) return `Báo cáo tình trạng đơn: ${validOrders.length} đơn hợp lệ (${paidOrders.length} đơn đủ tiền, ${debtOrders.length} đơn còn nợ ${formatVnd(debt)}), ${cancelledOrders.length} đơn đã hủy.`;
+      if (n.includes("doanh thu") || n.includes("ban")) return `Hiện có ${validOrders.length} đơn hợp lệ, tổng doanh thu ${formatVnd(revenue)}, lợi nhuận ước tính ${formatVnd(profit)}.`;
+      if (n.includes("cong no") || n.includes("no")) return `Hiện có ${debtOrders.length} đơn còn nợ với tổng công nợ còn lại là ${formatVnd(debt)}.`;
       if (n.includes("kho") || n.includes("may")) {
         if (!state.machines.length) return "Kho máy hiện đang trống.";
         return "Kho máy hiện tại:\n" + state.machines.map(m => `- ${m.name}: tồn ${m.qty || 0}, bán ${formatVnd(m.price)}`).join("\n");
       }
-      if (n.includes("khach")) {
-        return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
-      }
+      if (n.includes("khach")) return `Danh bạ hiện có ${state.customers.length} khách hàng.`;
       return `Doanh thu ${formatVnd(revenue)}, lợi nhuận ${formatVnd(profit)}, công nợ ${formatVnd(debt)}. Bạn có thể ra lệnh: tạo đơn, báo cáo tình trạng đơn hoặc báo cáo lợi nhuận.`;
     }
 
@@ -3952,8 +3147,7 @@
       const normText = normalizeVi(text);
 
       state.chatHistory.push({ role: "user", text });
-      saveState();
-      renderChat();
+      saveState(); renderChat();
 
       if (state.settings.wakeEnabled && wakePhrase && normText === wakePhrase) {
         appendAssistantReply(GREETING_PHRASE, true);
@@ -3982,11 +3176,8 @@
         normalizeVi(commandText).includes("doanh thu");
 
       const apiKey = (state.settings.geminiApiKey || "").trim();
-      if (apiKey && !isLocalReportOrOrder) {
-        await callGeminiApi(commandText, apiKey);
-      } else {
-        appendAssistantReply(localReply, true);
-      }
+      if (apiKey && !isLocalReportOrOrder) await callGeminiApi(commandText, apiKey);
+      else appendAssistantReply(localReply, true);
     }
 
     async function callGeminiApi(promptText, apiKey) {
@@ -4019,23 +3210,16 @@
         if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
         const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "Không nhận được phản hồi.";
         state.chatHistory[thinkingIdx] = { role: "assistant", text: reply };
-        saveState();
-        renderChat();
-        speakTextVi(reply);
+        saveState(); renderChat(); speakTextVi(reply);
       } catch (err) {
         const fallback = buildLocalStoreReply(promptText);
         state.chatHistory[thinkingIdx] = { role: "assistant", text: fallback };
-        saveState();
-        renderChat();
-        speakTextVi(fallback);
+        saveState(); renderChat(); speakTextVi(fallback);
       }
     }
 
-    function escapeRegex(s) {
-      return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
+    function escapeRegex(s) { return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-    /* ---------------- SETTINGS, ADMIN ONLY, GOOGLE OAUTH & BACKUP ---------------- */
     function loadSettingsForm() {
       document.getElementById("settingTheme").value = state.settings.theme || "light-clean";
       document.getElementById("settingGlassRange").value = state.settings.glassAlpha ?? 92;
@@ -4109,7 +3293,7 @@
     function updateHeaderAccountLabel() {
       const adm = state.settings.admin || {};
       const gAuth = state.settings.googleAuth;
-      const authTag = gAuth && gAuth.email ? " • Google OAuth" : "";
+      const authTag = gAuth && gAuth.email ? " • Google" : "";
       const label = [adm.name, adm.account].filter(Boolean).join(" • ");
       document.getElementById("headerAccountSub").textContent = label
         ? `Quản trị chính • ${label}${authTag}`
@@ -4146,13 +3330,9 @@
             };
           }
           delete mergedSettings.operators;
-          if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
-            mergedSettings.notifiedWarrantyKeys = [];
-          }
+          if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) mergedSettings.notifiedWarrantyKeys = [];
           state = {
-            ...base,
-            ...parsed,
-            settings: mergedSettings,
+            ...base, ...parsed, settings: mergedSettings,
             orders: Array.isArray(parsed.orders) ? parsed.orders : [],
             deletedOrders: Array.isArray(parsed.deletedOrders) ? parsed.deletedOrders : [],
             machines: Array.isArray(parsed.machines) ? parsed.machines : [],
@@ -4161,53 +3341,28 @@
           };
           saveState();
           applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
-          renderDashboard();
-          renderOrders();
-          renderMachines();
-          renderCustomers();
-          loadSettingsForm();
-          updateHeaderAccountLabel();
+          renderDashboard(); renderOrders(); renderMachines(); renderCustomers(); loadSettingsForm(); updateHeaderAccountLabel();
           showToast("Đã khôi phục dữ liệu thành công");
-        } catch (err) {
-          showToast("File .JSON không hợp lệ");
-        }
+        } catch (err) { showToast("File .JSON không hợp lệ"); }
       };
       reader.readAsText(file);
       e.target.value = "";
     }
 
-    /* ---------------- HELPERS ---------------- */
     function normalizeVi(str) {
-      return (str || "")
-        .toString()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .replace(/Đ/g, "D")
-        .toLowerCase()
-        .trim();
+      return (str || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
     }
 
-    function cleanPhone(p) {
-      return (p || "").replace(/\D/g, "");
-    }
+    function cleanPhone(p) { return (p || "").replace(/\D/g, ""); }
 
     function escapeHtml(s) {
-      return (s ?? "").toString()
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return (s ?? "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function escapeAttr(s) {
-      return (s ?? "").toString()
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/"/g, "&quot;");
+      return (s ?? "").toString().replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
     }
 
-    /* ---------------- ON-DEMAND INIT ---------------- */
     initBankSelects();
     applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
     document.getElementById("orderDate").value = todayInputDate();
