@@ -54,33 +54,32 @@ jobs:
 
       - name: Apply custom app icon (10260.png) to mipmap folders
         run: |
-          SRC=""
-          for p in "10260.png" "assets/10260.png" "www/10260.png" "app/src/main/assets/10260.png"; do
-            if [ -f "$p" ]; then
-              SRC="$p"
-              break
-            fi
-          done
+          SRC=$(find . -maxdepth 4 -name "10260.png" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1)
 
           if [ -z "$SRC" ]; then
-            echo "Không tìm thấy 10260.png, bỏ qua bước ghi đè icon."
+            echo "CẢNH BÁO: Không tìm thấy file 10260.png trong repo!"
+            ls -la
             exit 0
           fi
 
+          echo "Đã tìm thấy icon nguồn: $SRC"
+
+          # Xóa Adaptive Icon XML để Android dùng trực tiếp file PNG mới
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
           for dir in android/app/src/main/res/mipmap-*; do
             if [ -d "$dir" ]; then
-              for fname in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
-                if [ -f "$dir/$fname" ]; then
-                  cp -f "$SRC" "$dir/$fname"
-                fi
-              done
+              cp -f "$SRC" "$dir/ic_launcher.png"
+              cp -f "$SRC" "$dir/ic_launcher_round.png"
+              cp -f "$SRC" "$dir/ic_launcher_foreground.png"
             fi
           done
-          echo "Đã cập nhật xong icon mipmap từ $SRC"
+
+          echo "Đã ghi đè xong icon cho toàn bộ thư mục mipmap-*"
 
       - name: Build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew clean assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
