@@ -52,6 +52,39 @@ jobs:
       - name: Sync Capacitor with Android and apply permissions
         run: npx cap sync android && npm run prepare:web
 
+      - name: Apply custom app icon (10260.png) to mipmap folders
+        run: |
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          src_candidates = ["10260.png", "assets/10260.png", "www/10260.png", "app/src/main/assets/10260.png"]
+          src_path = next((p for p in src_candidates if os.path.exists(p)), None)
+          if not src_path:
+              print("Không tìm thấy 10260.png, bỏ qua bước ghi đè icon.")
+              exit(0)
+
+          img = Image.open(src_path).convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, px in sizes.items():
+              out_dir = os.path.join("android", "app", "src", "main", "res", folder)
+              if not os.path.isdir(out_dir):
+                  continue
+              resized = img.resize((px, px), Image.Resampling.LANCZOS)
+              for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  target = os.path.join(out_dir, fname)
+                  if os.path.exists(target):
+                      resized.save(target, format="PNG")
+          print("Đã cập nhật xong icon mipmap từ", src_path)
+          EOF
+
       - name: Build Debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
