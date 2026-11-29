@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
   <title>VĨ LƯƠNG BUSINESS</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="10260.png" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="10260.png" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -96,6 +98,18 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: calc(10px + env(safe-area-inset-top, 24px)) 12px 10px 12px;
       background: var(--bg-main); opacity: 1; border-bottom: 1px solid var(--border);
+    }
+
+    .brand-wrap {
+      display: flex; align-items: center; gap: 9px; min-width: 0;
+    }
+
+    .app-brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+      background: var(--bg-card-2);
     }
 
     .brand-title {
@@ -293,16 +307,49 @@
     .google-auth-banner { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 10px; }
     .google-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--bg-card-2); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
 
+    /* Bong bóng chào mừng / đăng nhập Google / khôi phục dữ liệu khi mở app lần đầu */
+    .onboarding-bubble-wrap {
+      position: fixed; inset: 0; z-index: 75;
+      background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(5px);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 16px 14px calc(var(--nav-h) + 22px) 14px;
+    }
+
+    .onboarding-bubble-wrap.show { display: flex; }
+
+    .onboarding-bubble {
+      width: 100%; max-width: 480px;
+      background: var(--bg-card); color: var(--text);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 24px; padding: 16px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.35);
+      animation: bubblePopUp 0.22s ease-out;
+    }
+
+    @keyframes bubblePopUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .bubble-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+    .bubble-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.14); color: var(--accent-2); display: inline-block; margin-bottom: 4px; }
+    .bubble-scope-list { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; margin: 10px 0 12px 0; font-size: 12.5px; }
+    .bubble-scope-list div { margin-bottom: 4px; }
+    .bubble-scope-list div:last-child { margin-bottom: 0; }
+
     @media print {
-      .invoice-toolbar, .topbar, .bottom-nav, .toast, .modal-backdrop, .global-search-bar { display: none !important; }
+      .invoice-toolbar, .topbar, .bottom-nav, .toast, .modal-backdrop, .global-search-bar, .onboarding-bubble-wrap { display: none !important; }
     }
   </style>
 </head>
 <body data-theme="light-clean">
   <header class="topbar">
-    <div style="min-width:0;">
-      <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
-      <div class="brand-sub" id="headerAccountSub">Quản trị chính • Chưa đăng nhập Google</div>
+    <div class="brand-wrap">
+      <img id="headerAppIcon" src="10260.png" alt="Vĩ Lương Business Icon" class="app-brand-icon" />
+      <div style="min-width:0;">
+        <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
+        <div class="brand-sub" id="headerAccountSub">Quản trị chính • Chưa đăng nhập Google</div>
+      </div>
     </div>
     <div class="topbar-actions">
       <button type="button" class="lens-3d-btn" onclick="toggleGlobalSearch(true)" title="Tìm kiếm toàn app">🔍</button>
@@ -681,6 +728,23 @@
 
     <section id="view-settings" class="view">
       <div class="card">
+        <h2 class="card-title">Biểu tượng ứng dụng &amp; Đóng gói APK</h2>
+        <div class="google-auth-banner" style="margin-top:10px;">
+          <img id="settingsAppIconPreview" src="10260.png" alt="Icon ứng dụng" class="app-brand-icon" style="width:52px;height:52px;" />
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:13.5px;">Icon Vĩ Lương Business</div>
+            <div class="muted">Đặt file ảnh icon (ví dụ <code>10260.png</code>) cùng thư mục <code>index.html</code> hoặc chọn ảnh bên dưới để nhúng trực tiếp vào file HTML.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('customAppIconInput').click()">🖼️ Chọn ảnh icon nhúng vào HTML</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetCustomAppIcon()">♻️ Dùng mặc định (10260.png)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="reopenFirstRunOnboarding()">🔄 Mở lại luồng lần đầu</button>
+        </div>
+        <input type="file" id="customAppIconInput" accept="image/*" style="display:none;" onchange="handleCustomAppIconSelect(event)" />
+      </div>
+
+      <div class="card">
         <h2 class="card-title">Giao diện, Chủ đề &amp; Độ trong suốt</h2>
         <div class="form-group" style="margin-top:10px;">
           <label>Chủ đề giao diện</label>
@@ -814,6 +878,31 @@
     </section>
   </main>
 
+  <!-- Bong bóng nổi khi mới cài đặt mở app lần đầu -->
+  <div id="firstRunBubbleWrap" class="onboarding-bubble-wrap" role="dialog" aria-modal="true" aria-labelledby="firstRunBubbleTitle">
+    <div class="onboarding-bubble">
+      <div class="bubble-head">
+        <img id="bubbleAppIcon" src="10260.png" alt="Icon" class="app-brand-icon" style="width:46px;height:46px;" />
+        <div style="min-width:0;flex:1;">
+          <span class="bubble-pill" id="firstRunStepBadge">BƯỚC 1 / 2 • KHỞI CHẠY LẦN ĐẦU</span>
+          <div style="font-weight:800;font-size:15.5px;" id="firstRunBubbleTitle">Đăng nhập tài khoản Google</div>
+        </div>
+      </div>
+      <div class="muted" id="firstRunBubbleDesc" style="font-size:13px;line-height:1.45;">
+        Chào mừng bạn đến với <b>VĨ LƯƠNG BUSINESS</b>. Đăng nhập tài khoản Google để đồng bộ và khôi phục toàn bộ cấu hình &amp; dữ liệu đã lưu trên Google Drive.
+      </div>
+      <div id="firstRunScopeBox" class="bubble-scope-list" style="display:none;">
+        <div id="firstRunDriveStatus" style="font-weight:700;color:var(--accent-2);margin-bottom:6px;">Đang kiểm tra bản sao lưu trên Google Drive...</div>
+        <div>• <b>Đơn hàng:</b> Toàn bộ danh sách đơn hàng &amp; lịch sử xóa đơn</div>
+        <div>• <b>Khách hàng:</b> Toàn bộ thông tin danh bạ khách hàng</div>
+        <div>• <b>Kho máy:</b> Toàn bộ máy, tồn kho, giá vốn/bán &amp; ảnh</div>
+        <div>• <b>Tổng quan:</b> Dữ liệu doanh thu, công nợ &amp; lịch giao/bảo hành</div>
+        <div>• <b>Cài đặt:</b> Toàn bộ cấu hình giao diện, giọng nói, ngân hàng &amp; tài khoản</div>
+      </div>
+      <div id="firstRunBubbleActions" class="menu-actions" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard', true)">
       <span class="ico">📊</span><span>Tổng quan</span>
@@ -896,7 +985,16 @@
 
   <script>
     const STORAGE_KEY = "VL_BUSINESS_STATE_V3";
+    const DEFAULT_APP_ICON = "10260.png";
+    const DRIVE_BACKUP_FILE_NAME = "vi-luong-business-drive-backup.json";
     const GREETING_PHRASE = "Tôi là trợ lý AI Vĩ Lương Business, tôi có thể giúp gì được cho bạn";
+
+    const THEME_PALETTE = {
+      "light-clean": { bg: "#ffffff", isLight: true },
+      "gemini-dark": { bg: "#0b0e14", isLight: false },
+      "emerald-night": { bg: "#071310", isLight: false },
+      "amber-pro": { bg: "#140f09", isLight: false }
+    };
 
     const VN_BANKS = [
       "Vietcombank (VCB)", "Techcombank (TCB)", "MB Bank (MB)", "ACB", "VPBank",
@@ -958,12 +1056,17 @@
     let navHistoryStack = ["dashboard"];
     let ignoringPopState = false;
     let activeGoogleAccessToken = "";
+    let dynamicManifestUrl = "";
+    let pendingFirstRunRestoreAfterAuth = false;
+    let detectedDriveBackupPayload = null;
 
     function defaultState() {
       return {
         settings: {
           theme: "light-clean",
           glassAlpha: 92,
+          firstRunCompleted: false,
+          customAppIcon: "",
           googleClientId: "",
           googleAuth: null,
           admin: {
@@ -1031,7 +1134,11 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Dung lượng bộ nhớ tạm đầy, hãy kiểm tra lại ảnh đính kèm");
+      }
     }
 
     function showToast(msg) {
@@ -1040,6 +1147,99 @@
       el.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove("show"), 3400);
+    }
+
+    function syncNativeStatusBarColor(hexColor, isLight) {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.setStatusBarColor === "function") {
+          window.AndroidBridge.setStatusBarColor(hexColor, Boolean(isLight));
+        }
+      } catch (e) {}
+    }
+
+    function getActiveAppIconSrc() {
+      return (state.settings?.customAppIcon || "").trim() || DEFAULT_APP_ICON;
+    }
+
+    function applyAppIconAssets() {
+      const src = getActiveAppIconSrc();
+      const fav = document.getElementById("faviconLink");
+      const apple = document.getElementById("appleTouchIconLink");
+      const hdrIcon = document.getElementById("headerAppIcon");
+      const setIcon = document.getElementById("settingsAppIconPreview");
+      const bubIcon = document.getElementById("bubbleAppIcon");
+      const pal = THEME_PALETTE[state.settings?.theme || "light-clean"] || THEME_PALETTE["light-clean"];
+
+      if (fav) fav.href = src;
+      if (apple) apple.href = src;
+      [hdrIcon, setIcon, bubIcon].forEach((imgEl) => {
+        if (!imgEl) return;
+        imgEl.src = src;
+        imgEl.onerror = () => { imgEl.src = DEFAULT_APP_ICON; };
+      });
+
+      if (typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+        try {
+          if (dynamicManifestUrl) {
+            URL.revokeObjectURL(dynamicManifestUrl);
+            dynamicManifestUrl = "";
+          }
+          const manifestObj = {
+            name: "VĨ LƯƠNG BUSINESS",
+            short_name: "Vĩ Lương",
+            start_url: ".",
+            display: "standalone",
+            background_color: pal.bg,
+            theme_color: pal.bg,
+            icons: [
+              { src, sizes: "192x192", type: "image/png" },
+              { src, sizes: "512x512", type: "image/png" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          dynamicManifestUrl = URL.createObjectURL(blob);
+          let manifestLink = document.getElementById("dynamicManifestLink");
+          if (!manifestLink) {
+            manifestLink = document.createElement("link");
+            manifestLink.id = "dynamicManifestLink";
+            manifestLink.rel = "manifest";
+            document.head.appendChild(manifestLink);
+          }
+          manifestLink.href = dynamicManifestUrl;
+        } catch (e) {}
+      }
+    }
+
+    function handleCustomAppIconSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 512;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/png", 0.92);
+          state.settings.customAppIcon = dataUrl;
+          saveState();
+          applyAppIconAssets();
+          showToast("Đã cập nhật icon ứng dụng");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function resetCustomAppIcon() {
+      state.settings.customAppIcon = "";
+      saveState();
+      applyAppIconAssets();
+      showToast("Đã khôi phục icon mặc định (10260.png)");
     }
 
     function getConfiguredGoogleClientId() {
@@ -1064,6 +1264,183 @@
           </div>
         </div>
       `;
+    }
+
+    /* ---------------- LUỒNG MỞ APP LẦN ĐẦU: ĐĂNG NHẬP GOOGLE & KHÔI PHỤC DRIVE ---------------- */
+    function markFirstRunCompleted() {
+      state.settings.firstRunCompleted = true;
+      pendingFirstRunRestoreAfterAuth = false;
+      saveState();
+      hideFirstRunBubble();
+    }
+
+    function reopenFirstRunOnboarding() {
+      state.settings.firstRunCompleted = false;
+      saveState();
+      runFirstRunOnboardingFlow();
+    }
+
+    function hideFirstRunBubble() {
+      const wrap = document.getElementById("firstRunBubbleWrap");
+      if (wrap) wrap.classList.remove("show");
+    }
+
+    function runFirstRunOnboardingFlow() {
+      if (state.settings.firstRunCompleted) return;
+      applyAppIconAssets();
+      if (state.settings.googleAuth && state.settings.googleAuth.email) {
+        showFirstRunRestoreBubble(state.settings.googleAuth.email);
+      } else {
+        showFirstRunGoogleSignInBubble();
+      }
+    }
+
+    function showFirstRunGoogleSignInBubble() {
+      const wrap = document.getElementById("firstRunBubbleWrap");
+      const badge = document.getElementById("firstRunStepBadge");
+      const title = document.getElementById("firstRunBubbleTitle");
+      const desc = document.getElementById("firstRunBubbleDesc");
+      const scopeBox = document.getElementById("firstRunScopeBox");
+      const actions = document.getElementById("firstRunBubbleActions");
+
+      if (!wrap || !badge || !title || !desc || !scopeBox || !actions) return;
+
+      badge.textContent = "BƯỚC 1 / 2 • LẦN ĐẦU MỞ APP";
+      title.textContent = "Đăng nhập tài khoản Google";
+      desc.innerHTML = "Chào mừng bạn đến với <b>VĨ LƯƠNG BUSINESS</b>. Hãy đăng nhập tài khoản Google để tiếp tục kiểm tra và khôi phục cấu hình &amp; dữ liệu đã đồng bộ trên Google Drive.";
+      scopeBox.style.display = "none";
+
+      actions.innerHTML = `
+        <button type="button" class="btn btn-primary" onclick="pendingFirstRunRestoreAfterAuth = true; startRealGoogleSignIn();">🔐 Đăng nhập tài khoản Google</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="markFirstRunCompleted()">Bỏ qua lần này</button>
+      `;
+
+      wrap.classList.add("show");
+    }
+
+    async function showFirstRunRestoreBubble(emailText) {
+      const wrap = document.getElementById("firstRunBubbleWrap");
+      const badge = document.getElementById("firstRunStepBadge");
+      const title = document.getElementById("firstRunBubbleTitle");
+      const desc = document.getElementById("firstRunBubbleDesc");
+      const scopeBox = document.getElementById("firstRunScopeBox");
+      const statusEl = document.getElementById("firstRunDriveStatus");
+      const actions = document.getElementById("firstRunBubbleActions");
+
+      if (!wrap || !badge || !title || !desc || !scopeBox || !statusEl || !actions) return;
+
+      badge.textContent = "BƯỚC 2 / 2 • ĐỒNG BỘ GOOGLE DRIVE";
+      title.textContent = "Khôi phục cấu hình & dữ liệu đã lưu";
+      desc.innerHTML = `Đã đăng nhập tài khoản <b>${escapeHtml(emailText || "Google")}</b>. Bạn có muốn khôi phục toàn bộ dữ liệu &amp; cấu hình đã lưu trước đó lên Google Drive không?`;
+      scopeBox.style.display = "block";
+      statusEl.textContent = "Đang tìm bản sao lưu trên Google Drive...";
+
+      actions.innerHTML = `
+        <button type="button" class="btn btn-primary" onclick="confirmFirstRunDriveRestore()">☁️ Khôi phục tất cả dữ liệu &amp; cấu hình</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerJsonRestoreFromFirstRun()">📥 Chọn file sao lưu (.JSON) từ Google Drive / Máy</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="markFirstRunCompleted()">Bắt đầu mới (không khôi phục)</button>
+      `;
+
+      wrap.classList.add("show");
+      detectedDriveBackupPayload = await tryFetchGoogleDriveBackup();
+
+      if (detectedDriveBackupPayload) {
+        statusEl.textContent = `Đã tìm thấy bản sao lưu mới nhất trên Google Drive cho ${emailText || "tài khoản này"}.`;
+      } else {
+        statusEl.textContent = "Chưa có token Drive trực tiếp — bấm 'Khôi phục tất cả dữ liệu & cấu hình' để mở trình chọn file sao lưu từ Google Drive hoặc dùng bản lưu hiện có.";
+      }
+    }
+
+    async function tryFetchGoogleDriveBackup() {
+      if (!activeGoogleAccessToken) return null;
+      try {
+        const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILE_NAME}' and trashed=false`);
+        const listResp = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1`, {
+          headers: { Authorization: `Bearer ${activeGoogleAccessToken}` }
+        });
+        if (!listResp.ok) return null;
+        const listData = await listResp.json();
+        const fileId = listData?.files?.[0]?.id;
+        if (!fileId) return null;
+
+        const fileResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+          headers: { Authorization: `Bearer ${activeGoogleAccessToken}` }
+        });
+        if (!fileResp.ok) return null;
+        return await fileResp.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyImportedDataPayload(parsed, opts = {}) {
+      const base = defaultState();
+      const mergedSettings = {
+        ...base.settings,
+        ...(parsed.settings || {}),
+        googleAuth: parsed.settings?.googleAuth || state.settings.googleAuth || null,
+        googleClientId: parsed.settings?.googleClientId || state.settings.googleClientId || "",
+        firstRunCompleted: true
+      };
+      if (!mergedSettings.admin || typeof mergedSettings.admin !== "object") {
+        const firstOp = Array.isArray(parsed.settings?.operators) ? parsed.settings.operators[0] : null;
+        mergedSettings.admin = {
+          roleLabel: "Quản trị chính",
+          name: firstOp?.name || state.settings.admin?.name || base.settings.admin.name,
+          account: firstOp?.account || state.settings.admin?.account || "",
+          password: firstOp?.password || ""
+        };
+      }
+      delete mergedSettings.operators;
+      if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) {
+        mergedSettings.notifiedWarrantyKeys = [];
+      }
+
+      state = {
+        ...base,
+        ...parsed,
+        settings: mergedSettings,
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        deletedOrders: Array.isArray(parsed.deletedOrders) ? parsed.deletedOrders : [],
+        machines: Array.isArray(parsed.machines) ? parsed.machines : [],
+        customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+        chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : base.chatHistory
+      };
+
+      saveState();
+      applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
+      applyAppIconAssets();
+      renderDashboard();
+      renderOrders();
+      renderMachines();
+      renderCustomers();
+      renderChat();
+      loadSettingsForm();
+      updateHeaderAccountLabel();
+      if (state.settings.wakeEnabled) scheduleWakeWatcher();
+      else stopAllVoiceSessions();
+
+      if (opts.closeBubble !== false) {
+        hideFirstRunBubble();
+      }
+      showToast("Đã khôi phục toàn bộ dữ liệu đơn hàng, khách hàng, kho máy, tổng quan & cài đặt");
+    }
+
+    async function confirmFirstRunDriveRestore() {
+      if (!detectedDriveBackupPayload && activeGoogleAccessToken) {
+        detectedDriveBackupPayload = await tryFetchGoogleDriveBackup();
+      }
+      if (detectedDriveBackupPayload && typeof detectedDriveBackupPayload === "object") {
+        applyImportedDataPayload(detectedDriveBackupPayload, { closeBubble: true });
+        detectedDriveBackupPayload = null;
+        return;
+      }
+      showToast("Hãy chọn file sao lưu (.json) đã đồng bộ trên Google Drive");
+      document.getElementById("importJsonInput").click();
+    }
+
+    function triggerJsonRestoreFromFirstRun() {
+      document.getElementById("importJsonInput").click();
     }
 
     /* ---------------- ANDROID NATIVE / CREDENTIAL MANAGER BRIDGE ---------------- */
@@ -1177,7 +1554,7 @@
       try {
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: "openid profile email",
+          scope: "openid profile email https://www.googleapis.com/auth/drive.appdata",
           prompt: "select_account",
           callback: async (tokenResponse) => {
             if (!tokenResponse || tokenResponse.error) {
@@ -1230,6 +1607,11 @@
         loadSettingsForm();
       }
       showToast(`Đã xác thực Google thật: ${authProfile.email}`);
+
+      if (pendingFirstRunRestoreAfterAuth || !state.settings.firstRunCompleted) {
+        pendingFirstRunRestoreAfterAuth = false;
+        showFirstRunRestoreBubble(authProfile.email);
+      }
     }
 
     function signOutRealGoogle() {
@@ -1326,17 +1708,16 @@
     function applyThemeAndGlass(themeName, alphaPct) {
       const theme = themeName || "light-clean";
       const alpha = Math.max(25, Math.min(100, Number(alphaPct) || 92));
+      const pal = THEME_PALETTE[theme] || THEME_PALETTE["light-clean"];
+
       document.body.dataset.theme = theme;
+      document.documentElement.style.backgroundColor = pal.bg;
+      document.body.style.backgroundColor = pal.bg;
       document.documentElement.style.setProperty("--glass-alpha", (alpha / 100).toFixed(2));
 
-      const colorMap = {
-        "light-clean": "#ffffff",
-        "gemini-dark": "#0b0e14",
-        "emerald-night": "#071310",
-        "amber-pro": "#140f09"
-      };
       const meta = document.getElementById("themeColorMeta");
-      if (meta) meta.setAttribute("content", colorMap[theme] || "#ffffff");
+      if (meta) meta.setAttribute("content", pal.bg);
+      syncNativeStatusBarColor(pal.bg, pal.isLight);
 
       const lbl = document.getElementById("glassRangeLabel");
       if (lbl) {
@@ -1350,6 +1731,7 @@
       state.settings.theme = t;
       state.settings.glassAlpha = g;
       applyThemeAndGlass(t, g);
+      applyAppIconAssets();
       saveState();
     }
 
@@ -1873,6 +2255,7 @@
         holder: document.getElementById("orderBankHolder").value.trim().toUpperCase()
       };
       saveState();
+      renderOwnerBankList();
     }
 
     function saveOwnerBankAccount() {
@@ -1888,6 +2271,7 @@
 
     function renderOwnerBankList() {
       const wrap = document.getElementById("ownerBankList");
+      if (!wrap) return;
       const entries = Object.entries(state.settings.ownerBanks || {});
       if (!entries.length) { wrap.innerHTML = `<div class="muted">Chưa lưu tài khoản ngân hàng nào.</div>`; return; }
       wrap.innerHTML = entries.map(([bank, info]) => `
@@ -3304,6 +3688,7 @@
       document.getElementById("settingGeminiKey").value = state.settings.geminiApiKey || "";
       document.getElementById("settingGeminiModel").value = state.settings.geminiModel || "gemini-2.5-flash";
 
+      applyAppIconAssets();
       renderGoogleAuthStatusBox();
 
       const admin = state.settings.admin || { roleLabel: "Quản trị chính", name: "Trần Vĩ Lương", account: "", password: "" };
@@ -3352,6 +3737,7 @@
       };
 
       applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
+      applyAppIconAssets();
       saveState();
       updateHeaderAccountLabel();
       loadSettingsForm();
@@ -3388,31 +3774,7 @@
       reader.onload = function(ev) {
         try {
           const parsed = JSON.parse(ev.target.result);
-          const base = defaultState();
-          const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
-          if (!mergedSettings.admin || typeof mergedSettings.admin !== "object") {
-            const firstOp = Array.isArray(parsed.settings?.operators) ? parsed.settings.operators[0] : null;
-            mergedSettings.admin = {
-              roleLabel: "Quản trị chính",
-              name: firstOp?.name || base.settings.admin.name,
-              account: firstOp?.account || "",
-              password: firstOp?.password || ""
-            };
-          }
-          delete mergedSettings.operators;
-          if (!Array.isArray(mergedSettings.notifiedWarrantyKeys)) mergedSettings.notifiedWarrantyKeys = [];
-          state = {
-            ...base, ...parsed, settings: mergedSettings,
-            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-            deletedOrders: Array.isArray(parsed.deletedOrders) ? parsed.deletedOrders : [],
-            machines: Array.isArray(parsed.machines) ? parsed.machines : [],
-            customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-            chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : base.chatHistory
-          };
-          saveState();
-          applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
-          renderDashboard(); renderOrders(); renderMachines(); renderCustomers(); loadSettingsForm(); updateHeaderAccountLabel();
-          showToast("Đã khôi phục dữ liệu thành công");
+          applyImportedDataPayload(parsed, { closeBubble: true });
         } catch (err) { showToast("File .JSON không hợp lệ"); }
       };
       reader.readAsText(file);
@@ -3435,6 +3797,7 @@
 
     initBankSelects();
     applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
+    applyAppIconAssets();
     document.getElementById("orderDate").value = todayInputDate();
     document.getElementById("dashboardDayPicker").value = todayInputDate();
     document.getElementById("dashboardMonthPicker").value = currentMonthInput();
@@ -3442,6 +3805,7 @@
     updateHeaderAccountLabel();
     renderDashboard();
     checkWarrantyExpiryNotifications(false);
+    runFirstRunOnboardingFlow();
     if (state.settings.wakeEnabled) scheduleWakeWatcher();
   </script>
 </body>
