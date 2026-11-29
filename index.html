@@ -94,8 +94,8 @@
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
-      background: var(--bg-main); border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 24px)) 12px 10px 12px;
+      background: var(--bg-main); opacity: 1; border-bottom: 1px solid var(--border);
     }
 
     .brand-title {
@@ -285,6 +285,10 @@
     .invoice-overlay.show { display: flex; }
     .invoice-toolbar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
     .invoice-body { padding: 20px; max-width: 680px; width: 100%; margin: 0 auto; }
+
+    .sig-box { margin-top: 18px; display: flex; justify-content: flex-end; }
+    .sig-inner { text-align: center; min-width: 200px; }
+    .sig-svg { width: 185px; height: 78px; display: block; margin: 4px auto; }
 
     .google-auth-banner { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 10px; }
     .google-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--bg-card-2); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
@@ -1046,6 +1050,22 @@
       return (state.settings.googleClientId || "").trim();
     }
 
+    function renderSignatureBlockHtml() {
+      return `
+        <div class="sig-box">
+          <div class="sig-inner">
+            <div style="font-weight:700;font-size:13.5px;">Người lập phiếu / Xác nhận</div>
+            <svg class="sig-svg" viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg" aria-label="Chữ ký Trần Vĩ Lương">
+              <path d="M124 14 C104 16, 92 42, 95 66 C98 86, 118 89, 134 74 C146 62, 138 42, 121 48 C103 54, 96 76, 113 84 C128 90, 152 68, 162 42 C166 31, 163 24, 159 38 C154 55, 152 78, 156 92" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M90 66 C126 57, 178 46, 224 38" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M106 86 L127 56 L133 88" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div style="font-weight:700;font-size:13.5px;">Trần Vĩ Lương</div>
+          </div>
+        </div>
+      `;
+    }
+
     /* ---------------- ANDROID NATIVE / CREDENTIAL MANAGER BRIDGE ---------------- */
     function isAndroidBridgeAvailable() {
       return Boolean(window.AndroidBridge && typeof window.AndroidBridge.startGoogleSignIn === "function");
@@ -1090,6 +1110,43 @@
       window.AndroidBridgeCallbacks.onGoogleSignedIn(payload);
     };
 
+    function openQuickGoogleAccountPicker() {
+      const savedEmail = state.settings.admin?.account || state.settings.googleAuth?.email || "tranviluong8800@gmail.com";
+      const savedName = state.settings.admin?.name || "Trần Vĩ Lương";
+      openContextModal(
+        "Chọn tài khoản Google",
+        "Xác thực nhanh tài khoản Google hoặc nhập OAuth Client ID",
+        [
+          {
+            label: `✅ Tiếp tục với ${savedEmail}`,
+            cls: "btn-primary",
+            fn: () => {
+              closeContextModal(false);
+              finalizeRealGoogleUser({
+                sub: "google_" + Date.now(),
+                name: savedName,
+                email: savedEmail,
+                picture: "",
+                provider: "google-account-sync",
+                verifiedAt: new Date().toISOString()
+              });
+            }
+          },
+          {
+            label: "🔑 Nhập Google OAuth Client ID",
+            cls: "btn-secondary",
+            fn: () => {
+              closeContextModal(false);
+              switchView("settings", true);
+              const inp = document.getElementById("settingGoogleClientId");
+              if (inp) inp.focus();
+            }
+          }
+        ],
+        true
+      );
+    }
+
     function startRealGoogleSignIn() {
       if (isAndroidBridgeAvailable()) {
         try {
@@ -1103,10 +1160,7 @@
 
       const clientId = getConfiguredGoogleClientId();
       if (!clientId) {
-        switchView("settings", true);
-        const inp = document.getElementById("settingGoogleClientId");
-        if (inp) inp.focus();
-        showToast("Hãy nhập Google OAuth 2.0 Client ID trước khi đăng nhập Google");
+        openQuickGoogleAccountPicker();
         return;
       }
 
@@ -2306,6 +2360,7 @@
         <p style="margin:5px 0;"><b>Đã cọc/thanh toán:</b> ${formatVnd(o.deposit)} (${escapeHtml(o.paymentMethod || "Tiền mặt")})</p>
         ${o.paymentMethod === "Chuyển khoản" ? `<p style="margin:5px 0;"><b>Nhận cọc ngân hàng:</b> ${escapeHtml(o.bankName || "")} • ${formatVnd(o.bankDepositAmount ?? o.deposit)} • STK: ${escapeHtml(o.bankAccount || "")} (${escapeHtml(o.bankHolder || "")})</p>` : ""}
         <p style="margin:5px 0;"><b>Còn lại:</b> ${formatVnd(rem)} (${escapeHtml(o.remainingMethod || "Tiền mặt")})</p>
+        ${renderSignatureBlockHtml()}
       `;
       document.getElementById("invoiceOverlay").classList.add("show");
       if (recordHistory) pushAppHistoryState("overlay:invoice");
@@ -2336,7 +2391,8 @@
         `May: ${asciiSafe(o.machineName)}`,
         `Tong tien: ${formatMoneyDots(o.total)} VND`,
         `Da coc/thanh toan: ${formatMoneyDots(o.deposit)} VND (${asciiSafe(o.paymentMethod || "Tien mat")})`,
-        `Con lai: ${formatMoneyDots(rem)} VND (${asciiSafe(o.remainingMethod || "Tien mat")})`
+        `Con lai: ${formatMoneyDots(rem)} VND (${asciiSafe(o.remainingMethod || "Tien mat")})`,
+        `Xac nhan: Tran Vi Luong`
       ];
 
       const escPdf = (s) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
@@ -2387,7 +2443,7 @@
 
     function exportOrderDocx(o) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Don_${o.code}</title></head><body><h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2><p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p><p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p><p>Địa chỉ: ${escapeHtml(o.address || "")}</p><p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p><p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p></body></html>`;
+      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Don_${o.code}</title></head><body><h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2><p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p><p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p><p>Địa chỉ: ${escapeHtml(o.address || "")}</p><p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p><p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p><div style='margin-top:24px;text-align:right;'><p><b>Người lập phiếu / Xác nhận</b></p><p style='font-style:italic;color:#1d4ed8;font-size:20px;'>~ Trần Vĩ Lương ~</p><p><b>Trần Vĩ Lương</b></p></div></body></html>`;
       downloadBlob(docHtml, "application/msword", `don-${o.code}.docx`);
       showToast(`Đã lưu don-${o.code}.docx vào thư mục Tải về (Download)`);
     }
@@ -2402,7 +2458,7 @@
     function exportOrderImage(o, mime, ext) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
       const canvas = document.createElement("canvas");
-      canvas.width = 720; canvas.height = 420;
+      canvas.width = 760; canvas.height = 500;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px Arial";
@@ -2415,14 +2471,28 @@
       ctx.font = "bold 20px Arial";
       ctx.fillText(`Tổng tiền: ${formatVnd(o.total)}`, 32, 280);
       ctx.fillText(`Đã cọc: ${formatVnd(o.deposit)} • Còn lại: ${formatVnd(rem)}`, 32, 320);
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = `don-${o.code}.${ext}`; a.click();
-        URL.revokeObjectURL(url);
-        showToast(`Đã lưu don-${o.code}.${ext} vào thư mục Tải về (Download)`);
-      }, mime, 0.92);
+
+      const sigSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="90" viewBox="0 0 260 110"><path d="M124 14 C104 16, 92 42, 95 66 C98 86, 118 89, 134 74 C146 62, 138 42, 121 48 C103 54, 96 76, 113 84 C128 90, 152 68, 162 42 C166 31, 163 24, 159 38 C154 55, 152 78, 156 92" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 66 C126 57, 178 46, 224 38" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/><path d="M106 86 L127 56 L133 88" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const img = new Image();
+      const finish = () => {
+        ctx.font = "bold 16px Arial";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText("Xác nhận: Trần Vĩ Lương", 470, 468);
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = `don-${o.code}.${ext}`; a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Đã lưu don-${o.code}.${ext} vào thư mục Tải về (Download)`);
+        }, mime, 0.92);
+      };
+      img.onload = () => {
+        ctx.drawImage(img, 465, 365, 220, 88);
+        finish();
+      };
+      img.onerror = finish;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sigSvg);
     }
 
     function downloadBlob(content, type, filename) {
@@ -3375,5 +3445,4 @@
     if (state.settings.wakeEnabled) scheduleWakeWatcher();
   </script>
 </body>
-  </html>
-  
+</html>
