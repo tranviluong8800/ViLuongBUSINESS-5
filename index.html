@@ -3,1737 +3,1102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VĨ LƯƠNG BUSINESS — Quản lý bán hàng</title>
-  <link rel="icon" type="image/png" href="10260.png" />
+  <title>VĨ LƯƠNG BUSINESS — Quản Lý Bán Hàng & Kho Máy</title>
+
+  <!-- Cấu hình Icon App từ ảnh 10260.png -->
+  <link rel="icon" type="image/png" href="./10260.png" />
+  <link rel="apple-touch-icon" href="./10260.png" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf để xuất PDF phiếu bán hàng -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --primary-soft: #e0f2fe;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       padding-bottom: 84px;
     }
-
-    /* Top Bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .glass-card {
       background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border-radius: 20px;
     }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: var(--primary-soft);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-settings-top {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 16px;
+    .btn-gradient {
+      background: linear-gradient(90deg, #2563eb 0%, #db2777 100%);
+      color: #fff;
       font-weight: 700;
-      margin: 0;
+      border-radius: 14px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .field {
-      margin-bottom: 12px;
-      position: relative;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    .input, .select, .textarea {
+    .btn-gradient:active { transform: scale(0.98); }
+    .input-field {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-size: 14px;
-      background: #fff;
-      color: var(--text);
+      color: #0f172a;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
-    }
-
-    .textarea {
-      min-height: 82px;
-      resize: vertical;
-    }
-
-    /* Address autocomplete dropdown */
-    .suggest-box {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 100%;
-      margin-top: 4px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-      z-index: 45;
-      max-height: 220px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    .suggest-box.open { display: block; }
-
-    .suggest-item {
-      padding: 10px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .suggest-item:last-child { border-bottom: none; }
-    .suggest-item:hover { background: var(--primary-soft); color: var(--primary-dark); }
-
-    /* Custom Bank Picker with Icon on Left */
-    .bank-picker-btn {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    .bank-item-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .bank-badge-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 11px;
-      flex-shrink: 0;
-      letter-spacing: -0.3px;
-    }
-
-    .bank-menu {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      z-index: 90;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .bank-menu.open { display: flex; }
-
-    .bank-sheet {
-      background: #fff;
-      width: 100%;
-      max-width: 540px;
-      max-height: 78vh;
-      border-radius: 20px 20px 0 0;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .bank-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .bank-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #f1f5f9;
-      background: #fff;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .bank-option.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    /* 3D Plus Button */
-    .btn-3d-plus {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(145deg, #38bdf8, #0284c7);
-      color: #fff;
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #0369a1, 0 10px 18px rgba(2, 132, 199, 0.35);
-      transform: translateY(-2px);
-      transition: transform 0.1s, box-shadow 0.1s;
-    }
-
-    .btn-3d-plus:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #0369a1, 0 4px 8px rgba(2, 132, 199, 0.25);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-
-    /* Zalo Badge */
-    .zalo-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #0068ff;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      text-decoration: none;
-    }
-
-    /* Stats */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
-
-    /* Order / Customer / Machine items */
-    .list-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      background: var(--surface-2);
-      margin-bottom: 10px;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .item-meta { font-size: 13px; color: var(--muted); }
-
-    /* Switch */
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .switch-row:last-child { border-bottom: none; }
-
-    .switch {
-      position: relative;
-      width: 48px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #cbd5e1;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .slider:before {
-      content: "";
-      position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-
-    .switch input:checked + .slider { background: var(--primary); }
-    .switch input:checked + .slider:before { transform: translateX(22px); }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
+    .input-field:focus {
+      border-color: #4f46e5;
       background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Chữ ký thật: lọc nền trắng giấy để hòa tiệp vào phiếu in */
+    .signature-real-img {
+      width: 135px;
+      max-height: 92px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: contrast(1.25) saturate(1.15);
+      display: block;
+      margin: 0 auto;
     }
 
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 2px;
-      cursor: pointer;
-      border-radius: 10px;
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #fff;
+      }
+      .no-print { display: none !important; }
     }
-
-    .nav-btn.active {
-      color: var(--primary-dark);
-      background: var(--primary-soft);
-      font-weight: 700;
-    }
-
-    .nav-icon { font-size: 18px; line-height: 1; }
-
-    /* Modal / Bubble */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 120;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-bubble {
-      background: #fff;
-      border-radius: 22px;
-      padding: 20px;
-      width: 100%;
-      max-width: 430px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-      animation: popIn 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.94); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .chat-box {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 8px;
-      background: var(--surface-2);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .msg {
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      max-width: 86%;
-      line-height: 1.45;
-    }
-
-    .msg.bot {
-      background: var(--primary-soft);
-      color: var(--text);
-      align-self: flex-start;
-    }
-
-    .msg.user {
-      background: var(--primary);
-      color: #fff;
-      align-self: flex-end;
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="brand-box">
-      <img src="10260.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
-      <div style="min-width:0;">
-        <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
-        <div class="brand-sub">Trần Vĩ Lương • Quản lý bán hàng</div>
+  <!-- HEADER CHÍNH -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-3 py-2.5 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <img src="./10260.png" alt="ViLuongBUSINESS" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200" />
+      <div>
+        <h1 class="text-[15px] font-extrabold tracking-tight text-indigo-700 leading-tight">VĨ LƯƠNG BUSINESS</h1>
+        <p class="text-[11px] text-slate-500 font-medium">Trần Vĩ Lương • Quản lý bán hàng</p>
       </div>
     </div>
-    <button class="btn-settings-top" onclick="switchTab('settings')">⚙️ Cài đặt</button>
+    <div class="flex items-center gap-2">
+      <button onclick="switchTab('settings')" class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1 active:scale-95">
+        <span>⚙️</span> Cài đặt
+      </button>
+    </div>
   </header>
 
-  <main class="container">
-    <!-- TAB 1: TỔNG QUAN -->
-    <section id="tab-overview" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Tổng quan doanh thu</h2>
-          <span class="badge" id="driveStatusBadge">Drive: Tắt</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Tổng doanh thu</div>
-            <div class="stat-val" id="statRevenue">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Đã nhận cọc / TT</div>
-            <div class="stat-val" id="statPaid">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Số đơn hàng</div>
-            <div class="stat-val" id="statOrders">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Máy trong kho</div>
-            <div class="stat-val" id="statMachines">0</div>
-          </div>
-        </div>
-      </div>
+  <!-- NỘI DUNG CÁC TAB -->
+  <main class="max-w-xl mx-auto p-3 space-y-4">
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Đơn hàng gần đây</h2>
-        </div>
-        <div id="recentOrdersList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ĐƠN HÀNG -->
-    <section id="tab-orders" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">AI Nhận diện văn bản điền đơn</h2>
-          <span class="badge">Tự động</span>
-        </div>
-        <div class="field">
-          <label for="aiRawText">Dán tin nhắn / ghi chú khách hàng để AI phân tích</label>
-          <textarea id="aiRawText" class="textarea" placeholder="VD: Anh Tuấn 0908123456 địa chỉ 48/4/20 đường số 6, Bình Hưng Hòa A, Bình Tân mua máy may trụ cắt cọc 2000000 giá 8500000"></textarea>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" type="button" onclick="parseTextToOrder()">✨ Phân tích & Điền form</button>
-          <button class="btn btn-soft" type="button" onclick="document.getElementById('aiRawText').value=''">Xóa nội dung</button>
+    <!-- 1. TAB TỔNG QUAN -->
+    <section id="tab-overview" class="tab-content space-y-3">
+      <div class="glass-card p-4">
+        <h2 class="text-base font-bold text-slate-800 mb-3">📊 Tổng quan kinh doanh</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3">
+            <div class="text-xs text-blue-700 font-medium">Tổng đơn hàng</div>
+            <div id="stat-orders" class="text-xl font-extrabold text-blue-900 mt-1">0</div>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-3">
+            <div class="text-xs text-emerald-700 font-medium">Doanh thu</div>
+            <div id="stat-revenue" class="text-lg font-extrabold text-emerald-900 mt-1">0 đ</div>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3">
+            <div class="text-xs text-amber-700 font-medium">Đã nhận cọc/TT</div>
+            <div id="stat-deposit" class="text-lg font-extrabold text-amber-900 mt-1">0 đ</div>
+          </div>
+          <div class="bg-rose-50/80 border border-rose-100 rounded-2xl p-3">
+            <div class="text-xs text-rose-700 font-medium">Khách còn nợ</div>
+            <div id="stat-remain" class="text-lg font-extrabold text-rose-900 mt-1">0 đ</div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Tạo đơn hàng mới</h2>
-          <span class="badge" id="orderCodeBadge">#DH1001</span>
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-slate-800">Đơn hàng gần đây</h3>
+          <button onclick="switchTab('orders')" class="text-xs font-semibold text-indigo-600">+ Tạo đơn mới</button>
         </div>
-
-        <form id="orderForm" onsubmit="saveOrder(event)">
-          <div class="grid-2">
-            <div class="field">
-              <label for="ordCustomer">Tên khách hàng *</label>
-              <input id="ordCustomer" class="input" required placeholder="Nhập tên khách hàng" />
-            </div>
-            <div class="field">
-              <label for="ordPhone">Số điện thoại</label>
-              <input id="ordPhone" class="input" type="tel" placeholder="0795678923" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="ordAddress">Địa chỉ giao máy</label>
-            <input id="ordAddress" class="input" placeholder="VD: 48/4/20 đường số 6..." oninput="handleAddressInput(this.value)" onfocus="handleAddressInput(this.value)" />
-            <div id="addressSuggestions" class="suggest-box"></div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="ordMachineSelect">Chọn nhanh từ kho</label>
-              <select id="ordMachineSelect" class="select" onchange="onSelectMachineFromStock()">
-                <option value="">-- Nhập tay hoặc chọn kho --</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="ordWarranty">Bảo hành (tháng)</label>
-              <input id="ordWarranty" class="input" type="number" value="12" min="0" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="ordMachineName">Tên máy *</label>
-              <input id="ordMachineName" class="input" required placeholder="VD: Máy may trụ cắt chỉ" />
-            </div>
-            <div class="field">
-              <label for="ordPrice">Giá bán (VNĐ) *</label>
-              <input id="ordPrice" class="input money-input" required placeholder="0" oninput="formatMoneyInput(this)" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="ordShipping">Phí vận chuyển (VNĐ)</label>
-              <input id="ordShipping" class="input money-input" placeholder="0" oninput="formatMoneyInput(this)" />
-            </div>
-            <div class="field">
-              <label for="ordDeposit">Tiền cọc / Thanh toán (VNĐ)</label>
-              <input id="ordDeposit" class="input money-input" placeholder="0" oninput="formatMoneyInput(this); syncDepositToBank()" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label>Ngân hàng nhận cọc</label>
-              <button type="button" class="bank-picker-btn" id="ordBankBtn" onclick="openBankPicker('order')"></button>
-            </div>
-            <div class="field">
-              <label for="ordBankAmount">Số tiền nhận cọc ở NH này</label>
-              <input id="ordBankAmount" class="input money-input" placeholder="0" oninput="formatMoneyInput(this)" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="ordAccountNo">Số tài khoản chủ shop</label>
-              <input id="ordAccountNo" class="input" placeholder="Số tài khoản" />
-            </div>
-            <div class="field">
-              <label for="ordAccountOwner">Tên chủ tài khoản</label>
-              <input id="ordAccountOwner" class="input" placeholder="TÊN CHỦ TÀI KHOẢN" />
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-success" style="width:100%;">💾 Lưu đơn hàng</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Danh sách đơn hàng</h2>
-        </div>
-        <div id="ordersList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: KHO MÁY -->
-    <section id="tab-inventory" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Thêm máy vào kho</h2>
-        </div>
-        <form onsubmit="addMachine(event)">
-          <div class="grid-2">
-            <div class="field">
-              <label for="macName">Tên máy *</label>
-              <input id="macName" class="input" required placeholder="VD: Máy lạng da 801" />
-            </div>
-            <div class="field">
-              <label for="macQty">Số lượng</label>
-              <input id="macQty" class="input" type="number" min="1" value="1" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="macPrice">Giá bán đề xuất (VNĐ)</label>
-            <input id="macPrice" class="input money-input" placeholder="0" oninput="formatMoneyInput(this)" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">+ Thêm vào kho máy</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Danh sách kho máy</h2>
-        </div>
-        <div id="inventoryList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: KHÁCH HÀNG -->
-    <section id="tab-customers" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Danh sách khách hàng</h2>
-            <div class="brand-sub">Có icon Zalo khi số điện thoại dùng Zalo</div>
-          </div>
-          <button type="button" class="btn-3d-plus" title="Thêm khách hàng mới" onclick="openCustomerModal()">+</button>
-        </div>
-        <div id="customersList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: TRỢ LÝ -->
-    <section id="tab-assistant" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Trợ lý VĨ LƯƠNG BUSINESS</h2>
-          <span class="badge" id="assistantStateBadge">Đang bật</span>
-        </div>
-
-        <div class="chat-box" id="assistantChatBox"></div>
-
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <input id="assistantInput" class="input" placeholder="Nói hoặc gõ: ok trợ lý, tạo đơn máy may giá 5000000..." onkeydown="if(event.key==='Enter') sendAssistantText()" />
-          <button class="btn btn-primary" type="button" onclick="sendAssistantText()">Gửi</button>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" type="button" id="micBtn" onclick="startVoiceRecognition(false)">🎤 Nói chuyện / Tạo đơn</button>
-          <button class="btn btn-soft" type="button" onclick="triggerWakeAssistant()">🔔 Test lệnh "ok trợ lý"</button>
-          <button class="btn btn-soft" type="button" onclick="simulateTransferNotification()">💳 Test đọc chuyển khoản</button>
+        <div id="overview-recent-list" class="space-y-2 text-xs text-slate-500">
+          Chưa có đơn hàng nào.
         </div>
       </div>
     </section>
 
-    <!-- TAB 6: CÀI ĐẶT -->
-    <section id="tab-settings" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Đồng bộ Google Drive thật</h2>
-          <span class="badge" id="googleAccountBadge">Chưa đăng nhập</span>
+    <!-- 2. TAB ĐƠN HÀNG -->
+    <section id="tab-orders" class="tab-content active space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-800">🧾 Tạo đơn hàng mới</h2>
+          <span id="order-code-preview" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">#DH...</span>
         </div>
 
-        <div class="switch-row">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <div style="font-weight:700;">Bật / Tắt đồng bộ Google Drive</div>
-            <div class="brand-sub">Đơn hàng, khách hàng, doanh thu, kho máy, cài đặt app</div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên khách hàng *</label>
+            <input id="ord-customer" type="text" class="input-field" placeholder="VD: Anh Long" />
           </div>
-          <label class="switch">
-            <input type="checkbox" id="cfgDriveEnabled" onchange="toggleDriveSync(this.checked)" />
-            <span class="slider"></span>
-          </label>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại</label>
+            <input id="ord-phone" type="tel" class="input-field" placeholder="0909..." />
+          </div>
         </div>
 
-        <div class="field" style="margin-top:10px;">
-          <label for="cfgGoogleClientId">Google OAuth Client ID (Web Client ID)</label>
-          <input id="cfgGoogleClientId" class="input" placeholder="xxxx.apps.googleusercontent.com" onchange="saveSettingsFromInputs()" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ giao máy</label>
+          <input id="ord-address" type="text" class="input-field" placeholder="VD: Bình Chánh, TP.HCM" />
         </div>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" type="button" onclick="loginGoogleDrive(false)">🔐 Đăng nhập Google</button>
-          <button class="btn btn-soft" type="button" onclick="syncNowToDrive()">☁️ Đồng bộ ngay</button>
-          <button class="btn btn-soft" type="button" onclick="promptRestoreFromDrive()">♻️ Khôi phục từ Drive</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Chọn nhanh từ kho</label>
+            <select id="ord-machine-select" onchange="fillMachineFromInventory()" class="input-field">
+              <option value="">-- Nhập tay hoặc chọn --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bảo hành (tháng)</label>
+            <input id="ord-warranty" type="number" class="input-field" value="12" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên máy *</label>
+            <input id="ord-machine" type="text" class="input-field" placeholder="VD: Máy may trụ cắt chỉ" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Giá bán (VNĐ) *</label>
+            <input id="ord-price" type="number" class="input-field" value="0" oninput="recalcOrderTotals()" />
+          </div>
+        </div>
+
+        <!-- Hình ảnh máy đính kèm đơn (nếu có) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ảnh máy trên phiếu (tự lấy từ kho hoặc chọn mới)</label>
+          <div class="flex items-center gap-3">
+            <label for="ord-image-input" class="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 active:scale-95 transition">
+              <!-- Icon 3D hình ảnh -->
+              <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="g3d1" x1="4" y1="6" x2="44" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#60A5FA"/>
+                    <stop offset="100%" stop-color="#4F46E5"/>
+                  </linearGradient>
+                  <linearGradient id="g3d2" x1="10" y1="22" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34D399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                </defs>
+                <rect x="4" y="6" width="40" height="36" rx="10" fill="url(#g3d1)"/>
+                <circle cx="16" cy="17" r="4" fill="#FDE047"/>
+                <path d="M8 36L19 24L27 32L33 26L40 36H8Z" fill="url(#g3d2)"/>
+              </svg>
+              <span class="text-xs font-bold text-indigo-700">Chọn ảnh máy</span>
+            </label>
+            <input id="ord-image-input" type="file" accept="image/*" class="hidden" onchange="handleOrderImageUpload(event)" />
+            <img id="ord-image-preview" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phí vận chuyển (VNĐ)</label>
+            <input id="ord-ship" type="number" class="input-field" value="0" oninput="recalcOrderTotals()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tiền cọc / Thanh toán (VNĐ)</label>
+            <input id="ord-deposit" type="number" class="input-field" value="0" oninput="recalcOrderTotals()" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hình thức nhận cọc</label>
+            <select id="ord-deposit-method" class="input-field" onchange="toggleBankBoxes()">
+              <option value="Chuyển khoản">Chuyển khoản</option>
+              <option value="Tiền mặt">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ngày giao máy / bán</label>
+            <input id="ord-delivery-date" type="date" class="input-field" />
+          </div>
+        </div>
+
+        <!-- KHUNG NGÂN HÀNG NHẬN CỌC (Tự động lưu & điền sẵn từ lần trước) -->
+        <div id="deposit-bank-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng nhận cọc</label>
+              <select id="ord-deposit-bank" class="input-field bank-select" onchange="persistBankDefaults()"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tiền nhận cọc ở NH này</label>
+              <input id="ord-deposit-bank-amount" type="number" class="input-field" value="0" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tài khoản chủ shop</label>
+              <input id="ord-deposit-stk" type="text" class="input-field" placeholder="VD: 269838" oninput="persistBankDefaults()" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tên chủ tài khoản</label>
+              <input id="ord-deposit-owner" type="text" class="input-field" placeholder="VD: SAN VAY LUOM" oninput="persistBankDefaults()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Số tiền thanh toán còn lại</label>
+            <input id="ord-remain-display" type="text" class="input-field font-bold text-rose-600 bg-slate-100" value="0" readonly />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hình thức TT còn lại</label>
+            <select id="ord-remain-method" class="input-field" onchange="toggleBankBoxes()">
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Chuyển khoản">Chuyển khoản</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KHUNG NGÂN HÀNG PHẦN CÒN LẠI (Tự động lưu & điền sẵn từ lần trước) -->
+        <div id="remain-bank-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng TT còn lại</label>
+              <select id="ord-remain-bank" class="input-field bank-select" onchange="persistBankDefaults()"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số TK nhận phần còn lại</label>
+              <input id="ord-remain-stk" type="text" class="input-field" placeholder="VD: 269838" oninput="persistBankDefaults()" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên chủ tài khoản nhận phần còn lại</label>
+            <input id="ord-remain-owner" type="text" class="input-field" placeholder="VD: SAN VAY LUOM" oninput="persistBankDefaults()" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs font-bold">
+          <span>Tổng: <span id="lbl-total" class="text-slate-900">0 đ</span></span>
+          <span>Cọc: <span id="lbl-deposit" class="text-emerald-600">0 đ</span></span>
+          <span>Còn lại: <span id="lbl-remain" class="text-rose-600">0 đ</span></span>
+        </div>
+
+        <button onclick="saveOrder()" class="w-full py-3 btn-gradient text-sm shadow-md">
+          Lưu đơn hàng
+        </button>
+      </div>
+
+      <!-- DANH SÁCH ĐƠN HÀNG -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-800">Danh sách đơn hàng (<span id="order-count">0</span>)</h3>
+        </div>
+        <input id="order-search" type="text" class="input-field" placeholder="Tìm mã đơn, khách, máy..." oninput="renderOrders()" />
+        <div id="order-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 3. TAB KHO MÁY (Đã xóa Số lượng tồn, thay Chọn tệp bằng icon 3D) -->
+    <section id="tab-inventory" class="tab-content space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">🏭 Thêm máy vào kho</h2>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên máy *</label>
+          <input id="inv-name" type="text" class="input-field" placeholder="VD: Máy may 1 kim điện tử" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Hãng / Model</label>
+          <input id="inv-model" type="text" class="input-field" placeholder="VD: Juki DDL-9000C" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Giá vốn (VNĐ)</label>
+            <input id="inv-cost" type="number" class="input-field" value="0" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Giá bán (VNĐ)</label>
+            <input id="inv-price" type="number" class="input-field" value="0" />
+          </div>
+        </div>
+
+        <!-- Hàng Hình ảnh máy với biểu tượng Icon 3D thay cho nút Chọn tệp -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hình ảnh máy</label>
+          <div class="flex items-center gap-3">
+            <label for="inv-image-input" class="cursor-pointer flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-200 shadow-sm hover:shadow active:scale-95 transition">
+              <!-- Icon 3D Hình Ảnh -->
+              <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="icon3dBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8"/>
+                    <stop offset="50%" stop-color="#6366F1"/>
+                    <stop offset="100%" stop-color="#4338CA"/>
+                  </linearGradient>
+                  <linearGradient id="icon3dMount1" x1="12" y1="30" x2="42" y2="52" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6EE7B7"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                  <linearGradient id="icon3dMount2" x1="30" y1="34" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34D399"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                  </linearGradient>
+                </defs>
+                <!-- Khối nền 3D bo góc -->
+                <rect x="6" y="8" width="52" height="48" rx="14" fill="url(#icon3dBg)"/>
+                <rect x="6" y="8" width="52" height="48" rx="14" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+                <!-- Mặt trời 3D -->
+                <circle cx="22" cy="23" r="5.5" fill="#FDE047"/>
+                <!-- Núi 3D -->
+                <path d="M12 48L26 32L37 44L44 36L52 48H12Z" fill="url(#icon3dMount1)"/>
+                <path d="M31 48L44 35L52 48H31Z" fill="url(#icon3dMount2)"/>
+              </svg>
+              <div>
+                <div id="inv-image-status" class="text-xs font-bold text-indigo-800">Chạm để chọn ảnh máy</div>
+                <div class="text-[11px] text-slate-500">Hỗ trợ ảnh từ thư viện hoặc camera</div>
+              </div>
+            </label>
+            <input id="inv-image-input" type="file" accept="image/*" class="hidden" onchange="handleInventoryImageUpload(event)" />
+            <img id="inv-image-preview" src="" alt="Preview" class="hidden w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-sm" />
+          </div>
+        </div>
+
+        <button onclick="saveMachine()" class="w-full py-3 btn-gradient text-sm shadow-md">
+          Lưu kho máy
+        </button>
+      </div>
+
+      <div class="glass-card p-4 space-y-2.5">
+        <h3 class="text-base font-bold text-slate-800">Kho máy hiện tại (<span id="inv-count">0</span>)</h3>
+        <p class="text-xs text-slate-500">Bấm nút Xóa hoặc Chọn bán để tạo đơn nhanh.</p>
+        <div id="inventory-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 4. TAB KHÁCH HÀNG -->
+    <section id="tab-customers" class="tab-content space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">👥 Danh sách khách hàng</h2>
+        <div id="customer-list" class="space-y-2 text-sm text-slate-600">
+          Chưa có dữ liệu khách hàng.
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAB TRỢ LÝ -->
+    <section id="tab-assistant" class="tab-content space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">✨ Trợ lý ViLuongBUSINESS</h2>
+        <div id="assistant-chat-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 h-72 overflow-y-auto space-y-2.5 text-sm">
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tl-sm px-3.5 py-2 max-w-[85%]">
+            Xin chào anh Trần Vĩ Lương! Tôi là trợ lý ViLuongBUSINESS, tôi có thể giúp gì cho anh?
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="assistant-input" type="text" class="input-field" placeholder="VD: Tạo đơn hàng máy may 1 kim giá 12 triệu..." onkeydown="if(event.key==='Enter') sendAssistantMessage()" />
+          <button onclick="sendAssistantMessage()" class="px-4 py-2 btn-gradient text-xs shrink-0">Gửi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TAB CÀI ĐẶT (Đã xóa hoàn toàn mục Quản trị chính) -->
+    <section id="tab-settings" class="tab-content space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">⚙️ Cài đặt ứng dụng & Giọng đọc</h2>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tốc độ giọng đọc trợ lý</label>
+          <input id="set-voice-rate" type="range" min="0.6" max="1.6" step="0.1" value="1.0" class="w-full accent-indigo-600" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="testAssistantVoice()" class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 active:scale-95">
+            🔊 Nghe thử giọng đọc trợ lý
+          </button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Cài đặt Trợ lý giọng nói</h2>
-        </div>
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">Tài khoản quản lý & Gemini API</h2>
 
-        <div class="switch-row">
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">T</div>
           <div>
-            <div style="font-weight:700;">Bật / Tắt Trợ lý</div>
-            <div class="brand-sub">Trò chuyện, tạo đơn bằng giọng nói & phản hồi âm thanh</div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-800">Trần Vĩ Lương</span>
+              <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Đã liên kết</span>
+            </div>
+            <div class="text-xs text-slate-500">tranviluong8800@gmail.com</div>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="cfgAssistantEnabled" onchange="saveSettingsFromInputs()" />
-            <span class="slider"></span>
-          </label>
         </div>
 
-        <div class="switch-row">
-          <div>
-            <div style="font-weight:700;">Đánh thức bằng giọng nói toàn app</div>
-            <div class="brand-sub">Lắng nghe từ khóa đánh thức ở bất kỳ tab nào</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="cfgWakeEnabled" onchange="saveSettingsFromInputs()" />
-            <span class="slider"></span>
-          </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
+          <input id="set-oauth-id" type="text" class="input-field" placeholder="VD: 1234567890-abcdefg.apps.googleusercontent.com" />
         </div>
 
-        <div class="switch-row">
-          <div>
-            <div style="font-weight:700;">Đọc thông báo khi nhận tiền chuyển khoản</div>
-            <div class="brand-sub">Tự động đọc số tiền & nội dung chuyển khoản bằng giọng nói</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="cfgReadTransfer" onchange="saveSettingsFromInputs()" />
-            <span class="slider"></span>
-          </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+          <input id="set-gemini-key" type="password" class="input-field" placeholder="Dán API Key từ Google AI Studio" />
         </div>
 
-        <div class="field" style="margin-top:10px;">
-          <label for="cfgWakePhrase">Từ khóa đánh thức trợ lý</label>
-          <input id="cfgWakePhrase" class="input" placeholder="ok trợ lý" onchange="saveSettingsFromInputs()" />
-        </div>
-
-        <div class="field">
-          <label for="cfgVoiceSelect">Giọng nói trợ lý (hoặc giọng mặc định của điện thoại)</label>
-          <select id="cfgVoiceSelect" class="select" onchange="saveSettingsFromInputs()">
-            <option value="__DEVICE_DEFAULT__">Giọng mặc định của trợ lý Google / Thiết bị</option>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Model Gemini</label>
+          <select id="set-gemini-model" class="input-field">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
           </select>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Ngân hàng mặc định</h2>
-        </div>
-        <div class="field">
-          <label>Ngân hàng nhận tiền mặc định</label>
-          <button type="button" class="bank-picker-btn" id="cfgBankBtn" onclick="openBankPicker('settings')"></button>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="cfgAccountNo">Số tài khoản</label>
-            <input id="cfgAccountNo" class="input" onchange="saveSettingsFromInputs()" />
-          </div>
-          <div class="field">
-            <label for="cfgAccountOwner">Tên chủ tài khoản</label>
-            <input id="cfgAccountOwner" class="input" onchange="saveSettingsFromInputs()" />
-          </div>
-        </div>
+        <button onclick="saveSettings()" class="w-full py-3 btn-gradient text-sm shadow-md">
+          Lưu toàn bộ cấu hình
+        </button>
       </div>
     </section>
+
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
-      <span class="nav-icon">📊</span><span>Tổng quan</span>
+  <!-- MODAL XEM / IN PHIẾU BÁN HÀNG (Chữ ký thật 10253_2.jpg + đẩy chữ Trần Vĩ Lương xuống dưới) -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-2.5 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <!-- Thanh nút bấm -->
+      <div class="no-print flex items-center justify-between gap-1.5 p-2.5 bg-slate-100 border-b border-slate-200">
+        <button onclick="closeReceiptModal()" class="px-3 py-2 rounded-xl btn-gradient text-xs">
+          ← Quay lại ứng dụng
+        </button>
+        <button onclick="downloadReceiptPDF()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800">
+          💾 Lưu PDF (.pdf)
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800">
+          🖨️ In phiếu
+        </button>
+        <button onclick="closeReceiptModal()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800">
+          Đóng
+        </button>
+      </div>
+
+      <!-- Vùng nội dung phiếu in -->
+      <div id="receipt-printable" class="p-5 bg-white text-slate-900 space-y-3">
+        <div class="border-b border-slate-200 pb-2.5">
+          <h2 class="text-xl font-extrabold tracking-tight text-slate-900 uppercase">
+            PHIẾU BÁN HÀNG — VĨ LƯƠNG BUSINESS
+          </h2>
+        </div>
+
+        <div id="receipt-body" class="text-[14px] leading-relaxed space-y-1.5"></div>
+
+        <!-- Khu vực chữ ký được căn chỉnh kích thước và đẩy chữ Trần Vĩ Lương xuống dưới -->
+        <div class="pt-4 flex justify-end">
+          <div class="w-56 text-center">
+            <div class="font-bold text-[14px] text-slate-900">Người lập phiếu / Xác nhận</div>
+            <div class="mt-2 mb-5 flex items-center justify-center min-h-[88px]">
+              <img src="./10253_2.jpg" alt="Chữ ký Trần Vĩ Lương" class="signature-real-img" />
+            </div>
+            <div class="font-bold text-[15px] text-slate-900 pt-1">Trần Vĩ Lương</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
+  <nav class="no-print fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 py-1.5 text-[11px] font-semibold text-slate-600">
+    <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center py-1">
+      <span class="text-lg">📊</span>
+      <span>Tổng quan</span>
     </button>
-    <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
-      <span class="nav-icon">🧾</span><span>Đơn hàng</span>
+    <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center py-1 text-indigo-600">
+      <span class="text-lg">🧾</span>
+      <span>Đơn hàng</span>
     </button>
-    <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')">
-      <span class="nav-icon">🏭</span><span>Kho máy</span>
+    <button onclick="switchTab('inventory')" id="nav-inventory" class="flex flex-col items-center py-1">
+      <span class="text-lg">🏭</span>
+      <span>Kho máy</span>
     </button>
-    <button class="nav-btn" data-tab="customers" onclick="switchTab('customers')">
-      <span class="nav-icon">👥</span><span>Khách hàng</span>
+    <button onclick="switchTab('customers')" id="nav-customers" class="flex flex-col items-center py-1">
+      <span class="text-lg">👥</span>
+      <span>Khách hàng</span>
     </button>
-    <button class="nav-btn" data-tab="assistant" onclick="switchTab('assistant')">
-      <span class="nav-icon">✨</span><span>Trợ lý</span>
+    <button onclick="switchTab('assistant')" id="nav-assistant" class="flex flex-col items-center py-1">
+      <span class="text-lg">✨</span>
+      <span>Trợ lý</span>
     </button>
   </nav>
 
-  <!-- Bank Selection Bottom Sheet -->
-  <div id="bankMenuModal" class="bank-menu" onclick="if(event.target===this) closeBankPicker()">
-    <div class="bank-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Chọn ngân hàng</strong>
-        <button class="btn btn-soft" type="button" onclick="closeBankPicker()">Đóng</button>
-      </div>
-      <div id="bankOptionList" class="bank-list"></div>
-    </div>
-  </div>
-
-  <!-- Add Customer Modal -->
-  <div id="customerModal" class="modal-backdrop" onclick="if(event.target===this) closeCustomerModal()">
-    <div class="modal-bubble">
-      <h3 style="margin-top:0;">Thêm khách hàng mới</h3>
-      <form onsubmit="saveNewCustomer(event)">
-        <div class="field">
-          <label for="cusName">Tên khách hàng *</label>
-          <input id="cusName" class="input" required placeholder="Nhập tên khách hàng" />
-        </div>
-        <div class="field">
-          <label for="cusPhone">Số điện thoại *</label>
-          <input id="cusPhone" class="input" required type="tel" placeholder="0901234567" />
-        </div>
-        <div class="field">
-          <label for="cusAddress">Địa chỉ</label>
-          <input id="cusAddress" class="input" placeholder="Nhập địa chỉ khách hàng" />
-        </div>
-        <div class="switch-row">
-          <div>
-            <div style="font-weight:700;">Số điện thoại có dùng Zalo</div>
-            <div class="brand-sub">Hiển thị icon Zalo cạnh số điện thoại</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="cusHasZalo" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-          <button type="button" class="btn btn-soft" onclick="closeCustomerModal()">Hủy</button>
-          <button type="submit" class="btn btn-primary">Lưu khách hàng</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- First Launch Google Login Bubble -->
-  <div id="firstLaunchGoogleModal" class="modal-backdrop">
-    <div class="modal-bubble">
-      <h3 style="margin-top:0;">Đăng nhập tài khoản Google</h3>
-      <p style="font-size:14px; color:#475569; line-height:1.5;">
-        Chào mừng bạn đến với <strong>VĨ LƯƠNG BUSINESS</strong>. Đăng nhập Google để đồng bộ đơn hàng, khách hàng, kho máy, doanh thu và cài đặt lên Google Drive.
-      </p>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn btn-soft" onclick="dismissFirstLaunchGoogle()">Để sau</button>
-        <button type="button" class="btn btn-primary" onclick="dismissFirstLaunchGoogle(); loginGoogleDrive(true);">Đăng nhập Google</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Restore Confirmation Bubble (Có / Không) -->
-  <div id="restoreConfirmModal" class="modal-backdrop">
-    <div class="modal-bubble">
-      <h3 style="margin-top:0;">Khôi phục dữ liệu đã đồng bộ</h3>
-      <p style="font-size:14px; color:#334155; line-height:1.55;">
-        Bạn có muốn khôi phục dữ liệu đã đồng bộ (dữ liệu danh sách đơn hàng, kho máy, khách hàng, tổng quan doanh thu, dữ liệu cài đặt app) không?
-      </p>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn btn-soft" onclick="confirmRestoreChoice(false)">Không</button>
-        <button type="button" class="btn btn-success" onclick="confirmRestoreChoice(true)">Có</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = "VILUONG_BUSINESS_STATE_V1";
-
-    const BANKS = [
-      { code: "ACB", name: "ACB", color: "#1d4ed8" },
-      { code: "VCB", name: "Vietcombank (VCB)", color: "#15803d" },
-      { code: "BIDV", name: "BIDV", color: "#0f766e" },
-      { code: "CTG", name: "VietinBank (CTG)", color: "#1e40af" },
-      { code: "AGR", name: "Agribank", color: "#991b1b" },
-      { code: "TCB", name: "Techcombank (TCB)", color: "#dc2626" },
-      { code: "MB", name: "MB Bank (MB)", color: "#2563eb" },
-      { code: "VPB", name: "VPBank", color: "#16a34a" },
-      { code: "STB", name: "Sacombank (STB)", color: "#0369a1" },
-      { code: "TPB", name: "TPBank (TPB)", color: "#7e22ce" },
-      { code: "HDB", name: "HDBank", color: "#b91c1c" },
-      { code: "VIB", name: "VIB", color: "#ea580c" },
-      { code: "SHB", name: "SHB", color: "#0284c7" },
-      { code: "OCB", name: "OCB", color: "#059669" }
+    // DANH SÁCH ĐẦY ĐỦ NGÂN HÀNG VIỆT NAM
+    const VIETNAM_BANKS = [
+      "ACB",
+      "Vietcombank (VCB)",
+      "BIDV",
+      "VietinBank (CTG)",
+      "Agribank",
+      "Techcombank (TCB)",
+      "MB Bank (MB)",
+      "VPBank",
+      "Sacombank (STB)",
+      "TPBank (TPB)",
+      "HDBank",
+      "VIB",
+      "SHB",
+      "OCB",
+      "SeABank",
+      "Eximbank",
+      "MSB",
+      "LPBank (Lộc Phát)",
+      "Nam A Bank",
+      "ABBANK",
+      "NCB",
+      "Bac A Bank",
+      "PVcomBank",
+      "Vietbank",
+      "VietABank",
+      "BVBank (Bản Việt)",
+      "PGBank",
+      "Kienlongbank",
+      "SAIGONBANK",
+      "BAOVIET Bank",
+      "VCBNeo (CBBank)",
+      "Vikki Bank (DongA Bank)",
+      "MBV (OceanBank)",
+      "GPBank",
+      "Co-opBank",
+      "HSBC Việt Nam",
+      "Standard Chartered",
+      "Shinhan Bank",
+      "UOB Việt Nam",
+      "Woori Bank",
+      "Public Bank Việt Nam",
+      "CIMB Việt Nam",
+      "Hong Leong Việt Nam",
+      "Indovina Bank (IVB)",
+      "VRB (Việt - Nga)",
+      "Cake by VPBank",
+      "Ubank by VPBank",
+      "Timo by BVBank",
+      "TNEX"
     ];
 
-    const ADDRESS_SUGGESTIONS = [
-      ", Phường Bình Hưng Hòa A, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường Bình Trị Đông, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường Bình Trị Đông A, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường Bình Trị Đông B, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường An Lạc, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường Tân Tạo, Quận Bình Tân, TP. Hồ Chí Minh",
-      ", Phường Tân Hưng Thuận, Quận 12, TP. Hồ Chí Minh",
-      ", Phường Hiệp Thành, Quận 12, TP. Hồ Chí Minh",
-      ", Xã Vĩnh Lộc A, Huyện Bình Chánh, TP. Hồ Chí Minh",
-      ", Xã Bà Điểm, Huyện Hóc Môn, TP. Hồ Chí Minh"
-    ];
-
-    const defaultState = {
-      firstLaunchDone: false,
-      orders: [],
-      customers: [],
-      machines: [
-        { id: "m-1", name: "Máy may trụ cắt chỉ", qty: 3, price: 8500000 },
-        { id: "m-2", name: "Máy lạng da 801", qty: 2, price: 12000000 }
-      ],
-      settings: {
-        driveEnabled: false,
-        googleClientId: "",
-        googleEmail: "",
-        googleAccessToken: "",
-        assistantEnabled: true,
-        wakeEnabled: true,
-        wakePhrase: "ok trợ lý",
-        readTransfer: true,
-        voiceURI: "__DEVICE_DEFAULT__",
-        bankCode: "ACB",
-        accountNo: "269838",
-        accountOwner: "SAN VAY LUOM"
-      },
-      chatHistory: [
-        { from: "bot", text: "Tôi là trợ lý ViLuongBUSINESS, tôi có thể giúp gì được cho bạn?" }
-      ]
+    const STORAGE_KEYS = {
+      ORDERS: "vlb_orders_v2",
+      INVENTORY: "vlb_inventory_v2",
+      BANK_DEFAULTS: "vlb_bank_defaults_v2",
+      SETTINGS: "vlb_settings_v2"
     };
 
-    let state = loadState();
-    let activeBankTarget = "order";
-    let pendingDriveBackupPayload = null;
-    let recognitionInstance = null;
+    let currentInvImageBase64 = "";
+    let currentOrderImageBase64 = "";
+    let activeReceiptOrder = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          settings: { ...structuredClone(defaultState.settings), ...(parsed.settings || {}) }
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
+    function formatMoney(n) {
+      return (Number(n) || 0).toLocaleString("vi-VN") + " đ";
     }
 
-    function saveState(skipDriveSync = false) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-      if (!skipDriveSync && state.settings.driveEnabled && state.settings.googleAccessToken) {
-        syncNowToDrive(true);
-      }
+    function formatDateVN(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function formatDots(num) {
-      const n = Number(num || 0);
-      if (Number.isNaN(n)) return "0";
-      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    function addMonthsToDateVN(isoDate, months) {
+      const d = isoDate ? new Date(isoDate) : new Date();
+      d.setMonth(d.getMonth() + (Number(months) || 0));
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
     }
 
-    function parseMoney(str) {
-      const cleaned = String(str || "").replace(/[^\d]/g, "");
-      return cleaned ? parseInt(cleaned, 10) : 0;
-    }
-
-    function formatMoneyInput(input) {
-      const raw = parseMoney(input.value);
-      input.value = raw ? formatDots(raw) : "";
-    }
-
-    function getBank(code) {
-      return BANKS.find((b) => b.code === code) || BANKS[0];
-    }
-
-    function renderBankButton(btnId, bankCode) {
-      const bank = getBank(bankCode);
-      const btn = document.getElementById(btnId);
-      if (!btn) return;
-      btn.innerHTML = `
-        <span class="bank-item-row">
-          <span class="bank-badge-icon" style="background:${bank.color}">${bank.code}</span>
-          <span style="font-weight:600;">${bank.name}</span>
-        </span>
-        <span>▾</span>
-      `;
-    }
-
-    function openBankPicker(target) {
-      activeBankTarget = target;
-      const currentCode = target === "settings" ? state.settings.bankCode : (document.getElementById("ordBankCode")?.value || state.settings.bankCode);
-      const list = document.getElementById("bankOptionList");
-      list.innerHTML = BANKS.map((b) => `
-        <button type="button" class="bank-option ${b.code === currentCode ? "active" : ""}" onclick="selectBank('${b.code}')">
-          <span class="bank-item-row">
-            <span class="bank-badge-icon" style="background:${b.color}">${b.code}</span>
-            <span style="font-weight:600;">${b.name}</span>
-          </span>
-          <span>${b.code === currentCode ? "✓" : ""}</span>
-        </button>
-      `).join("");
-      document.getElementById("bankMenuModal").classList.add("open");
-    }
-
-    function closeBankPicker() {
-      document.getElementById("bankMenuModal").classList.remove("open");
-    }
-
-    function selectBank(code) {
-      if (activeBankTarget === "settings") {
-        state.settings.bankCode = code;
-        saveState();
-      } else {
-        document.getElementById("ordBankCode").value = code;
-        renderBankButton("ordBankBtn", code);
-      }
-      closeBankPicker();
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
-      document.getElementById("tab-" + tabName)?.classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
+    // Khởi tạo dropdown ngân hàng
+    function initBankSelects() {
+      document.querySelectorAll(".bank-select").forEach(sel => {
+        sel.innerHTML = VIETNAM_BANKS.map(b => `<option value="${b}">${b}</option>`).join("");
       });
-      if (tabName === "settings") populateVoices();
     }
 
-    /* Address Suggestions */
-    function handleAddressInput(val) {
-      const box = document.getElementById("addressSuggestions");
-      const trimmed = val.trim();
-      if (!trimmed || trimmed.includes(", Phường") || trimmed.includes(", Xã")) {
-        box.classList.remove("open");
+    // Luôn lưu và khôi phục thông tin ngân hàng, STK, tên chủ tài khoản đã nhập lần trước
+    function loadBankDefaults() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.BANK_DEFAULTS) || "null");
+      const defaults = saved || {
+        depositBank: "ACB",
+        depositStk: "269838",
+        depositOwner: "SAN VAY LUOM",
+        remainBank: "ACB",
+        remainStk: "269838",
+        remainOwner: "SAN VAY LUOM"
+      };
+      document.getElementById("ord-deposit-bank").value = defaults.depositBank || "ACB";
+      document.getElementById("ord-deposit-stk").value = defaults.depositStk || "";
+      document.getElementById("ord-deposit-owner").value = defaults.depositOwner || "";
+      document.getElementById("ord-remain-bank").value = defaults.remainBank || "ACB";
+      document.getElementById("ord-remain-stk").value = defaults.remainStk || "";
+      document.getElementById("ord-remain-owner").value = defaults.remainOwner || "";
+    }
+
+    function persistBankDefaults() {
+      const data = {
+        depositBank: document.getElementById("ord-deposit-bank").value,
+        depositStk: document.getElementById("ord-deposit-stk").value.trim(),
+        depositOwner: document.getElementById("ord-deposit-owner").value.trim(),
+        remainBank: document.getElementById("ord-remain-bank").value,
+        remainStk: document.getElementById("ord-remain-stk").value.trim(),
+        remainOwner: document.getElementById("ord-remain-owner").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.BANK_DEFAULTS, JSON.stringify(data));
+    }
+
+    function toggleBankBoxes() {
+      const depMethod = document.getElementById("ord-deposit-method").value;
+      const remMethod = document.getElementById("ord-remain-method").value;
+      document.getElementById("deposit-bank-box").style.display = depMethod === "Chuyển khoản" ? "block" : "none";
+      document.getElementById("remain-bank-box").style.display = remMethod === "Chuyển khoản" ? "block" : "none";
+    }
+
+    function recalcOrderTotals() {
+      const price = Number(document.getElementById("ord-price").value) || 0;
+      const ship = Number(document.getElementById("ord-ship").value) || 0;
+      const deposit = Number(document.getElementById("ord-deposit").value) || 0;
+      const total = price + ship;
+      const remain = Math.max(0, total - deposit);
+
+      document.getElementById("ord-remain-display").value = remain.toLocaleString("vi-VN");
+      document.getElementById("ord-deposit-bank-amount").value = deposit;
+      document.getElementById("lbl-total").textContent = formatMoney(total);
+      document.getElementById("lbl-deposit").textContent = formatMoney(deposit);
+      document.getElementById("lbl-remain").textContent = formatMoney(remain);
+    }
+
+    function generateNewOrderCode() {
+      const code = "#DH" + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById("order-code-preview").textContent = code;
+      return code;
+    }
+
+    // Upload ảnh kho máy
+    function handleInventoryImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentInvImageBase64 = evt.target.result;
+        const img = document.getElementById("inv-image-preview");
+        img.src = currentInvImageBase64;
+        img.classList.remove("hidden");
+        document.getElementById("inv-image-status").textContent = "Đã chọn ảnh máy ✓";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Upload ảnh đơn hàng
+    function handleOrderImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentOrderImageBase64 = evt.target.result;
+        const img = document.getElementById("ord-image-preview");
+        img.src = currentOrderImageBase64;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Lưu máy vào kho (không còn trường số lượng tồn)
+    function saveMachine() {
+      const name = document.getElementById("inv-name").value.trim();
+      const model = document.getElementById("inv-model").value.trim();
+      const cost = Number(document.getElementById("inv-cost").value) || 0;
+      const price = Number(document.getElementById("inv-price").value) || 0;
+
+      if (!name) {
+        alert("Vui lòng nhập tên máy!");
         return;
       }
-      const savedAddresses = state.customers.map((c) => c.address).filter(Boolean);
-      const customMatches = savedAddresses
-        .filter((a) => a.toLowerCase().includes(trimmed.toLowerCase()))
-        .map((a) => ({ label: a, append: a, isFull: true }));
 
-      const baseMatches = ADDRESS_SUGGESTIONS.map((suffix) => ({
-        label: trimmed + suffix,
-        append: trimmed + suffix,
-        isFull: true
-      }));
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY) || "[]");
+      list.unshift({
+        id: Date.now(),
+        name,
+        model,
+        cost,
+        price,
+        image: currentInvImageBase64
+      });
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(list));
 
-      const combined = [...customMatches, ...baseMatches].slice(0, 6);
-      box.innerHTML = combined
-        .map((item) => `<div class="suggest-item" onclick="applyAddressSuggestion('${encodeURIComponent(item.append)}')">${escapeHtml(item.label)}</div>`)
-        .join("");
-      box.classList.add("open");
+      document.getElementById("inv-name").value = "";
+      document.getElementById("inv-model").value = "";
+      document.getElementById("inv-cost").value = "0";
+      document.getElementById("inv-price").value = "0";
+      currentInvImageBase64 = "";
+      document.getElementById("inv-image-preview").classList.add("hidden");
+      document.getElementById("inv-image-status").textContent = "Chạm để chọn ảnh máy";
+
+      renderInventory();
     }
 
-    function applyAddressSuggestion(encoded) {
-      document.getElementById("ordAddress").value = decodeURIComponent(encoded);
-      document.getElementById("addressSuggestions").classList.remove("open");
+    function deleteMachine(id) {
+      if (!confirm("Xóa máy này khỏi kho?")) return;
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY) || "[]").filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(list));
+      renderInventory();
     }
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#ordAddress") && !e.target.closest("#addressSuggestions")) {
-        document.getElementById("addressSuggestions")?.classList.remove("open");
-      }
-    });
+    function renderInventory() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY) || "[]");
+      document.getElementById("inv-count").textContent = list.length;
 
-    /* AI Text Parser for Order */
-    function parseTextToOrder() {
-      const text = document.getElementById("aiRawText").value.trim();
-      if (!text) {
-        alert("Vui lòng dán đoạn văn bản cần phân tích.");
+      // Đồng bộ dropdown chọn máy ở tab Đơn hàng
+      const select = document.getElementById("ord-machine-select");
+      select.innerHTML = `<option value="">-- Nhập tay hoặc chọn --</option>` +
+        list.map(m => `<option value="${m.id}">${m.name} (${formatMoney(m.price)})</option>`).join("");
+
+      const container = document.getElementById("inventory-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Kho máy đang trống.</div>`;
         return;
       }
 
-      const phoneMatch = text.match(/(0|\+84)[0-9\s.-]{8,12}/);
-      if (phoneMatch) {
-        document.getElementById("ordPhone").value = phoneMatch[0].replace(/[^\d]/g, "");
-      }
-
-      const nameMatch = text.match(/(?:anh|chị|khách|tên)\s+([A-ZÀ-Ỹa-zà-ỹ]{2,20}(?:\s+[A-ZÀ-Ỹa-zà-ỹ]{2,20}){0,2})/i);
-      if (nameMatch) {
-        document.getElementById("ordCustomer").value = nameMatch[1].trim();
-      }
-
-      const addrMatch = text.match(/(?:địa chỉ|giao tại|ở)\s+([^\n,]+(?:,\s*[^\n]+){0,3})/i);
-      if (addrMatch) {
-        document.getElementById("ordAddress").value = addrMatch[1].trim();
-      }
-
-      const machineMatch = text.match(/(máy\s+[a-zà-ỹ0-9\s-]{2,35}?)(?=\s+(?:giá|cọc|sđt|địa chỉ|số điện thoại)|$)/i);
-      if (machineMatch) {
-        document.getElementById("ordMachineName").value = machineMatch[1].trim();
-      }
-
-      const depositMatch = text.match(/(?:cọc|thanh toán)\s*[:\-]?\s*([\d.,]+)/i);
-      if (depositMatch) {
-        const dep = parseMoney(depositMatch[1]);
-        document.getElementById("ordDeposit").value = formatDots(dep);
-        document.getElementById("ordBankAmount").value = formatDots(dep);
-      }
-
-      const priceMatch = text.match(/(?:giá|bán|tổng)\s*[:\-]?\s*([\d.,]+)/i);
-      if (priceMatch) {
-        document.getElementById("ordPrice").value = formatDots(parseMoney(priceMatch[1]));
-      }
+      container.innerHTML = list.map(m => `
+        <div class="flex items-center justify-between gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${m.image ? `<img src="${m.image}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold shrink-0">⚙️</div>`}
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${m.name}</div>
+              <div class="text-xs text-slate-500 truncate">${m.model || "Không rõ model"}</div>
+              <div class="text-xs font-bold text-indigo-600">Bán: ${formatMoney(m.price)}</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="quickSellMachine(${m.id})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Bán</button>
+            <button onclick="deleteMachine(${m.id})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">Xóa</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function onSelectMachineFromStock() {
-      const id = document.getElementById("ordMachineSelect").value;
-      const mac = state.machines.find((m) => m.id === id);
-      if (!mac) return;
-      document.getElementById("ordMachineName").value = mac.name;
-      if (mac.price) document.getElementById("ordPrice").value = formatDots(mac.price);
+    function fillMachineFromInventory() {
+      const id = Number(document.getElementById("ord-machine-select").value);
+      if (!id) return;
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY) || "[]");
+      const m = list.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("ord-machine").value = m.name + (m.model ? ` (${m.model})` : "");
+      document.getElementById("ord-price").value = m.price || 0;
+      if (m.image) {
+        currentOrderImageBase64 = m.image;
+        const prev = document.getElementById("ord-image-preview");
+        prev.src = m.image;
+        prev.classList.remove("hidden");
+      }
+      recalcOrderTotals();
     }
 
-    function syncDepositToBank() {
-      const dep = parseMoney(document.getElementById("ordDeposit").value);
-      document.getElementById("ordBankAmount").value = dep ? formatDots(dep) : "";
+    function quickSellMachine(id) {
+      switchTab("orders");
+      document.getElementById("ord-machine-select").value = id;
+      fillMachineFromInventory();
     }
 
-    function saveOrder(e) {
-      e.preventDefault();
-      const customer = document.getElementById("ordCustomer").value.trim();
-      const phone = document.getElementById("ordPhone").value.trim();
-      const address = document.getElementById("ordAddress").value.trim();
-      const machineName = document.getElementById("ordMachineName").value.trim();
-      const price = parseMoney(document.getElementById("ordPrice").value);
-      const shipping = parseMoney(document.getElementById("ordShipping").value);
-      const deposit = parseMoney(document.getElementById("ordDeposit").value);
-      const bankCode = document.getElementById("ordBankCode")?.value || state.settings.bankCode;
-      const bankAmount = parseMoney(document.getElementById("ordBankAmount").value) || deposit;
-      const accountNo = document.getElementById("ordAccountNo").value.trim();
-      const accountOwner = document.getElementById("ordAccountOwner").value.trim();
+    // Lưu đơn hàng & ghi nhớ thông tin ngân hàng
+    function saveOrder() {
+      const customer = document.getElementById("ord-customer").value.trim();
+      const machine = document.getElementById("ord-machine").value.trim();
+      if (!customer || !machine) {
+        alert("Vui lòng nhập Tên khách hàng và Tên máy!");
+        return;
+      }
+
+      // Lưu lại cấu hình ngân hàng vừa nhập cho các lần tạo đơn sau
+      persistBankDefaults();
+
+      const price = Number(document.getElementById("ord-price").value) || 0;
+      const ship = Number(document.getElementById("ord-ship").value) || 0;
+      const deposit = Number(document.getElementById("ord-deposit").value) || 0;
+      const total = price + ship;
+      const remain = Math.max(0, total - deposit);
 
       const order = {
-        id: "DH" + (1001 + state.orders.length),
+        id: Date.now(),
+        code: document.getElementById("order-code-preview").textContent,
         customer,
-        phone,
-        address,
-        machineName,
+        phone: document.getElementById("ord-phone").value.trim(),
+        address: document.getElementById("ord-address").value.trim(),
+        machine,
+        warranty: Number(document.getElementById("ord-warranty").value) || 12,
+        image: currentOrderImageBase64,
         price,
-        shipping,
+        ship,
+        total,
         deposit,
-        bankCode,
-        bankAmount,
-        accountNo,
-        accountOwner,
-        createdAt: new Date().toLocaleString("vi-VN")
+        remain,
+        depositMethod: document.getElementById("ord-deposit-method").value,
+        deliveryDate: document.getElementById("ord-delivery-date").value,
+        depositBank: document.getElementById("ord-deposit-bank").value,
+        depositBankAmount: Number(document.getElementById("ord-deposit-bank-amount").value) || deposit,
+        depositStk: document.getElementById("ord-deposit-stk").value.trim(),
+        depositOwner: document.getElementById("ord-deposit-owner").value.trim(),
+        remainMethod: document.getElementById("ord-remain-method").value,
+        remainBank: document.getElementById("ord-remain-bank").value,
+        remainStk: document.getElementById("ord-remain-stk").value.trim(),
+        remainOwner: document.getElementById("ord-remain-owner").value.trim()
       };
 
-      state.orders.unshift(order);
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]");
+      orders.unshift(order);
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
 
-      if (customer || phone) {
-        const existing = state.customers.find(
-          (c) => (phone && c.phone === phone) || c.name.toLowerCase() === customer.toLowerCase()
-        );
-        if (!existing) {
-          state.customers.unshift({
-            id: "c-" + Date.now(),
-            name: customer || "Khách lẻ",
-            phone,
-            address,
-            hasZalo: Boolean(phone)
-          });
-        } else if (address && !existing.address) {
-          existing.address = address;
-        }
+      // Reset các ô nhập riêng của đơn, NHƯNG giữ nguyên thông tin ngân hàng/STK/chủ TK
+      document.getElementById("ord-customer").value = "";
+      document.getElementById("ord-phone").value = "";
+      document.getElementById("ord-address").value = "";
+      document.getElementById("ord-machine").value = "";
+      document.getElementById("ord-machine-select").value = "";
+      document.getElementById("ord-price").value = "0";
+      document.getElementById("ord-ship").value = "0";
+      document.getElementById("ord-deposit").value = "0";
+      currentOrderImageBase64 = "";
+      document.getElementById("ord-image-preview").classList.add("hidden");
+
+      generateNewOrderCode();
+      loadBankDefaults();
+      recalcOrderTotals();
+      renderOrders();
+      openReceiptModal(order.id);
+    }
+
+    function deleteOrder(id) {
+      if (!confirm("Xóa đơn hàng này?")) return;
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]").filter(o => o.id !== id);
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]");
+      const q = (document.getElementById("order-search").value || "").toLowerCase();
+      const filtered = orders.filter(o =>
+        o.code.toLowerCase().includes(q) ||
+        o.customer.toLowerCase().includes(q) ||
+        o.machine.toLowerCase().includes(q)
+      );
+
+      document.getElementById("order-count").textContent = orders.length;
+
+      // Cập nhật thống kê tổng quan
+      let rev = 0, dep = 0, rem = 0;
+      orders.forEach(o => { rev += o.total; dep += o.deposit; rem += o.remain; });
+      document.getElementById("stat-orders").textContent = orders.length;
+      document.getElementById("stat-revenue").textContent = formatMoney(rev);
+      document.getElementById("stat-deposit").textContent = formatMoney(dep);
+      document.getElementById("stat-remain").textContent = formatMoney(rem);
+
+      const listEl = document.getElementById("order-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Chưa có đơn hàng phù hợp.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(o => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-indigo-700">${o.code} • ${o.customer}</span>
+              <span class="text-xs font-bold text-slate-500">${o.deliveryDate || ""}</span>
+            </div>
+            <div class="text-xs text-slate-700 font-semibold">${o.machine}</div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span>Tổng: <b>${formatMoney(o.total)}</b></span>
+              <span class="text-rose-600">Còn lại: <b>${formatMoney(o.remain)}</b></span>
+            </div>
+            <div class="flex gap-2 pt-1.5">
+              <button onclick="openReceiptModal(${o.id})" class="flex-1 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Xem & In phiếu</button>
+              <button onclick="deleteOrder(${o.id})" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
+            </div>
+          </div>
+        `).join("");
       }
 
-      if (accountNo) state.settings.accountNo = accountNo;
-      if (accountOwner) state.settings.accountOwner = accountOwner;
-      state.settings.bankCode = bankCode;
+      // Danh sách ở tab Tổng quan & Khách hàng
+      const recentEl = document.getElementById("overview-recent-list");
+      recentEl.innerHTML = orders.slice(0, 5).map(o => `
+        <div onclick="openReceiptModal(${o.id})" class="cursor-pointer flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">${o.code} - ${o.customer}</div>
+            <div class="text-[11px] text-slate-500">${o.machine}</div>
+          </div>
+          <div class="font-bold text-indigo-700">${formatMoney(o.total)}</div>
+        </div>
+      `).join("") || "Chưa có đơn hàng nào.";
 
-      e.target.reset();
-      document.getElementById("ordAccountNo").value = state.settings.accountNo;
-      document.getElementById("ordAccountOwner").value = state.settings.accountOwner;
-      renderBankButton("ordBankBtn", state.settings.bankCode);
-      saveState();
-      alert("Đã lưu đơn hàng #" + order.id);
+      const custEl = document.getElementById("customer-list");
+      const uniqueCust = {};
+      orders.forEach(o => {
+        const key = o.customer + "_" + (o.phone || "");
+        if (!uniqueCust[key]) uniqueCust[key] = { name: o.customer, phone: o.phone, address: o.address, count: 0, total: 0 };
+        uniqueCust[key].count++;
+        uniqueCust[key].total += o.total;
+      });
+      const custArr = Object.values(uniqueCust);
+      custEl.innerHTML = custArr.length ? custArr.map(c => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="font-bold text-slate-800">${c.name} ${c.phone ? `(${c.phone})` : ""}</div>
+          <div class="text-xs text-slate-500">${c.address || "Chưa cập nhật địa chỉ"}</div>
+          <div class="text-xs font-semibold text-indigo-700 mt-1">Đã mua ${c.count} đơn • Tổng ${formatMoney(c.total)}</div>
+        </div>
+      `).join("") : "Chưa có dữ liệu khách hàng.";
     }
 
-    function addMachine(e) {
-      e.preventDefault();
-      const name = document.getElementById("macName").value.trim();
-      const qty = Math.max(1, parseInt(document.getElementById("macQty").value || "1", 10));
-      const price = parseMoney(document.getElementById("macPrice").value);
-      state.machines.unshift({ id: "m-" + Date.now(), name, qty, price });
-      e.target.reset();
-      document.getElementById("macQty").value = 1;
-      saveState();
+    // Hiển thị phiếu bán hàng
+    function openReceiptModal(orderId) {
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]");
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      activeReceiptOrder = o;
+
+      const endWarranty = addMonthsToDateVN(o.deliveryDate, o.warranty);
+      let depositBankHtml = "";
+      if (o.depositMethod === "Chuyển khoản" && o.deposit > 0) {
+        depositBankHtml = `<div><b>Nhận cọc ngân hàng:</b> ${o.depositBank} • ${formatMoney(o.depositBankAmount)} • STK: ${o.depositStk} (${o.depositOwner})</div>`;
+      }
+
+      let remainBankHtml = "";
+      if (o.remainMethod === "Chuyển khoản" && o.remain > 0) {
+        remainBankHtml = `<div><b>NH thanh toán còn lại:</b> ${o.remainBank} • STK: ${o.remainStk} (${o.remainOwner})</div>`;
+      }
+
+      document.getElementById("receipt-body").innerHTML = `
+        <div><b>Mã đơn:</b> ${o.code} • <b>Ngày giao:</b> ${o.deliveryDate || ""}</div>
+        <div><b>Khách hàng:</b> ${o.customer} ${o.phone ? `(${o.phone})` : ""}</div>
+        <div><b>Địa chỉ:</b> ${o.address || ""}</div>
+        <div><b>Máy:</b> ${o.machine} • <b>Bảo hành:</b> ${o.warranty} tháng (Hết BH: ${endWarranty})</div>
+        ${o.image ? `<div class="py-2"><img src="${o.image}" class="w-24 h-28 object-cover rounded-xl border border-slate-300" /></div>` : ""}
+        <hr class="my-2.5 border-slate-200" />
+        <div><b>Tổng tiền:</b> ${formatMoney(o.total)}</div>
+        <div><b>Đã cọc/thanh toán:</b> ${formatMoney(o.deposit)} (${o.depositMethod})</div>
+        ${depositBankHtml}
+        <div><b>Còn lại:</b> ${formatMoney(o.remain)} (${o.remainMethod})</div>
+        ${remainBankHtml}
+      `;
+
+      const modal = document.getElementById("receipt-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
-    function openCustomerModal() {
-      document.getElementById("customerModal").classList.add("open");
+    function closeReceiptModal() {
+      const modal = document.getElementById("receipt-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
-    function closeCustomerModal() {
-      document.getElementById("customerModal").classList.remove("open");
+    function downloadReceiptPDF() {
+      if (!activeReceiptOrder) return;
+      const el = document.getElementById("receipt-printable");
+      html2pdf().set({
+        margin: 10,
+        filename: `PhieuBanHang_${activeReceiptOrder.code.replace("#", "")}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      }).from(el).save();
     }
 
-    function saveNewCustomer(e) {
-      e.preventDefault();
-      const name = document.getElementById("cusName").value.trim();
-      const phone = document.getElementById("cusPhone").value.trim();
-      const address = document.getElementById("cusAddress").value.trim();
-      const hasZalo = document.getElementById("cusHasZalo").checked;
-      state.customers.unshift({ id: "c-" + Date.now(), name, phone, address, hasZalo });
-      e.target.reset();
-      document.getElementById("cusHasZalo").checked = true;
-      closeCustomerModal();
-      saveState();
+    // Chuyển tab
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+
+      ["overview", "orders", "inventory", "customers", "assistant"].forEach(name => {
+        const btn = document.getElementById("nav-" + name);
+        if (btn) btn.classList.toggle("text-indigo-600", name === tabName);
+      });
     }
 
-    /* Assistant & TTS */
-    function populateVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      const sel = document.getElementById("cfgVoiceSelect");
-      if (!sel) return;
-      const prev = state.settings.voiceURI || "__DEVICE_DEFAULT__";
-      sel.innerHTML = `<option value="__DEVICE_DEFAULT__">Giọng mặc định của trợ lý Google / Thiết bị</option>` +
-        voices.map((v) => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${v.lang})</option>`).join("");
-      sel.value = prev;
+    // Cài đặt & giọng đọc
+    function saveSettings() {
+      const settings = {
+        voiceRate: document.getElementById("set-voice-rate").value,
+        oauthId: document.getElementById("set-oauth-id").value.trim(),
+        geminiKey: document.getElementById("set-gemini-key").value.trim(),
+        geminiModel: document.getElementById("set-gemini-model").value
+      };
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      alert("Đã lưu toàn bộ cấu hình!");
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
+    function loadSettings() {
+      const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || "{}");
+      if (settings.voiceRate) document.getElementById("set-voice-rate").value = settings.voiceRate;
+      if (settings.oauthId) document.getElementById("set-oauth-id").value = settings.oauthId;
+      if (settings.geminiKey) document.getElementById("set-gemini-key").value = settings.geminiKey;
+      if (settings.geminiModel) document.getElementById("set-gemini-model").value = settings.geminiModel;
     }
 
     function speakText(text) {
-      if (!state.settings.assistantEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "vi-VN";
-        if (state.settings.voiceURI && state.settings.voiceURI !== "__DEVICE_DEFAULT__") {
-          const found = window.speechSynthesis.getVoices().find((v) => v.voiceURI === state.settings.voiceURI);
-          if (found) utter.voice = found;
-        }
-        window.speechSynthesis.speak(utter);
-      } catch {}
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "vi-VN";
+      utter.rate = Number(document.getElementById("set-voice-rate").value) || 1.0;
+      window.speechSynthesis.speak(utter);
     }
 
-    function appendChat(from, text, shouldSpeak = false) {
-      state.chatHistory.push({ from, text });
-      if (state.chatHistory.length > 60) state.chatHistory = state.chatHistory.slice(-60);
-      saveState(true);
-      if (from === "bot" && shouldSpeak) speakText(text);
+    function testAssistantVoice() {
+      speakText("Tôi là trợ lý ViLuongBUSINESS, tôi có thể giúp gì được cho bạn?");
     }
 
-    function triggerWakeAssistant() {
-      switchTab("assistant");
-      const reply = "Tôi là trợ lý ViLuongBUSINESS, tôi có thể giúp gì được cho bạn?";
-      appendChat("bot", reply, true);
-    }
+    function sendAssistantMessage() {
+      const input = document.getElementById("assistant-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
 
-    function sendAssistantText(customText) {
-      const input = document.getElementById("assistantInput");
-      const text = (customText ?? input.value).trim();
-      if (!text) return;
-      if (!customText) input.value = "";
-      appendChat("user", text, false);
+      const box = document.getElementById("assistant-chat-box");
+      box.innerHTML += `<div class="flex justify-end"><div class="bg-slate-200 text-slate-900 rounded-2xl rounded-tr-sm px-3.5 py-2 max-w-[85%]">${msg}</div></div>`;
 
-      const lower = text.toLowerCase();
-      const wake = (state.settings.wakePhrase || "ok trợ lý").toLowerCase().trim();
-
-      if (lower.includes(wake)) {
-        appendChat("bot", "Tôi là trợ lý ViLuongBUSINESS, tôi có thể giúp gì được cho bạn?", true);
-        return;
+      let reply = "Tôi đã ghi nhận yêu cầu của anh. Anh có thể chuyển sang tab Đơn hàng hoặc Kho máy để thao tác nhanh nhé.";
+      if (msg.toLowerCase().includes("tạo đơn")) {
+        reply = "Bạn muốn tạo đơn hàng tên máy là gì và giá bán bao nhiêu?";
       }
 
-      if (lower.includes("tạo đơn")) {
-        const priceMatch = text.match(/giá\s*([\d.,]+)/i) || text.match(/([\d]{5,})/);
-        const price = priceMatch ? parseMoney(priceMatch[1]) : 0;
-        const machineMatch = text.match(/máy\s+([a-zà-ỹ0-9\s-]+?)(?=\s+(?:giá|cọc|khách)|$)/i);
-        const machineName = machineMatch ? machineMatch[1].trim() : "Máy bán theo lệnh thoại";
-
-        if (price > 0) {
-          const order = {
-            id: "DH" + (1001 + state.orders.length),
-            customer: "Khách tạo bằng giọng nói",
-            phone: "",
-            address: "",
-            machineName,
-            price,
-            shipping: 0,
-            deposit: 0,
-            bankCode: state.settings.bankCode,
-            bankAmount: 0,
-            accountNo: state.settings.accountNo,
-            accountOwner: state.settings.accountOwner,
-            createdAt: new Date().toLocaleString("vi-VN")
-          };
-          state.orders.unshift(order);
-          saveState();
-          appendChat("bot", `Đã tạo đơn #${order.id}: ${machineName}, giá ${formatDots(price)} VNĐ.`, true);
-        } else {
-          appendChat("bot", "Bạn muốn tạo đơn tên máy là gì và giá bán bao nhiêu?", true);
-        }
-        return;
-      }
-
-      appendChat("bot", "Tôi đã nghe: " + text + ". Bạn có thể nói 'tạo đơn máy may giá 5000000' để tạo đơn nhanh.", true);
+      setTimeout(() => {
+        box.innerHTML += `<div class="bg-indigo-600 text-white rounded-2xl rounded-tl-sm px-3.5 py-2 max-w-[85%]">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+        speakText(reply);
+      }, 250);
     }
 
-    function startVoiceRecognition(isWakeLoop) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Thiết bị/trình duyệt chưa hỗ trợ nhận diện giọng nói trực tiếp.");
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "vi-VN";
-      rec.interimResults = false;
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript || "";
-        const wake = (state.settings.wakePhrase || "ok trợ lý").toLowerCase().trim();
-        if (transcript.toLowerCase().includes(wake)) {
-          triggerWakeAssistant();
-        } else if (!isWakeLoop) {
-          sendAssistantText(transcript);
-        }
-      };
-      rec.start();
-    }
-
-    function simulateTransferNotification() {
-      const msg = "Thông báo nhận tiền chuyển khoản: +5.000.000 VNĐ từ khách hàng chuyển khoản đơn hàng.";
-      appendChat("bot", msg, state.settings.readTransfer);
-    }
-
-    /* Google Drive Real OAuth Sync */
-    function toggleDriveSync(enabled) {
-      state.settings.driveEnabled = enabled;
-      if (enabled && !state.settings.googleAccessToken) {
-        loginGoogleDrive(false);
-      } else {
-        saveState();
-      }
-    }
-
-    function loginGoogleDrive(isFirstLaunchFlow) {
-      const clientId = (document.getElementById("cfgGoogleClientId")?.value || state.settings.googleClientId || "").trim();
-      if (!clientId) {
-        alert("Vui lòng nhập Google OAuth Client ID trong phần Cài đặt trước khi đăng nhập Google Drive thật.");
-        switchTab("settings");
-        return;
-      }
-      state.settings.googleClientId = clientId;
-      saveState(true);
-
-      const loadGisAndAuth = () => {
-        const tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: "https://www.googleapis.com/auth/drive.file",
-          callback: async (tokenResponse) => {
-            if (!tokenResponse || !tokenResponse.access_token) return;
-            state.settings.googleAccessToken = tokenResponse.access_token;
-            state.settings.driveEnabled = true;
-
-            try {
-              const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-                headers: { Authorization: "Bearer " + tokenResponse.access_token }
-              });
-              if (infoRes.ok) {
-                const info = await infoRes.json();
-                state.settings.googleEmail = info.email || "Tài khoản Google";
-              }
-            } catch {}
-
-            saveState(true);
-            const cloudPayload = await fetchBackupFromDrive(tokenResponse.access_token);
-            if (cloudPayload) {
-              pendingDriveBackupPayload = cloudPayload;
-              document.getElementById("restoreConfirmModal").classList.add("open");
-            } else {
-              await syncNowToDrive(false);
-              if (isFirstLaunchFlow) {
-                state.firstLaunchDone = true;
-                saveState(true);
-              }
-            }
-          }
-        });
-        tokenClient.requestAccessToken({ prompt: "consent" });
-      };
-
-      if (window.google?.accounts?.oauth2) {
-        loadGisAndAuth();
-      } else {
-        const s = document.createElement("script");
-        s.src = "https://accounts.google.com/gsi/client";
-        s.onload = loadGisAndAuth;
-        document.head.appendChild(s);
-      }
-    }
-
-    async function findDriveBackupFile(token) {
-      const q = encodeURIComponent("name='viluong_business_backup.json' and trashed=false");
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return (data.files && data.files[0]) || null;
-    }
-
-    async function fetchBackupFromDrive(token) {
-      const file = await findDriveBackupFile(token);
-      if (!file) return null;
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!res.ok) return null;
-      return await res.json();
-    }
-
-    async function syncNowToDrive(silent = false) {
-      const token = state.settings.googleAccessToken;
-      if (!token) {
-        if (!silent) alert("Bạn chưa đăng nhập Google Drive.");
-        return;
-      }
-
-      const payload = {
-        updatedAt: new Date().toISOString(),
-        orders: state.orders,
-        customers: state.customers,
-        machines: state.machines,
-        settings: {
-          ...state.settings,
-          googleAccessToken: ""
-        }
-      };
-
-      const existingFile = await findDriveBackupFile(token);
-      const boundary = "-------314159265358979323846";
-      const metadata = {
-        name: "viluong_business_backup.json",
-        mimeType: "application/json"
-      };
-
-      const body =
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(payload)}\r\n` +
-        `--${boundary}--`;
-
-      const url = existingFile
-        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFile.id}?uploadType=multipart`
-        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-      const method = existingFile ? "PATCH" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": `multipart/related; boundary=${boundary}`
-        },
-        body
-      });
-
-      if (!silent) {
-        alert(res.ok ? "Đã đồng bộ dữ liệu lên Google Drive thành công." : "Không thể đồng bộ lên Google Drive.");
-      }
-    }
-
-    async function promptRestoreFromDrive() {
-      if (!state.settings.googleAccessToken) {
-        loginGoogleDrive(false);
-        return;
-      }
-      const data = await fetchBackupFromDrive(state.settings.googleAccessToken);
-      if (!data) {
-        alert("Chưa tìm thấy bản sao lưu nào trên Google Drive.");
-        return;
-      }
-      pendingDriveBackupPayload = data;
-      document.getElementById("restoreConfirmModal").classList.add("open");
-    }
-
-    function confirmRestoreChoice(yes) {
-      document.getElementById("restoreConfirmModal").classList.remove("open");
-      if (yes && pendingDriveBackupPayload) {
-        const d = pendingDriveBackupPayload;
-        state.orders = Array.isArray(d.orders) ? d.orders : state.orders;
-        state.customers = Array.isArray(d.customers) ? d.customers : state.customers;
-        state.machines = Array.isArray(d.machines) ? d.machines : state.machines;
-        if (d.settings) {
-          state.settings = {
-            ...state.settings,
-            ...d.settings,
-            googleAccessToken: state.settings.googleAccessToken,
-            googleEmail: state.settings.googleEmail
-          };
-        }
-      }
-      pendingDriveBackupPayload = null;
-      state.firstLaunchDone = true;
-      saveState(true);
-    }
-
-    function dismissFirstLaunchGoogle() {
-      document.getElementById("firstLaunchGoogleModal").classList.remove("open");
-      state.firstLaunchDone = true;
-      saveState(true);
-    }
-
-    function saveSettingsFromInputs() {
-      state.settings.driveEnabled = document.getElementById("cfgDriveEnabled").checked;
-      state.settings.googleClientId = document.getElementById("cfgGoogleClientId").value.trim();
-      state.settings.assistantEnabled = document.getElementById("cfgAssistantEnabled").checked;
-      state.settings.wakeEnabled = document.getElementById("cfgWakeEnabled").checked;
-      state.settings.wakePhrase = (document.getElementById("cfgWakePhrase").value || "ok trợ lý").trim();
-      state.settings.readTransfer = document.getElementById("cfgReadTransfer").checked;
-      state.settings.voiceURI = document.getElementById("cfgVoiceSelect").value;
-      state.settings.accountNo = document.getElementById("cfgAccountNo").value.trim();
-      state.settings.accountOwner = document.getElementById("cfgAccountOwner").value.trim();
-      saveState();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderAll() {
-      const totalRevenue = state.orders.reduce((s, o) => s + (o.price || 0) + (o.shipping || 0), 0);
-      const totalPaid = state.orders.reduce((s, o) => s + (o.deposit || 0), 0);
-      const totalMachines = state.machines.reduce((s, m) => s + (m.qty || 0), 0);
-
-      document.getElementById("statRevenue").textContent = formatDots(totalRevenue);
-      document.getElementById("statPaid").textContent = formatDots(totalPaid);
-      document.getElementById("statOrders").textContent = formatDots(state.orders.length);
-      document.getElementById("statMachines").textContent = formatDots(totalMachines);
-
-      const driveActive = state.settings.driveEnabled && Boolean(state.settings.googleAccessToken);
-      document.getElementById("driveStatusBadge").textContent = driveActive ? "Drive: Đang bật" : "Drive: Tắt";
-      document.getElementById("googleAccountBadge").textContent = state.settings.googleEmail || "Chưa đăng nhập";
-      document.getElementById("orderCodeBadge").textContent = "#DH" + (1001 + state.orders.length);
-
-      document.getElementById("cfgDriveEnabled").checked = Boolean(state.settings.driveEnabled);
-      document.getElementById("cfgGoogleClientId").value = state.settings.googleClientId || "";
-      document.getElementById("cfgAssistantEnabled").checked = Boolean(state.settings.assistantEnabled);
-      document.getElementById("cfgWakeEnabled").checked = Boolean(state.settings.wakeEnabled);
-      document.getElementById("cfgWakePhrase").value = state.settings.wakePhrase || "ok trợ lý";
-      document.getElementById("cfgReadTransfer").checked = Boolean(state.settings.readTransfer);
-      document.getElementById("cfgAccountNo").value = state.settings.accountNo || "";
-      document.getElementById("cfgAccountOwner").value = state.settings.accountOwner || "";
-      document.getElementById("assistantStateBadge").textContent = state.settings.assistantEnabled ? "Đang bật" : "Đang tắt";
-
-      if (!document.getElementById("ordAccountNo").value) {
-        document.getElementById("ordAccountNo").value = state.settings.accountNo || "";
-      }
-      if (!document.getElementById("ordAccountOwner").value) {
-        document.getElementById("ordAccountOwner").value = state.settings.accountOwner || "";
-      }
-
-      renderBankButton("ordBankBtn", document.getElementById("ordBankCode")?.value || state.settings.bankCode);
-      renderBankButton("cfgBankBtn", state.settings.bankCode);
-
-      // Stock dropdown
-      const sel = document.getElementById("ordMachineSelect");
-      const currentMacVal = sel.value;
-      sel.innerHTML = `<option value="">-- Nhập tay hoặc chọn kho --</option>` +
-        state.machines.map((m) => `<option value="${m.id}">${escapeHtml(m.name)} (${formatDots(m.price)} VNĐ)</option>`).join("");
-      sel.value = currentMacVal;
-
-      // Orders list
-      const ordersHtml = state.orders.length
-        ? state.orders.map((o) => {
-            const b = getBank(o.bankCode);
-            return `
-              <div class="list-item">
-                <div class="item-top">
-                  <span>#${escapeHtml(o.id)} • ${escapeHtml(o.customer)}</span>
-                  <span>${formatDots(o.price)} VNĐ</span>
-                </div>
-                <div class="item-meta">Máy: ${escapeHtml(o.machineName)} • Cọc: ${formatDots(o.deposit)} VNĐ • <span style="color:${b.color};font-weight:700;">${b.code}</span></div>
-                ${o.address ? `<div class="item-meta">Địa chỉ: ${escapeHtml(o.address)}</div>` : ""}
-              </div>
-            `;
-          }).join("")
-        : `<div class="item-meta">Chưa có đơn hàng nào.</div>`;
-      document.getElementById("ordersList").innerHTML = ordersHtml;
-      document.getElementById("recentOrdersList").innerHTML = ordersHtml;
-
-      // Inventory list
-      document.getElementById("inventoryList").innerHTML = state.machines.length
-        ? state.machines.map((m) => `
-            <div class="list-item">
-              <div class="item-top">
-                <span>${escapeHtml(m.name)}</span>
-                <span>${formatDots(m.price)} VNĐ</span>
-              </div>
-              <div class="item-meta">Tồn kho: ${formatDots(m.qty)} máy</div>
-            </div>
-          `).join("")
-        : `<div class="item-meta">Kho máy đang trống.</div>`;
-
-      // Customers list
-      document.getElementById("customersList").innerHTML = state.customers.length
-        ? state.customers.map((c) => {
-            const cleanPhone = (c.phone || "").replace(/[^\d]/g, "");
-            const zaloLink = cleanPhone ? `https://zalo.me/${cleanPhone}` : "https://zalo.me";
-            return `
-              <div class="list-item">
-                <div class="item-top">
-                  <span>${escapeHtml(c.name)}</span>
-                  <span>${escapeHtml(c.phone || "")} ${c.hasZalo ? `<a class="zalo-chip" href="${zaloLink}" target="_blank" rel="noopener">Zalo</a>` : ""}</span>
-                </div>
-                <div class="item-meta">${escapeHtml(c.address || "Chưa có địa chỉ")}</div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="item-meta">Chưa có dữ liệu khách hàng.</div>`;
-
-      // Chat history
-      const chatBox = document.getElementById("assistantChatBox");
-      chatBox.innerHTML = state.chatHistory
-        .map((m) => `<div class="msg ${m.from === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>`)
-        .join("");
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
+    // Khởi chạy ứng dụng
     window.addEventListener("DOMContentLoaded", () => {
-      const hiddenBankInput = document.createElement("input");
-      hiddenBankInput.type = "hidden";
-      hiddenBankInput.id = "ordBankCode";
-      hiddenBankInput.value = state.settings.bankCode;
-      document.getElementById("orderForm").appendChild(hiddenBankInput);
-
-      renderAll();
-      populateVoices();
-
-      if (!state.firstLaunchDone) {
-        document.getElementById("firstLaunchGoogleModal").classList.add("open");
-      }
+      initBankSelects();
+      loadBankDefaults();
+      loadSettings();
+      generateNewOrderCode();
+      document.getElementById("ord-delivery-date").value = new Date().toISOString().split("T")[0];
+      toggleBankBoxes();
+      recalcOrderTotals();
+      renderInventory();
+      renderOrders();
     });
   </script>
 </body>
