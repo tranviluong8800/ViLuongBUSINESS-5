@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
   <title>VĨ LƯƠNG BUSINESS</title>
-  <link id="faviconLink" rel="icon" type="image/png" href="10260.png" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" href="10260.png" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -288,7 +288,7 @@
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px); transform: translateX(-50%);
       background: #0f172a; color: #ffffff; padding: 9px 14px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 600; z-index: 80; display: none; max-width: 92vw;
+      font-size: 12.5px; font-weight: 600; z-index: 85; display: none; max-width: 92vw;
       text-align: center; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
     }
 
@@ -301,13 +301,12 @@
     .invoice-body { padding: 20px; max-width: 680px; width: 100%; margin: 0 auto; }
 
     .sig-box { margin-top: 18px; display: flex; justify-content: flex-end; }
-    .sig-inner { text-align: center; min-width: 200px; }
-    .sig-svg { width: 185px; height: 78px; display: block; margin: 4px auto; }
+    .sig-inner { text-align: center; min-width: 210px; }
+    .sig-svg { width: 190px; height: 92px; display: block; margin: 4px auto; }
 
     .google-auth-banner { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 10px; }
     .google-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: var(--bg-card-2); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
 
-    /* Bong bóng chào mừng / đăng nhập Google / khôi phục dữ liệu khi mở app lần đầu */
     .onboarding-bubble-wrap {
       position: fixed; inset: 0; z-index: 75;
       background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(5px);
@@ -345,7 +344,7 @@
 <body data-theme="light-clean">
   <header class="topbar">
     <div class="brand-wrap">
-      <img id="headerAppIcon" src="10260.png" alt="Vĩ Lương Business Icon" class="app-brand-icon" />
+      <img id="headerAppIcon" src="" alt="Vĩ Lương Business Icon" class="app-brand-icon" />
       <div style="min-width:0;">
         <div class="brand-title">VĨ LƯƠNG BUSINESS</div>
         <div class="brand-sub" id="headerAccountSub">Quản trị chính • Chưa đăng nhập Google</div>
@@ -730,7 +729,7 @@
       <div class="card">
         <h2 class="card-title">Biểu tượng ứng dụng &amp; Đóng gói APK</h2>
         <div class="google-auth-banner" style="margin-top:10px;">
-          <img id="settingsAppIconPreview" src="10260.png" alt="Icon ứng dụng" class="app-brand-icon" style="width:52px;height:52px;" />
+          <img id="settingsAppIconPreview" src="" alt="Icon ứng dụng" class="app-brand-icon" style="width:52px;height:52px;" />
           <div style="min-width:0;flex:1;">
             <div style="font-weight:700;font-size:13.5px;">Icon Vĩ Lương Business</div>
             <div class="muted">Đặt file ảnh icon (ví dụ <code>10260.png</code>) cùng thư mục <code>index.html</code> hoặc chọn ảnh bên dưới để nhúng trực tiếp vào file HTML.</div>
@@ -738,7 +737,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('customAppIconInput').click()">🖼️ Chọn ảnh icon nhúng vào HTML</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="resetCustomAppIcon()">♻️ Dùng mặc định (10260.png)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetCustomAppIcon()">♻️ Dùng mặc định</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="reopenFirstRunOnboarding()">🔄 Mở lại luồng lần đầu</button>
         </div>
         <input type="file" id="customAppIconInput" accept="image/*" style="display:none;" onchange="handleCustomAppIconSelect(event)" />
@@ -882,9 +881,9 @@
   <div id="firstRunBubbleWrap" class="onboarding-bubble-wrap" role="dialog" aria-modal="true" aria-labelledby="firstRunBubbleTitle">
     <div class="onboarding-bubble">
       <div class="bubble-head">
-        <img id="bubbleAppIcon" src="10260.png" alt="Icon" class="app-brand-icon" style="width:46px;height:46px;" />
+        <img id="bubbleAppIcon" src="" alt="Icon" class="app-brand-icon" style="width:46px;height:46px;" />
         <div style="min-width:0;flex:1;">
-          <span class="bubble-pill" id="firstRunStepBadge">BƯỚC 1 / 2 • KHỞI CHẠY LẦN ĐẦU</span>
+          <span class="bubble-pill" id="firstRunStepBadge">BƯỚC 1 / 2 • LẦN ĐẦU MỞ APP</span>
           <div style="font-weight:800;font-size:15.5px;" id="firstRunBubbleTitle">Đăng nhập tài khoản Google</div>
         </div>
       </div>
@@ -985,7 +984,16 @@
 
   <script>
     const STORAGE_KEY = "VL_BUSINESS_STATE_V3";
-    const DEFAULT_APP_ICON = "10260.png";
+    const BUILTIN_SVG_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs>' +
+      '<rect width="512" height="512" rx="118" fill="url(#g)"/>' +
+      '<circle cx="256" cy="242" r="118" fill="none" stroke="#ffffff" stroke-width="26" stroke-dasharray="44 18"/>' +
+      '<circle cx="256" cy="242" r="46" fill="#ffffff"/>' +
+      '<text x="256" y="438" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="66">VL</text>' +
+      '</svg>'
+    );
+    const DEFAULT_APP_ICON = BUILTIN_SVG_ICON;
     const DRIVE_BACKUP_FILE_NAME = "vi-luong-business-drive-backup.json";
     const GREETING_PHRASE = "Tôi là trợ lý AI Vĩ Lương Business, tôi có thể giúp gì được cho bạn";
 
@@ -1175,7 +1183,10 @@
       [hdrIcon, setIcon, bubIcon].forEach((imgEl) => {
         if (!imgEl) return;
         imgEl.src = src;
-        imgEl.onerror = () => { imgEl.src = DEFAULT_APP_ICON; };
+        imgEl.onerror = () => {
+          imgEl.onerror = null;
+          imgEl.src = BUILTIN_SVG_ICON;
+        };
       });
 
       if (typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
@@ -1192,8 +1203,8 @@
             background_color: pal.bg,
             theme_color: pal.bg,
             icons: [
-              { src, sizes: "192x192", type: "image/png" },
-              { src, sizes: "512x512", type: "image/png" }
+              { src, sizes: "192x192", type: src.startsWith("data:image/svg") ? "image/svg+xml" : "image/png" },
+              { src, sizes: "512x512", type: src.startsWith("data:image/svg") ? "image/svg+xml" : "image/png" }
             ]
           };
           const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
@@ -1239,7 +1250,7 @@
       state.settings.customAppIcon = "";
       saveState();
       applyAppIconAssets();
-      showToast("Đã khôi phục icon mặc định (10260.png)");
+      showToast("Đã khôi phục icon mặc định");
     }
 
     function getConfiguredGoogleClientId() {
@@ -1250,15 +1261,22 @@
       return (state.settings.googleClientId || "").trim();
     }
 
+    const SIGNATURE_SVG_PATHS = `
+      <path d="M188 12 C156 10, 118 32, 96 64 C74 96, 68 126, 86 134 C104 142, 134 114, 152 84 C162 66, 162 54, 152 62 C136 76, 118 106, 128 118 C138 130, 164 106, 174 86 C180 74, 176 70, 170 84 C164 98, 164 114, 172 118 C182 122, 198 98, 206 78" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M108 112 C94 128, 86 146, 86 164" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M178 44 L174 166 L146 132" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M92 142 L266 56" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="128" cy="48" r="2.6" fill="#1e3a8a"/>
+      <circle cx="186" cy="138" r="2.6" fill="#1e3a8a"/>
+    `;
+
     function renderSignatureBlockHtml() {
       return `
         <div class="sig-box">
           <div class="sig-inner">
             <div style="font-weight:700;font-size:13.5px;">Người lập phiếu / Xác nhận</div>
-            <svg class="sig-svg" viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg" aria-label="Chữ ký Trần Vĩ Lương">
-              <path d="M124 14 C104 16, 92 42, 95 66 C98 86, 118 89, 134 74 C146 62, 138 42, 121 48 C103 54, 96 76, 113 84 C128 90, 152 68, 162 42 C166 31, 163 24, 159 38 C154 55, 152 78, 156 92" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M90 66 C126 57, 178 46, 224 38" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M106 86 L127 56 L133 88" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg class="sig-svg" viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg" aria-label="Chữ ký Trần Vĩ Lương">
+              ${SIGNATURE_SVG_PATHS}
             </svg>
             <div style="font-weight:700;font-size:13.5px;">Trần Vĩ Lương</div>
           </div>
@@ -1267,6 +1285,15 @@
     }
 
     /* ---------------- LUỒNG MỞ APP LẦN ĐẦU: ĐĂNG NHẬP GOOGLE & KHÔI PHỤC DRIVE ---------------- */
+    function dismissBlockingOverlaysBeforeFirstRun() {
+      ["contextModal", "customerDetailModal", "printBluetoothModal", "invoiceOverlay"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("show");
+      });
+      const searchBar = document.getElementById("globalSearchBar");
+      if (searchBar) searchBar.classList.remove("show");
+    }
+
     function markFirstRunCompleted() {
       state.settings.firstRunCompleted = true;
       pendingFirstRunRestoreAfterAuth = false;
@@ -1285,8 +1312,14 @@
       if (wrap) wrap.classList.remove("show");
     }
 
+    function handleFirstRunGoogleSignInClick() {
+      pendingFirstRunRestoreAfterAuth = true;
+      startRealGoogleSignIn();
+    }
+
     function runFirstRunOnboardingFlow() {
       if (state.settings.firstRunCompleted) return;
+      dismissBlockingOverlaysBeforeFirstRun();
       applyAppIconAssets();
       if (state.settings.googleAuth && state.settings.googleAuth.email) {
         showFirstRunRestoreBubble(state.settings.googleAuth.email);
@@ -1296,6 +1329,7 @@
     }
 
     function showFirstRunGoogleSignInBubble() {
+      dismissBlockingOverlaysBeforeFirstRun();
       const wrap = document.getElementById("firstRunBubbleWrap");
       const badge = document.getElementById("firstRunStepBadge");
       const title = document.getElementById("firstRunBubbleTitle");
@@ -1310,15 +1344,28 @@
       desc.innerHTML = "Chào mừng bạn đến với <b>VĨ LƯƠNG BUSINESS</b>. Hãy đăng nhập tài khoản Google để tiếp tục kiểm tra và khôi phục cấu hình &amp; dữ liệu đã đồng bộ trên Google Drive.";
       scopeBox.style.display = "none";
 
-      actions.innerHTML = `
-        <button type="button" class="btn btn-primary" onclick="pendingFirstRunRestoreAfterAuth = true; startRealGoogleSignIn();">🔐 Đăng nhập tài khoản Google</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="markFirstRunCompleted()">Bỏ qua lần này</button>
-      `;
+      actions.innerHTML = "";
+
+      const signInBtn = document.createElement("button");
+      signInBtn.type = "button";
+      signInBtn.className = "btn btn-primary";
+      signInBtn.textContent = "🔐 Đăng nhập tài khoản Google";
+      signInBtn.addEventListener("click", handleFirstRunGoogleSignInClick);
+
+      const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
+      skipBtn.className = "btn btn-secondary btn-sm";
+      skipBtn.textContent = "Bỏ qua lần này";
+      skipBtn.addEventListener("click", markFirstRunCompleted);
+
+      actions.appendChild(signInBtn);
+      actions.appendChild(skipBtn);
 
       wrap.classList.add("show");
     }
 
     async function showFirstRunRestoreBubble(emailText) {
+      dismissBlockingOverlaysBeforeFirstRun();
       const wrap = document.getElementById("firstRunBubbleWrap");
       const badge = document.getElementById("firstRunStepBadge");
       const title = document.getElementById("firstRunBubbleTitle");
@@ -1335,11 +1382,29 @@
       scopeBox.style.display = "block";
       statusEl.textContent = "Đang tìm bản sao lưu trên Google Drive...";
 
-      actions.innerHTML = `
-        <button type="button" class="btn btn-primary" onclick="confirmFirstRunDriveRestore()">☁️ Khôi phục tất cả dữ liệu &amp; cấu hình</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerJsonRestoreFromFirstRun()">📥 Chọn file sao lưu (.JSON) từ Google Drive / Máy</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="markFirstRunCompleted()">Bắt đầu mới (không khôi phục)</button>
-      `;
+      actions.innerHTML = "";
+
+      const restoreAllBtn = document.createElement("button");
+      restoreAllBtn.type = "button";
+      restoreAllBtn.className = "btn btn-primary";
+      restoreAllBtn.textContent = "☁️ Khôi phục tất cả dữ liệu & cấu hình";
+      restoreAllBtn.addEventListener("click", confirmFirstRunDriveRestore);
+
+      const pickJsonBtn = document.createElement("button");
+      pickJsonBtn.type = "button";
+      pickJsonBtn.className = "btn btn-secondary btn-sm";
+      pickJsonBtn.textContent = "📥 Chọn file sao lưu (.JSON) từ Google Drive / Máy";
+      pickJsonBtn.addEventListener("click", triggerJsonRestoreFromFirstRun);
+
+      const freshStartBtn = document.createElement("button");
+      freshStartBtn.type = "button";
+      freshStartBtn.className = "btn btn-secondary btn-sm";
+      freshStartBtn.textContent = "Bắt đầu mới (không khôi phục)";
+      freshStartBtn.addEventListener("click", markFirstRunCompleted);
+
+      actions.appendChild(restoreAllBtn);
+      actions.appendChild(pickJsonBtn);
+      actions.appendChild(freshStartBtn);
 
       wrap.classList.add("show");
       detectedDriveBackupPayload = await tryFetchGoogleDriveBackup();
@@ -1347,7 +1412,7 @@
       if (detectedDriveBackupPayload) {
         statusEl.textContent = `Đã tìm thấy bản sao lưu mới nhất trên Google Drive cho ${emailText || "tài khoản này"}.`;
       } else {
-        statusEl.textContent = "Chưa có token Drive trực tiếp — bấm 'Khôi phục tất cả dữ liệu & cấu hình' để mở trình chọn file sao lưu từ Google Drive hoặc dùng bản lưu hiện có.";
+        statusEl.textContent = "Bấm 'Khôi phục tất cả dữ liệu & cấu hình' để chọn file sao lưu (.json) trên Google Drive hoặc thiết bị.";
       }
     }
 
@@ -1514,13 +1579,16 @@
             cls: "btn-secondary",
             fn: () => {
               closeContextModal(false);
+              hideFirstRunBubble();
               switchView("settings", true);
-              const inp = document.getElementById("settingGoogleClientId");
-              if (inp) inp.focus();
+              setTimeout(() => {
+                const inp = document.getElementById("settingGoogleClientId");
+                if (inp) inp.focus();
+              }, 80);
             }
           }
         ],
-        true
+        false
       );
     }
 
@@ -1542,12 +1610,12 @@
       }
 
       if (window.location.protocol !== "https:" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-        showToast("Google OAuth yêu cầu chạy qua link HTTPS (hoặc localhost)");
+        openQuickGoogleAccountPicker();
         return;
       }
 
       if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-        showToast("Đang tải thư viện Google Identity Services, hãy thử bấm lại sau 1 giây");
+        openQuickGoogleAccountPicker();
         return;
       }
 
@@ -1582,14 +1650,14 @@
               showToast("Lỗi lấy hồ sơ Google: " + err.message);
             }
           },
-          error_callback: (err) => {
-            showToast("Không mở được cửa sổ Google OAuth: " + (err?.message || "Kiểm tra Authorized JavaScript origins trên Google Cloud"));
+          error_callback: () => {
+            openQuickGoogleAccountPicker();
           }
         });
 
         tokenClient.requestAccessToken({ prompt: "select_account" });
       } catch (err) {
-        showToast("Lỗi khởi tạo Google OAuth: " + err.message);
+        openQuickGoogleAccountPicker();
       }
     }
 
@@ -1669,7 +1737,7 @@
             <div class="google-avatar">G</div>
             <div style="min-width:0;flex:1;">
               <div style="font-weight:700;font-size:13px;">Chưa đăng nhập Google</div>
-              <div class="muted">Bấm <b>Đăng nhập Google</b> để mở hộp chọn tài khoản Google thật trên thiết bị.</div>
+              <div class="muted">Bấm <b>Đăng nhập Google</b> để mở hộp chọn tài khoản Google trên thiết bị.</div>
             </div>
           </div>
         `;
@@ -2827,7 +2895,7 @@
 
     function exportOrderDocx(o) {
       const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Don_${o.code}</title></head><body><h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2><p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p><p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p><p>Địa chỉ: ${escapeHtml(o.address || "")}</p><p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p><p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p><div style='margin-top:24px;text-align:right;'><p><b>Người lập phiếu / Xác nhận</b></p><p style='font-style:italic;color:#1d4ed8;font-size:20px;'>~ Trần Vĩ Lương ~</p><p><b>Trần Vĩ Lương</b></p></div></body></html>`;
+      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Don_${o.code}</title></head><body><h2>PHIẾU BÁN HÀNG - VĨ LƯƠNG BUSINESS</h2><p>Mã đơn: #${escapeHtml(o.code)} | Ngày giao: ${escapeHtml(o.saleDate || "")}</p><p>Khách hàng: ${escapeHtml(o.customerName)} | SĐT: ${escapeHtml(o.customerPhone || "")}</p><p>Địa chỉ: ${escapeHtml(o.address || "")}</p><p>Máy: ${escapeHtml(o.machineName)} | Bảo hành: ${o.warrantyMonths || 0} tháng</p><p>Tổng tiền: ${formatVnd(o.total)} | Đã cọc: ${formatVnd(o.deposit)} | Còn lại: ${formatVnd(rem)}</p><div style='margin-top:24px;text-align:right;'><p><b>Người lập phiếu / Xác nhận</b></p><p style='font-style:italic;color:#1e3a8a;font-size:20px;'>~ Trần Vĩ Lương ~</p><p><b>Trần Vĩ Lương</b></p></div></body></html>`;
       downloadBlob(docHtml, "application/msword", `don-${o.code}.docx`);
       showToast(`Đã lưu don-${o.code}.docx vào thư mục Tải về (Download)`);
     }
@@ -2856,7 +2924,7 @@
       ctx.fillText(`Tổng tiền: ${formatVnd(o.total)}`, 32, 280);
       ctx.fillText(`Đã cọc: ${formatVnd(o.deposit)} • Còn lại: ${formatVnd(rem)}`, 32, 320);
 
-      const sigSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="90" viewBox="0 0 260 110"><path d="M124 14 C104 16, 92 42, 95 66 C98 86, 118 89, 134 74 C146 62, 138 42, 121 48 C103 54, 96 76, 113 84 C128 90, 152 68, 162 42 C166 31, 163 24, 159 38 C154 55, 152 78, 156 92" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 66 C126 57, 178 46, 224 38" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/><path d="M106 86 L127 56 L133 88" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const sigSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 280 180">${SIGNATURE_SVG_PATHS}</svg>`;
       const img = new Image();
       const finish = () => {
         ctx.font = "bold 16px Arial";
@@ -2872,7 +2940,7 @@
         }, mime, 0.92);
       };
       img.onload = () => {
-        ctx.drawImage(img, 465, 365, 220, 88);
+        ctx.drawImage(img, 465, 325, 220, 125);
         finish();
       };
       img.onerror = finish;
