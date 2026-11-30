@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "sync": "npx cap sync",
-    "prepare:web": "vite build"
+    "prepare:web": "vite build --outDir www"
   },
   "keywords": [],
   "author": "",
