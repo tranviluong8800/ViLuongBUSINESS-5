@@ -1,106 +1,104 @@
-function speakAssistantText(text, lang = "vi-VN") {
-  const cleanText = String(text || "").trim();
-  if (!cleanText) return;
+// assistant-voice.js - BAN FIX NUT BAT/TAT - Giu giong Chau Tinh Tri
+(function (global) {
+  "use strict";
+  try {
+    var VOICE_PRESETS = {
+      chau_tinh_tri: { label: "Chau Tinh Tri", rate: 1.06, pitch: 1.08 },
+      standard: { label: "Tieng Viet chuan", rate: 1.0, pitch: 1.0 },
+      calm_slow: { label: "Nhe nhang, cham rai", rate: 0.88, pitch: 0.95 }
+    };
+    var DEFAULT_CONFIG = {
+      voiceStyle: "chau_tinh_tri",
+      ttsVoiceName: "",
+      autoSpeak: true,
+      speechRate: 1.06,
+      pitch: 1.08,
+      volume: 1.0,
+      lang: "vi-VN",
+      isBackgrounded: false,
+      onSpeakStart: null,
+      onSpeakEnd: null,
+      onSpeakError: null,
+      onVoicesChanged: null,
+      onNotify: null
+    };
 
-  const cfg = appState?.settings?.voiceAssistant || {};
-  const volume = typeof cfg.volume === "number" ? Math.max(0, Math.min(1, cfg.volume)) : 0.9;
+    function AssistantVoiceEngine(customConfig) {
+      this.config = Object.assign({}, DEFAULT_CONFIG, customConfig || {});
+      this.voices = [];
+      this.activeUtterance = null;
+      this.isSpeaking = false;
+    }
+    AssistantVoiceEngine.prototype.hasSpeechSynthesis = function () { return false; };
+    AssistantVoiceEngine.prototype.hasNativeBridge = function () {
+      try {
+        return !!(global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech);
+      } catch (e) { return false; }
+    };
+    AssistantVoiceEngine.prototype.updateConfig = function (partial) {
+      try { this.config = Object.assign(this.config, partial || {}); } catch (e) {}
+    };
+    AssistantVoiceEngine.prototype.refreshVoices = function () { return []; };
+    AssistantVoiceEngine.prototype.getVietnameseVoices = function () { return []; };
+    AssistantVoiceEngine.prototype.pickVoice = function () { return null; };
+    AssistantVoiceEngine.prototype.stop = function () {
+      this.isSpeaking = false;
+      try {
+        if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) {
+          global.Capacitor.Plugins.TextToSpeech.stop();
+        }
+      } catch (e) {}
+      try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
+    };
+    AssistantVoiceEngine.prototype.speakAssistantText = function (text, options) {
+      try {
+        var content = (text || "").toString().trim();
+        if (!content) return false;
+        if (!this.config.autoSpeak && !(options && options.force)) return false;
+        var preset = VOICE_PRESETS[this.config.voiceStyle] || VOICE_PRESETS.standard;
+        var rate = (options && options.rate) || preset.rate || this.config.speechRate;
+        var pitch = (options && options.pitch) || preset.pitch || this.config.pitch;
+        var lang = (options && options.lang) || this.config.lang || "vi-VN";
+        var self = this;
+        if (typeof this.config.onSpeakStart === "function") { try { this.config.onSpeakStart(); } catch (e) {} }
+        this.isSpeaking = true;
+        // 1. Uu tien TTS Native - cai nay moi doc duoc tren Android
+        if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) {
+          global.Capacitor.Plugins.TextToSpeech.speak({ text: content, lang: lang, rate: rate, pitch: pitch, volume: 1.0, category: 'ambient' }).then(function () {
+            self.isSpeaking = false;
+            if (typeof self.config.onSpeakEnd === "function") { try { self.config.onSpeakEnd(); } catch (e) {} }
+          }).catch(function () {
+            self.isSpeaking = false;
+          });
+          return true;
+        }
+        // 2. Fallback Web - chi de chay tren trinh duyet, khong lam ket app
+        if (global.speechSynthesis && global.SpeechSynthesisUtterance) {
+          try { global.speechSynthesis.cancel(); } catch (e) {}
+          var u = new global.SpeechSynthesisUtterance(content);
+          u.lang = lang; u.rate = rate; u.pitch = pitch; u.volume = 1.0;
+          u.onend = function () { self.isSpeaking = false; if (typeof self.config.onSpeakEnd === "function") { try { self.config.onSpeakEnd(); } catch (e) {} } };
+          global.speechSynthesis.speak(u);
+          return true;
+        }
+        self.isSpeaking = false;
+        return false;
+      } catch (e) { this.isSpeaking = false; return false; }
+    };
 
-  if (cfg.independentChannel && window.AndroidBridge && typeof window.AndroidBridge.speakIndependent === "function") {
+    var engine = new AssistantVoiceEngine();
+    global.assistantVoiceEngine = engine;
+    global.AssistantVoice = engine;
+    global.AssistantVoiceEngine = AssistantVoiceEngine;
+    global.speakAssistantText = function (t, o) { return engine.speakAssistantText(t, o); };
+    global.stopAssistantSpeech = function () { return engine.stop(); };
+    global.stopSpeak = function () { return engine.stop(); };
+  } catch (e) {
+    // Du co loi gi cung khong cho chet app, de nut Bat/Tat van bam duoc
     try {
-      window.AndroidBridge.speakIndependent(cleanText, lang, volume);
-      return;
-    } catch (err) {
-      console.warn("Lỗi AndroidBridge.speakIndependent:", err);
-    }
+      global.speakAssistantText = function () { return false; };
+      global.stopAssistantSpeech = function () {};
+      global.assistantVoiceEngine = { speakAssistantText: function () { return false; }, stop: function () {}, updateConfig: function () {}, hasNativeBridge: function () { return false; } };
+    } catch (e2) {}
   }
-
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = lang;
-      utter.volume = volume;
-      window.speechSynthesis.speak(utter);
-    } catch (err) {
-      console.warn("Lỗi speechSynthesis:", err);
-    }
-  }
-}
-
-function handleNotificationEvent({ appName, title, body, lang }) {
-  const cfg = appState?.settings?.voiceAssistant || {};
-  const detectedLang = lang || (/[一-龥]/.test(`${title} ${body}`) ? "yue-HK" : "vi-VN");
-  const entry = {
-    id: `TB-${Date.now().toString().slice(-6)}`,
-    time: new Date().toISOString(),
-    appName: String(appName || "Thông báo"),
-    title: String(title || ""),
-    body: String(body || ""),
-    lang: detectedLang
-  };
-
-  updateState((draft) => {
-    draft.notificationLogs = [entry, ...(draft.notificationLogs || [])].slice(0, 100);
-  });
-
-  if (cfg.enabled && cfg.readNotifications) {
-    const allowedLangs = Array.isArray(cfg.notificationLanguages) ? cfg.notificationLanguages : ["vi", "yue"];
-    const shortLang = detectedLang.startsWith("yue") ? "yue" : "vi";
-    if (allowedLangs.includes(shortLang)) {
-      speakAssistantText(`${entry.appName}: ${entry.title}. ${entry.body}`, detectedLang);
-    }
-  }
-
-  return entry;
-}
-
-function processAssistantCommand(rawCommand) {
-  const cmd = String(rawCommand || "").trim();
-  if (!cmd) return "Bạn chưa nhập hoặc nói nội dung lệnh.";
-
-  const lower = cmd.toLowerCase();
-  const metrics = computeOverviewMetrics(appState);
-
-  if (lower.includes("doanh thu") || lower.includes("lợi nhuận") || lower.includes("hôm nay")) {
-    return `Hôm nay doanh thu ${formatMoney(metrics.todayRevenue)}, lợi nhuận ước tính ${formatMoney(metrics.todayProfit)}. Tháng này doanh thu ${formatMoney(metrics.monthRevenue)}.`;
-  }
-
-  if (lower.includes("tồn kho") || lower.includes("kho máy") || lower.includes("còn mấy")) {
-    const lines = (appState.inventory || []).map((it) => `${it.name}: còn ${it.stock} ${it.unit}`);
-    return lines.length > 0 ? `Tình trạng kho: ${lines.join("; ")}.` : "Kho hiện chưa có sản phẩm nào.";
-  }
-
-  if (lower.includes("công nợ") || lower.includes("chưa thu") || lower.includes("nợ")) {
-    return `Tổng tiền khách chưa thanh toán hiện là ${formatMoney(metrics.unpaidBalance)}, có ${metrics.pendingOrdersCount} đơn đang xử lý.`;
-  }
-
-  // Hỗ trợ cú pháp nhanh: "tạo đơn <tên khách> <số tiền>"
-  const createMatch = cmd.match(/tạo đơn\s+(.+?)\s+(\d[\d.,]*)/i);
-  if (createMatch) {
-    const custName = createMatch[1].trim();
-    const amount = parseMoneyInput(createMatch[2]);
-    if (amount > 0) {
-      const sampleItem = appState.inventory?.[0];
-      const order = submitNewOrder({
-        customerName: custName,
-        customerAddress: "Phường Bình Trị Đông, TP. Hồ Chí Minh (cũ: Phường Bình Hưng Hòa A, Quận Bình Tân)",
-        items: [
-          {
-            productId: sampleItem?.id || "",
-            name: sampleItem?.name || "Sản phẩm giao nhanh",
-            qty: 1,
-            costPrice: sampleItem?.costPrice || 0,
-            sellPrice: amount
-          }
-        ],
-        paidAmount: 0,
-        note: `Tạo nhanh bằng giọng nói: ${cmd}`
-      });
-      return `Đã tạo đơn ${order.id} cho ${order.customerName}, tổng tiền ${formatMoney(order.totalAmount)}.`;
-    }
-  }
-
-  return `Đã ghi nhận lệnh "${cmd}". Bạn có thể hỏi: "Doanh thu hôm nay", "Tồn kho", "Công nợ" hoặc nói "Tạo đơn [Tên khách] [Số tiền]".`;
-}
-
-window.handleNativeNotification = handleNotificationEvent;
+})(window);
