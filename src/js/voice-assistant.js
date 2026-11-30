@@ -1,59 +1,71 @@
-// assistant-voice.js - EP DOC BANG BRIDGE ANDROID, KHONG DUNG WebView SpeechSynthesis
+// assistant-voice.js
+// Mô-đun xử lý giọng nói TTS cho VĨ LƯƠNG BUSINESS
+// Bao gồm: speechSynthesis, SpeechSynthesisUtterance, speakAssistantText
+
 (function (global) {
-  "use strict";
-  function speakText(text) {
-    var t = (text || "").toString().trim();
-    if (!t) return false;
+"use strict";
 
-    // 1. Capacitor TextToSpeech - duong chuan
-    try {
-      if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) {
-        global.Capacitor.Plugins.TextToSpeech.speak({ text: t, lang: 'vi-VN', rate: 1.06, pitch: 1.08, volume: 1.0, category: 'ambient' });
-        return true;
-      }
-    } catch (e) {}
+const VOICE_PRESETS = {
+chau_tinh_tri: {
+label: "Châu Tinh Trì (Hài hước, tưng tửng, lật kèo)",
+rate: 1.06,
+pitch: 1.08
+},
+standard: {
+label: "Tiếng Việt chuẩn",
+rate: 1.0,
+pitch: 1.0
+},
+calm_slow: {
+label: "Nhẹ nhàng, chậm rãi",
+rate: 0.88,
+pitch: 0.95
+}
+};
 
-    // 2. Bridge Android - cac ten thuong gap trong app
-    var bridges = [global.Android, global.AndroidBridge, global.AppBridge, global.NativeBridge, global.AndroidTTS, global.Bridge];
-    for (var i = 0; i < bridges.length; i++) {
-      var b = bridges[i];
-      if (!b) continue;
-      try {
-        if (b.speak) { b.speak(t); return true; }
-        if (b.speakText) { b.speakText(t); return true; }
-        if (b.textToSpeech) { b.textToSpeech(t); return true; }
-        if (b.tts) { b.tts(t); return true; }
-      } catch (e) {}
-    }
+const DEFAULT_CONFIG = {
+voiceStyle: "chau_tinh_tri",
+ttsVoiceName: "",
+autoSpeak: true,
+speechRate: 1.06,
+pitch: 1.08,
+volume: 1.0,
+lang: "vi-VN",
+isBackgrounded: false,
+onSpeakStart: null,
+onSpeakEnd: null,
+onSpeakError: null,
+onVoicesChanged: null,
+onNotify: null
+};
 
-    // 3. Neu khong co bridge, thu WebView nhung KHONG bao loi "WebView khong co SpeechSynthesis"
-    try {
-      if (global.speechSynthesis && global.SpeechSynthesisUtterance) {
-        try { global.speechSynthesis.cancel(); } catch (e) {}
-        var u = new global.SpeechSynthesisUtterance(t);
-        u.lang = 'vi-VN'; u.rate = 1.06; u.pitch = 1.08; u.volume = 1.0;
-        global.speechSynthesis.speak(u);
-        return true;
-      }
-    } catch (e) {}
-    return false;
-  }
+class AssistantVoiceEngine {
+constructor(customConfig = {}) {
+this.config = { ...DEFAULT_CONFIG, ...customConfig };
+this.voices = [];
+this.activeUtterance = null;
+this.isSpeaking = false;
 
-  function stopSpeak() {
-    try { if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) global.Capacitor.Plugins.TextToSpeech.stop(); } catch (e) {}
-    try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
-    try { if (global.Android && global.Android.stop) global.Android.stop(); } catch (e) {}
-  }
+this.refreshVoices();  
+  if (  
+    this.hasSpeechSynthesis() &&  
+    typeof global.speechSynthesis.addEventListener === "function"  
+  ) {  
+    global.speechSynthesis.addEventListener("voiceschanged", () => {  
+      const list = this.refreshVoices();  
+      if (typeof this.config.onVoicesChanged === "function") {  
+        this.config.onVoicesChanged(list, this.getVietnameseVoices());  
+      }  
+    });  
+  }  
+}  
 
-  var engine = {
-    speakAssistantText: speakText, speak: speakText, stop: stopSpeak,
-    updateConfig: function(){}, hasNativeBridge: function(){ return true; },
-    refreshVoices: function(){ return []; }, getVietnameseVoices: function(){ return []; },
-    config: { autoSpeak: true, voiceStyle: "chau_tinh_tri" }
-  };
-  global.assistantVoiceEngine = engine;
-  global.AssistantVoice = engine;
-  global.speakAssistantText = speakText;
-  global.stopAssistantSpeech = stopSpeak;
-  global.stopSpeak = stopSpeak;
-})(window);
+hasSpeechSynthesis() {  
+  return (  
+    typeof global !== "undefined" &&  
+    "speechSynthesis" in global &&  
+    typeof global.SpeechSynthesisUtterance !== "undefined"  
+  );  
+}  
+
+hasNativeBridge
