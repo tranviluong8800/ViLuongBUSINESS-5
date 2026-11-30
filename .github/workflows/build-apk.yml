@@ -1,47 +1,89 @@
 name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
+
       - name: Accept Android SDK licenses
-        run: SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1); if [ -n "$SDKMANAGER" ]; then yes | "$SDKMANAGER" --licenses || true; fi
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses || true
+          fi
+
       - name: Install npm dependencies
         run: npm install
+
       - name: Prepare web assets into www
         run: npm run prepare:web
+
       - name: Add Android platform if missing
-        run: if [ ! -d "android" ]; then npx cap add android; fi
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
       - name: Sync Capacitor with Android and apply permissions
         run: npx cap sync android && npm run prepare:web
+
       - name: Apply custom app icon (10260.png) to mipmap folders
-        run: SRC=$(find . -maxdepth 4 -name "10260.png" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1); if [ -z "$SRC" ]; then echo "Canh bao: Khong tim thay file 10260.png"; ls -la; exit 0; fi; echo "Da tim thay icon nguon: $SRC"; rm -rf android/app/src/main/res/mipmap-anydpi-v26; for dir in android/app/src/main/res/mipmap-*; do if [ -d "$dir" ]; then cp -f "$SRC" "$dir/ic_launcher.png"; cp -f "$SRC" "$dir/ic_launcher_round.png"; cp -f "$SRC" "$dir/ic_launcher_foreground.png"; fi; done; echo "Da ghi de xong icon"
-      - name: Add Microphone permission for Web Speech
-        run: MANIFEST=android/app/src/main/AndroidManifest.xml; cat $MANIFEST; if ! grep -q "RECORD_AUDIO" $MANIFEST; then sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />|' $MANIFEST; fi; echo "--- SAU KHI SUA ---"; grep -A2 -B2 RECORD_AUDIO $MANIFEST
+        run: |
+          SRC=$(find . -maxdepth 4 -name "10260.png" -not -path "./android/*" -not -path "./node_modules/*" | head -n 1)
+
+          if [ -z "$SRC" ]; then
+            echo "CẢNH BÁO: Không tìm thấy file 10260.png trong repo!"
+            ls -la
+            exit 0
+          fi
+
+          echo "Đã tìm thấy icon nguồn: $SRC"
+
+          # Xóa Adaptive Icon XML để Android dùng trực tiếp file PNG mới
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+          for dir in android/app/src/main/res/mipmap-*; do
+            if [ -d "$dir" ]; then
+              cp -f "$SRC" "$dir/ic_launcher.png"
+              cp -f "$SRC" "$dir/ic_launcher_round.png"
+              cp -f "$SRC" "$dir/ic_launcher_foreground.png"
+            fi
+          done
+
+          echo "Đã ghi đè xong icon cho toàn bộ thư mục mipmap-*"
+
       - name: Build Debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew clean assembleDebug
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: VI-LUONG-BUSINESS-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          bạn tự nghiên cứu
