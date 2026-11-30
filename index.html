@@ -5653,6 +5653,32 @@
       runFirstRunOnboardingFlow();
       if (state.settings.wakeEnabled) scheduleWakeWatcher();
     })();
+    // --- GHI ĐÈ HÀM ĐỌC BẰNG LOA NATIVE - Dán ở cuối file ---
+window.speakAssistantText = async function(text, lang){
+  if(!text) return;
+  try{
+    const TTS = window.Capacitor?.Plugins?.TextToSpeech;
+    if(TTS){
+      await TTS.stop();
+      await TTS.speak({ text: String(text), lang: lang || 'vi-VN', rate: 1.0, pitch: 1.0, volume: 1.0, category: 'ambient' });
+      return;
+    }
+  }catch(e){}
+  // Dự phòng: Đọc bằng file MP3 Google, ROM TQ cũng đọc được
+  try{
+    const url = "https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(String(text)) + "&tl=vi&client=tw-ob";
+    const audio = new Audio(url);
+    await audio.play();
+    return;
+  }catch(e){}
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = lang || 'vi-VN';
+    speechSynthesis.speak(u);
+  }catch(e){}
+};
+window.docVanBan = window.speakAssistantText;
   </script>
 </body>
   </html>
