@@ -437,7 +437,6 @@
     .invoice-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
     .invoice-logo-badge { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; background: transparent; border: none; border-radius: 10px; }
 
-    /* Giữ nguyên nét chữ ký 100%, đẩy tên Trần Vĩ Lương xuống thấp hơn */
     .sig-box { margin-top: 22px; display: flex; justify-content: flex-end; }
     .sig-inner { text-align: center; min-width: 220px; }
     .sig-art-wrap {
@@ -879,7 +878,7 @@
             <div class="muted" id="geminiStatusText">Nghe &amp; trả lời • Tạo đơn • Báo cáo đơn &amp; lợi nhuận</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger btn-sm" id="stopAssistantBtn" onclick="turnOffAssistantCompletely()">⏹ Tắt trợ lý</button>
+            <button type="button" class="btn btn-danger btn-sm" id="stopAssistantBtn" onclick="toggleAssistantPowerBtn()">⏹ Tắt trợ lý</button>
             <button type="button" class="btn btn-secondary btn-sm" id="speakToggleBtn" onclick="toggleVoiceAutoSpeak()">🔊 Đọc: Bật</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="clearChatHistory()">Xóa chat</button>
           </div>
@@ -2144,6 +2143,7 @@
       renderChat();
       loadSettingsForm();
       updateHeaderAccountLabel();
+      updateAssistantPowerUi();
       if (state.settings.wakeEnabled) scheduleWakeWatcher();
       else stopAllVoiceSessions();
 
@@ -4446,6 +4446,7 @@
         image: document.getElementById("machineImageData").value || "",
         updatedAt: nowIso
       };
+
       if (editId) {
         const idx = state.machines.findIndex(m => m.id === editId);
         if (idx !== -1) state.machines[idx] = { ...state.machines[idx], ...payload };
@@ -4454,6 +4455,7 @@
         state.machines.unshift({ id: "mac_" + Date.now(), ...payload });
         showToast("Đã thêm máy vào kho");
       }
+
       saveState();
       resetMachineForm();
       renderMachines();
@@ -4498,24 +4500,11 @@
       showToast("Đã xóa máy khỏi kho");
     }
 
-    function openMachineContextMenu(machineId) {
-      const m = state.machines.find(x => x.id === machineId);
-      if (!m) return;
-      openContextModal(
-        m.name,
-        `${m.model || "Model"} • Tồn: ${m.qty || 0}`,
-        [
-          { label: "✏️ Sửa máy", cls: "btn-secondary", fn: () => { closeContextModal(false); startEditMachine(m.id); } },
-          { label: "🗑️ Xóa máy", cls: "btn-danger", fn: () => { closeContextModal(false); deleteMachine(m.id); } }
-        ],
-        true
-      );
-    }
-
     function renderMachines() {
       document.getElementById("machineListTitle").textContent = `Kho máy hiện tại (${state.machines.length})`;
       const wrap = document.getElementById("machinesList");
-      if (!state.machines.length) { wrap.innerHTML = `<div class="empty">Chưa có máy nào trong kho.</div>`; return; }
+      if (!state.machines.length) { wrap.innerHTML = `<div class="empty">Kho máy chưa có sản phẩm nào.</div>`; return; }
+
       wrap.innerHTML = state.machines.map(m => `
         <div class="list-item"
              onpointerdown="startLongPress(() => openMachineContextMenu('${m.id}'))"
@@ -4524,15 +4513,31 @@
              onpointercancel="cancelLongPress()"
              oncontextmenu="event.preventDefault(); openMachineContextMenu('${m.id}');">
           <div class="machine-row">
-            ${m.image ? `<img src="${m.image}" class="machine-thumb" alt="${escapeAttr(m.name)}" />` : `<div class="machine-thumb" style="display:flex;align-items:center;justify-content:center;">🏭</div>`}
+            ${m.image ? `<img src="${m.image}" class="machine-thumb" alt="${escapeAttr(m.name)}" />` : ""}
             <div style="flex:1;min-width:0;">
-              <div class="item-top"><div class="item-title">${escapeHtml(m.name)}</div><span class="badge badge-ok">Tồn: ${m.qty || 0}</span></div>
-              <div class="muted">${escapeHtml(m.model || "Chưa rõ model")}</div>
-              <div style="margin-top:4px;font-size:13px;">Giá bán: <b>${formatVnd(m.price)}</b> • Giá vốn: ${formatVnd(m.cost)}</div>
+              <div class="item-top">
+                <div class="item-title">${escapeHtml(m.name)}</div>
+                <span class="badge ${Number(m.qty) > 0 ? "badge-ok" : "badge-warn"}">Tồn: ${m.qty || 0}</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">Model: ${escapeHtml(m.model || "Chưa rõ")} • Giá vốn: ${formatVnd(m.cost)} • Giá bán: <b>${formatVnd(m.price)}</b></div>
             </div>
           </div>
         </div>
       `).join("");
+    }
+
+    function openMachineContextMenu(machineId) {
+      const m = state.machines.find(x => x.id === machineId);
+      if (!m) return;
+      openContextModal(
+        m.name,
+        `Model: ${m.model || "Chưa rõ"} • Tồn: ${m.qty || 0}`,
+        [
+          { label: "✏️ Sửa thông tin máy", cls: "btn-secondary", fn: () => { closeContextModal(false); startEditMachine(m.id); } },
+          { label: "🗑️ Xóa máy khỏi kho", cls: "btn-danger", fn: () => { closeContextModal(false); deleteMachine(m.id); } }
+        ],
+        true
+      );
     }
 
     function handleSaveCustomer(e) {
@@ -4546,14 +4551,16 @@
         note: document.getElementById("customerNote").value.trim(),
         updatedAt: nowIso
       };
+
       if (editId) {
         const idx = state.customers.findIndex(c => c.id === editId);
         if (idx !== -1) state.customers[idx] = { ...state.customers[idx], ...payload };
-        showToast("Đã cập nhật khách hàng");
+        showToast("Đã cập nhật thông tin khách hàng");
       } else {
         state.customers.unshift({ id: "cus_" + Date.now(), ...payload });
-        showToast("Đã thêm khách hàng");
+        showToast("Đã lưu khách hàng mới");
       }
+
       saveState();
       resetCustomerForm();
       renderCustomers();
@@ -4591,15 +4598,87 @@
       showToast("Đã xóa khách hàng");
     }
 
+    function openZaloChatForPhone(rawPhone, customerName = "") {
+      const digits = cleanPhone(rawPhone);
+      if (!digits) {
+        showToast("Khách hàng chưa có số điện thoại để mở Zalo");
+        return;
+      }
+      const intlPhone = digits.startsWith("0") ? "84" + digits.slice(1) : digits;
+      showToast(`Đang mở Zalo (${digits}) cho ${customerName || "khách hàng"}...`);
+      try {
+        window.location.href = `https://zalo.me/${intlPhone}`;
+      } catch (e) {
+        window.open(`https://zalo.me/${intlPhone}`, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function renderZaloIconButton(phone, name) {
+      const digits = cleanPhone(phone);
+      if (!digits) return "";
+      return `
+        <button type="button" class="zalo-3d-btn" title="Chat Zalo với ${escapeAttr(name || digits)}" aria-label="Chat Zalo"
+          onclick="event.stopPropagation(); openZaloChatForPhone('${escapeAttr(digits)}', '${escapeAttr(name || "")}')">
+          <span style="font-size:9px;font-weight:900;letter-spacing:-0.4px;line-height:1;">Zalo</span>
+        </button>
+      `;
+    }
+
+    function renderCustomers() {
+      const q = normalizeVi((document.getElementById("customerSearch")?.value || "").trim());
+      const qDigits = cleanPhone(q);
+      const filtered = state.customers.filter(c =>
+        !q ||
+        normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q) ||
+        (qDigits && cleanPhone(c.phone).includes(qDigits))
+      );
+      document.getElementById("customerListTitle").textContent = `Danh bạ khách hàng (${filtered.length})`;
+      const wrap = document.getElementById("customersList");
+      if (!filtered.length) { wrap.innerHTML = `<div class="empty">Chưa có khách hàng nào.</div>`; return; }
+
+      wrap.innerHTML = filtered.map(c => {
+        const custOrders = state.orders.filter(o =>
+          o.status !== "cancelled" &&
+          ((c.phone && cleanPhone(o.customerPhone) === cleanPhone(c.phone)) || normalizeVi(o.customerName) === normalizeVi(c.name))
+        );
+        const totalBought = custOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const totalDebt = custOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
+
+        return `
+          <div class="list-item"
+               onclick="openCustomerDetail('${c.id}', true)"
+               onpointerdown="startLongPress(() => openCustomerContextMenu('${c.id}'))"
+               onpointerup="cancelLongPress()"
+               onpointerleave="cancelLongPress()"
+               onpointercancel="cancelLongPress()"
+               oncontextmenu="event.preventDefault(); openCustomerContextMenu('${c.id}');">
+            <div class="item-top">
+              <div class="item-title">${escapeHtml(c.name)}</div>
+              <span class="badge ${totalDebt > 0 ? "badge-warn" : "badge-ok"}">${custOrders.length} đơn</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">
+              ${c.phone
+                ? `<span class="phone-zalo-wrap"><span class="phone-link" onclick="event.stopPropagation(); openZaloChatForPhone('${escapeAttr(c.phone)}', '${escapeAttr(c.name)}')">${escapeHtml(c.phone)}</span>${renderZaloIconButton(c.phone, c.name)}</span>`
+                : "Chưa có SĐT"}
+              ${c.address ? ` • ${escapeHtml(c.address)}` : ""}
+            </div>
+            <div style="margin-top:5px;font-size:12.5px;">
+              Đã mua: <b>${formatVnd(totalBought)}</b> • Công nợ: <b style="color:${totalDebt > 0 ? "var(--warning)" : "var(--success)"};">${formatVnd(totalDebt)}</b>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function openCustomerContextMenu(customerId) {
       const c = state.customers.find(x => x.id === customerId);
       if (!c) return;
       openContextModal(
         c.name,
-        c.phone || "Không có SĐT",
+        c.phone || "Chưa có SĐT",
         [
           { label: "👁️ Xem lịch sử đơn & bảo hành", cls: "btn-secondary", fn: () => { closeContextModal(false); openCustomerDetail(c.id, true); } },
-          ...(c.phone ? [{ label: "💬 Mở chat Zalo", cls: "btn-secondary", fn: () => { closeContextModal(false); openZaloChat(c.phone); } }] : []),
+          ...(cleanPhone(c.phone) ? [{ label: "💬 Nhắn tin Zalo", cls: "btn-secondary", fn: () => { closeContextModal(false); openZaloChatForPhone(c.phone, c.name); } }] : []),
           { label: "✏️ Sửa khách hàng", cls: "btn-secondary", fn: () => { closeContextModal(false); startEditCustomer(c.id); } },
           { label: "🗑️ Xóa khách hàng", cls: "btn-danger", fn: () => { closeContextModal(false); deleteCustomer(c.id); } }
         ],
@@ -4607,82 +4686,42 @@
       );
     }
 
-    function openZaloChat(phone) {
-      const digits = cleanPhone(phone);
-      if (!digits) { showToast("Khách hàng chưa có số điện thoại Zalo"); return; }
-      window.open(`https://zalo.me/${digits}`, "_blank", "noopener,noreferrer");
-    }
-
-    function renderZaloButtonHtml(phone) {
-      const digits = cleanPhone(phone);
-      if (!digits) return "";
-      return `
-        <button type="button" class="zalo-3d-btn" title="Mở Zalo ${escapeAttr(digits)}" aria-label="Mở Zalo ${escapeAttr(digits)}"
-          onclick="event.stopPropagation(); openZaloChat('${escapeAttr(digits)}')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-width="1.5"/>
-            <text x="12" y="15.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="9.2">Zalo</text>
-          </svg>
-        </button>
-      `;
-    }
-
-    function renderCustomers() {
-      const q = normalizeVi((document.getElementById("customerSearch")?.value || "").trim());
-      const qDigits = cleanPhone(document.getElementById("customerSearch")?.value || "");
-      const filtered = state.customers.filter(c => !q || normalizeVi(`${c.name} ${c.phone} ${c.address} ${c.note}`).includes(q) || (qDigits && cleanPhone(c.phone).includes(qDigits)));
-      document.getElementById("customerListTitle").textContent = `Danh bạ khách hàng (${filtered.length})`;
-      const wrap = document.getElementById("customersList");
-      if (!filtered.length) { wrap.innerHTML = `<div class="empty">Chưa có khách hàng nào.</div>`; return; }
-
-      wrap.innerHTML = filtered.map(c => {
-        const custOrders = state.orders.filter(o => o.status !== "cancelled" && (o.customerId === c.id || (c.phone && cleanPhone(o.customerPhone) === cleanPhone(c.phone)) || normalizeVi(o.customerName) === normalizeVi(c.name)));
-        const debt = custOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
-        const phoneBlock = c.phone
-          ? `<span class="phone-zalo-wrap"><span class="phone-link" onclick="event.stopPropagation(); openZaloChat('${escapeAttr(c.phone)}')">${escapeHtml(c.phone)}</span>${renderZaloButtonHtml(c.phone)}</span>`
-          : "Không SĐT";
-
-        return `
-          <div class="list-item"
-               onpointerdown="startLongPress(() => openCustomerContextMenu('${c.id}'))"
-               onpointerup="cancelLongPress()"
-               onpointerleave="cancelLongPress()"
-               onpointercancel="cancelLongPress()"
-               oncontextmenu="event.preventDefault(); openCustomerContextMenu('${c.id}');"
-               onclick="openCustomerDetail('${c.id}', true)">
-            <div class="item-top"><div class="item-title">${escapeHtml(c.name)}</div><span class="badge ${debt > 0 ? "badge-warn" : "badge-ok"}">${debt > 0 ? "Nợ " + formatVnd(debt) : "Ổn"}</span></div>
-            <div class="muted" style="margin-top:4px;">SĐT: ${phoneBlock} • ${escapeHtml(c.address || "Chưa có địa chỉ")}</div>
-            <div class="muted" style="margin-top:3px;">${custOrders.length} đơn hàng</div>
-          </div>
-        `;
-      }).join("");
-    }
-
     function openCustomerDetail(customerId, recordHistory = false) {
       const c = state.customers.find(x => x.id === customerId);
       if (!c) return;
-      const custOrders = state.orders.filter(o => o.customerId === c.id || (c.phone && cleanPhone(o.customerPhone) === cleanPhone(c.phone)) || normalizeVi(o.customerName) === normalizeVi(c.name));
+      const custOrders = state.orders.filter(o =>
+        (c.phone && cleanPhone(o.customerPhone) === cleanPhone(c.phone)) || normalizeVi(o.customerName) === normalizeVi(c.name)
+      );
       document.getElementById("detailCustomerTitle").textContent = c.name;
+      const zaloBtnHtml = cleanPhone(c.phone)
+        ? ` <button type="button" class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="openZaloChatForPhone('${escapeAttr(c.phone)}', '${escapeAttr(c.name)}')">💬 Chat Zalo</button>`
+        : "";
       document.getElementById("customerDetailBody").innerHTML = `
-        <p style="margin:6px 0;"><b>SĐT:</b> ${c.phone ? `<span class="phone-zalo-wrap"><span class="phone-link" onclick="openZaloChat('${escapeAttr(c.phone)}')">${escapeHtml(c.phone)}</span>${renderZaloButtonHtml(c.phone)}</span>` : "Không có"}</p>
-        <p style="margin:6px 0;"><b>Địa chỉ:</b> ${escapeHtml(c.address || "Chưa có")}</p>
-        <p style="margin:6px 0;"><b>Ghi chú:</b> ${escapeHtml(c.note || "Không có")}</p>
-        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
-        <div style="font-weight:700;margin-bottom:8px;">Lịch sử đơn &amp; bảo hành (${custOrders.length})</div>
+        <div class="list-item">
+          <div><b>SĐT:</b> ${escapeHtml(c.phone || "Chưa có")}${zaloBtnHtml}</div>
+          <div style="margin-top:4px;"><b>Địa chỉ:</b> ${escapeHtml(c.address || "Chưa có")}</div>
+          ${c.note ? `<div style="margin-top:4px;"><b>Ghi chú:</b> ${escapeHtml(c.note)}</div>` : ""}
+        </div>
+        <div style="font-weight:700;margin-bottom:8px;">Lịch sử đơn hàng &amp; bảo hành (${custOrders.length})</div>
         ${custOrders.length ? custOrders.map(o => {
           const rem = Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0));
-          return `<div class="list-item" style="padding:10px;"><div><b>#${escapeHtml(o.code)}</b> • ${escapeHtml(o.machineName)}</div><div class="muted">Giao: ${formatDateVi(o.saleDate)} • Hết BH: ${calcWarrantyEnd(o.saleDate, o.warrantyMonths)}</div><div style="margin-top:4px;font-size:12.5px;">Tổng: <b>${formatVnd(o.total)}</b> • Cọc: <b>${formatVnd(o.deposit)}</b> • Còn lại: <b>${formatVnd(rem)}</b></div></div>`;
+          return `
+            <div class="list-item">
+              <div class="item-top"><b>#${escapeHtml(o.code)} • ${escapeHtml(o.machineName)}</b><span class="badge ${rem > 0 ? "badge-warn" : "badge-ok"}">${rem > 0 ? "Nợ " + formatVnd(rem) : "Đủ tiền"}</span></div>
+              <div class="muted" style="margin-top:4px;">Giao: ${formatDateVi(o.saleDate)} • BH: ${o.warrantyMonths || 0}T (Hết BH: ${calcWarrantyEnd(o.saleDate, o.warrantyMonths)}) • Tổng: ${formatVnd(o.total)}</div>
+            </div>
+          `;
         }).join("") : `<div class="empty">Khách hàng chưa có đơn hàng nào.</div>`}
       `;
       document.getElementById("customerDetailModal").classList.add("show");
-      if (recordHistory) pushAppHistoryState("modal:customer");
+      if (recordHistory) pushAppHistoryState("modal:customerDetail");
     }
 
     function closeCustomerDetailModal(syncHistory = false) {
       const m = document.getElementById("customerDetailModal");
       if (!m.classList.contains("show")) return;
       m.classList.remove("show");
-      if (syncHistory && history.state?.vlTag === "modal:customer") {
+      if (syncHistory && history.state?.vlTag === "modal:customerDetail") {
         ignoringPopState = true;
         history.back();
         setTimeout(() => { ignoringPopState = false; }, 60);
@@ -4692,16 +4731,16 @@
     function openContextModal(title, sub, actions, recordHistory = false) {
       document.getElementById("contextModalTitle").textContent = title;
       document.getElementById("contextModalSub").textContent = sub || "";
-      const wrap = document.getElementById("contextModalActions");
-      wrap.innerHTML = "";
-      actions.forEach(act => {
+      const box = document.getElementById("contextModalActions");
+      box.innerHTML = "";
+      for (const act of actions) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `btn ${act.cls || "btn-secondary"}`;
         btn.textContent = act.label;
         btn.onclick = act.fn;
-        wrap.appendChild(btn);
-      });
+        box.appendChild(btn);
+      }
       document.getElementById("contextModal").classList.add("show");
       if (recordHistory) pushAppHistoryState("modal:context");
     }
@@ -4717,71 +4756,66 @@
       }
     }
 
-    function startLongPress(fn) { clearTimeout(longPressTimer); longPressTimer = setTimeout(fn, 520); }
-    function cancelLongPress() { clearTimeout(longPressTimer); }
+    function startLongPress(callback) {
+      cancelLongPress();
+      longPressTimer = setTimeout(() => { if (typeof callback === "function") callback(); }, 520);
+    }
+
+    function cancelLongPress() {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
 
     function renderChat() {
       const stream = document.getElementById("chatStream");
-      stream.innerHTML = state.chatHistory.map(m => `<div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>`).join("");
+      if (!stream) return;
+      stream.innerHTML = state.chatHistory.map(m => `
+        <div class="msg ${m.role === "user" ? "user" : "bot"}">${escapeHtml(m.text)}</div>
+      `).join("");
       stream.scrollTop = stream.scrollHeight;
-      updateSpeakToggleButton();
+      updateVoiceButtonsUi();
+      updateAssistantPowerUi();
     }
 
     function clearChatHistory() {
-      state.chatHistory = [{ role: "assistant", text: `Xin chào! ${GREETING_PHRASE}` }];
+      state.chatHistory = [{ role: "assistant", text: `Đã làm mới cuộc trò chuyện. ${GREETING_PHRASE}` }];
       saveState();
       renderChat();
     }
 
-    function updateSpeakToggleButton() {
-      const btn = document.getElementById("speakToggleBtn");
-      if (btn) btn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
+    function isAssistantActive() {
+      return state.settings.wakeEnabled !== false || !userManuallyStoppedVoice || isMicListening;
     }
 
-    function toggleVoiceAutoSpeak() {
-      state.settings.autoSpeak = !state.settings.autoSpeak;
-      if (!state.settings.autoSpeak) {
-        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    function updateAssistantPowerUi() {
+      const btn = document.getElementById("stopAssistantBtn");
+      const statusEl = document.getElementById("geminiStatusText");
+      const active = isAssistantActive();
+      if (btn) {
+        if (active) {
+          btn.className = "btn btn-danger btn-sm";
+          btn.textContent = "⏹ Tắt trợ lý";
+          btn.title = "Tắt trợ lý AI & ngừng nghe";
+        } else {
+          btn.className = "btn btn-primary btn-sm";
+          btn.style.width = "auto";
+          btn.textContent = "▶️ Bật trợ lý";
+          btn.title = "Bật lại trợ lý AI & nghe lệnh";
+        }
       }
-      saveState();
-      updateSpeakToggleButton();
-      showToast(state.settings.autoSpeak ? "Đã bật tự động đọc câu trả lời" : "Đã tắt tự động đọc câu trả lời");
-    }
-
-    function getActiveVoicePreset() {
-      const key = state.settings.voiceStyle || "chau_tinh_tri";
-      return VOICE_STYLE_PRESETS[key] || VOICE_STYLE_PRESETS.chau_tinh_tri;
-    }
-
-    function stylizeReplyForVoiceStyle(text, styleKey) {
-      const clean = (text || "").trim();
-      if (!clean || styleKey !== "chau_tinh_tri") return clean;
-      if (clean.includes("tinh thần Châu Tinh Trì") || clean.endsWith("nha!") || clean.endsWith("nha đại ca!")) {
-        return clean;
+      if (statusEl) {
+        statusEl.textContent = active
+          ? "Nghe & trả lời • Tạo đơn • Báo cáo đơn & lợi nhuận"
+          : "Trợ lý đang tạm tắt • Bấm [▶️ Bật trợ lý] hoặc [🎤] để nói";
       }
-      return `${clean} — báo cáo chuẩn chỉnh theo tinh thần Châu Tinh Trì luôn nha đại ca!`;
     }
 
-    function setListeningBubble(show) {
-      const bubble = document.getElementById("listeningBubble");
-      if (bubble) bubble.classList.toggle("show", Boolean(show));
-    }
-
-    function stopSpeechRecognitionSafely(rec) {
-      if (!rec) return;
-      try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.stop(); } catch (e) {}
-    }
-
-    function stopAllVoiceSessions() {
-      isMicListening = false;
-      clearTimeout(wakeWatcherRestartTimer);
-      stopSpeechRecognitionSafely(activeSpeechRec);
-      activeSpeechRec = null;
-      stopSpeechRecognitionSafely(wakeWatcherRec);
-      wakeWatcherRec = null;
-      setListeningBubble(false);
-      const micBtn = document.getElementById("micBtn");
-      if (micBtn) micBtn.textContent = "🎤";
+    function toggleAssistantPowerBtn() {
+      if (isAssistantActive()) {
+        turnOffAssistantCompletely();
+      } else {
+        turnOnAssistantAndListen();
+      }
     }
 
     function turnOffAssistantCompletely() {
@@ -4789,150 +4823,105 @@
       state.settings.wakeEnabled = false;
       const wakeSw = document.getElementById("settingWakeEnabledSwitch");
       if (wakeSw) wakeSw.checked = false;
-      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
-      stopAllVoiceSessions();
       saveState();
-      showToast("Đã tắt trợ lý & ngừng nghe từ khóa");
+      stopAllVoiceSessions();
+      updateAssistantPowerUi();
+      showToast("Đã tắt trợ lý và ngừng lắng nghe");
     }
 
-    function syncWakeSwitch(checked) {
-      state.settings.wakeEnabled = Boolean(checked);
-      if (state.settings.wakeEnabled) {
-        userManuallyStoppedVoice = false;
-        scheduleWakeWatcher();
-        showToast("Đã bật nghe từ khóa gọi trợ lý");
-      } else {
-        stopAllVoiceSessions();
-        showToast("Đã tắt nghe từ khóa gọi trợ lý");
-      }
+    function turnOnAssistantAndListen() {
+      userManuallyStoppedVoice = false;
+      state.settings.wakeEnabled = true;
+      const wakeSw = document.getElementById("settingWakeEnabledSwitch");
+      if (wakeSw) wakeSw.checked = true;
       saveState();
+      updateAssistantPowerUi();
+      showToast("Đã bật trợ lý AI — đang mở mic nghe lệnh...");
+      startCommandListening(false, null);
+      if (!isAppBackgrounded) scheduleWakeWatcher();
     }
 
     function syncSwitchToState(key, checked) {
       state.settings[key] = Boolean(checked);
-      if (key === "autoSpeak") {
-        if (!state.settings.autoSpeak) {
-          try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
-        }
-        updateSpeakToggleButton();
-      }
       saveState();
+      updateVoiceButtonsUi();
+      showToast(checked ? "Đã bật Tự động đọc câu trả lời" : "Đã tắt Tự động đọc câu trả lời");
+    }
+
+    function syncWakeSwitch(checked) {
+      state.settings.wakeEnabled = Boolean(checked);
+      if (checked) {
+        userManuallyStoppedVoice = false;
+        saveState();
+        updateAssistantPowerUi();
+        if (!isAppBackgrounded) scheduleWakeWatcher();
+        showToast("Đã bật Nghe từ khóa gọi trợ lý");
+      } else {
+        userManuallyStoppedVoice = true;
+        saveState();
+        stopWakeWatcherOnly();
+        updateAssistantPowerUi();
+        showToast("Đã tắt Nghe từ khóa gọi trợ lý");
+      }
     }
 
     function isCurrentAccountSyncEnabled() {
-      const acc = (state.settings.googleAuth?.email || state.settings.owner?.account || "").trim();
-      if (!acc) return true;
-      if (!state.settings.accountSyncFlags) return true;
-      if (typeof state.settings.accountSyncFlags[acc] === "boolean") {
-        return state.settings.accountSyncFlags[acc];
-      }
-      return true;
+      const email = (state.settings.googleAuth?.email || state.settings.owner?.account || "").trim();
+      if (!email) return true;
+      const flags = state.settings.accountSyncFlags || {};
+      return typeof flags[email] === "boolean" ? flags[email] : true;
     }
 
     function syncAccountSyncSwitch(checked) {
-      const acc = (state.settings.googleAuth?.email || state.settings.owner?.account || "default").trim();
+      const email = (state.settings.googleAuth?.email || state.settings.owner?.account || "mặc định").trim();
       if (!state.settings.accountSyncFlags) state.settings.accountSyncFlags = {};
-      state.settings.accountSyncFlags[acc] = Boolean(checked);
-      state.settings.syncEnabled = Boolean(checked);
+      state.settings.accountSyncFlags[email] = Boolean(checked);
+      if (email === (state.settings.googleAuth?.email || state.settings.owner?.account || "").trim()) {
+        state.settings.syncEnabled = Boolean(checked);
+      }
+      appendSyncAuditLog(`${checked ? "Bật" : "Tắt"} đồng bộ cho tài khoản ${email} (Tổng quan doanh thu + Đơn + Kho + Khách).`);
       saveState();
-      showToast(checked ? `Đã bật đồng bộ cho tài khoản ${acc}` : `Đã tắt đồng bộ cho tài khoản ${acc}`);
+      showToast(checked ? `Đã bật đồng bộ cho tài khoản ${email}` : `Đã tắt đồng bộ cho tài khoản ${email}`);
     }
 
     function syncLayerSwitch(layerKey, checked) {
-      if (!state.settings.syncLayers) state.settings.syncLayers = {};
+      if (!state.settings.syncLayers) {
+        state.settings.syncLayers = { googleDriveSync: true, jsonMultiStandard: true, cloudBackupSync: false };
+      }
       state.settings.syncLayers[layerKey] = Boolean(checked);
-      saveState();
-      const labels = {
+      const labelMap = {
         googleDriveSync: "Google Drive & Smart Merge",
         jsonMultiStandard: "JSON đa chuẩn & Sao lưu an toàn",
         cloudBackupSync: "Đồng bộ nền đám mây dự phòng"
       };
-      showToast(`${checked ? "Đã bật" : "Đã tắt"} ${labels[layerKey] || layerKey}`);
-    }
-
-    function getAllAvailableTtsVoices() {
-      let webVoices = [];
-      try {
-        if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
-          webVoices = window.speechSynthesis.getVoices() || [];
-        }
-      } catch (e) {}
-
-      const merged = [];
-      const seen = new Set();
-
-      webVoices.forEach((v, idx) => {
-        const name = (v.name || `Giọng ${idx + 1}`).trim();
-        const key = name.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push({ name, lang: v.lang || "", voiceObj: v, source: "web" });
-        }
-      });
-
-      nativeBridgeVoices.forEach((nv, idx) => {
-        const name = (nv.name || `Giọng máy ${idx + 1}`).trim();
-        const key = name.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push({ name, lang: nv.lang || "vi-VN", voiceObj: null, source: "bridge" });
-        }
-      });
-
-      return merged;
-    }
-
-    function populateTtsVoiceOptions(showHintIfEmpty = false) {
-      const sel = document.getElementById("settingTtsVoiceName");
-      const helperBox = document.getElementById("ttsDownloadHelperBox");
-      if (!sel) return;
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.requestTtsVoices === "function") {
-        try { window.AndroidBridge.requestTtsVoices(); } catch (e) {}
-      }
-
-      const voices = getAllAvailableTtsVoices();
-      const savedName = state.settings.ttsVoiceName || "";
-
-      if (!voices.length) {
-        sel.innerHTML = `<option value="">Giọng hệ thống mặc định / Bridge Android (tự động)</option>`;
-        sel.value = "";
-        if (helperBox && (showHintIfEmpty || state.settings.ttsVoiceName === "")) {
-          helperBox.style.display = "block";
-        }
-        return;
-      }
-
-      if (helperBox) helperBox.style.display = "none";
-
-      const viVoices = voices.filter(v => (v.lang || "").toLowerCase().includes("vi") || normalizeVi(v.name).includes("viet"));
-      const ordered = [...viVoices, ...voices.filter(v => !viVoices.includes(v))];
-
-      sel.innerHTML = `<option value="">Giọng hệ thống mặc định (tự động chọn tiếng Việt)</option>` +
-        ordered.map(v => `<option value="${escapeAttr(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang || "máy")})</option>`).join("");
-
-      if (savedName && ordered.some(v => v.name === savedName)) {
-        sel.value = savedName;
-      } else if (viVoices.length && !savedName) {
-        sel.value = viVoices[0].name;
-        state.settings.ttsVoiceName = viVoices[0].name;
-      } else {
-        sel.value = "";
-      }
-    }
-
-    function handleTtsSelectClick() {
-      const voices = getAllAvailableTtsVoices();
-      if (!voices.length) {
-        populateTtsVoiceOptions(true);
-      }
-    }
-
-    function onTtsVoiceNameChange() {
-      const sel = document.getElementById("settingTtsVoiceName");
-      if (!sel) return;
-      state.settings.ttsVoiceName = sel.value;
+      appendSyncAuditLog(`${checked ? "Bật" : "Tắt"} lớp "${labelMap[layerKey] || layerKey}" (Tổng quan doanh thu + Đơn + Kho + Khách).`);
       saveState();
+      showToast(`${checked ? "Đã bật" : "Đã tắt"} ${labelMap[layerKey] || layerKey}`);
+    }
+
+    function toggleVoiceAutoSpeak() {
+      state.settings.autoSpeak = !state.settings.autoSpeak;
+      const sw = document.getElementById("settingAutoSpeakSwitch");
+      if (sw) sw.checked = state.settings.autoSpeak;
+      saveState();
+      updateVoiceButtonsUi();
+      showToast(state.settings.autoSpeak ? "Đã bật tự động đọc câu trả lời" : "Đã tắt tự động đọc câu trả lời");
+    }
+
+    function updateVoiceButtonsUi() {
+      const spBtn = document.getElementById("speakToggleBtn");
+      if (spBtn) spBtn.textContent = state.settings.autoSpeak ? "🔊 Đọc: Bật" : "🔇 Đọc: Tắt";
+      const micBtn = document.getElementById("micBtn");
+      if (micBtn) micBtn.textContent = isMicListening ? "⏹️" : "🎤";
+    }
+
+    function setListeningBubbleVisible(show) {
+      const el = document.getElementById("listeningBubble");
+      if (el) el.classList.toggle("show", Boolean(show));
+    }
+
+    function getVoicePreset() {
+      return VOICE_STYLE_PRESETS[state.settings.voiceStyle] || VOICE_STYLE_PRESETS.chau_tinh_tri;
     }
 
     function onVoiceStylePresetChange() {
@@ -4940,76 +4929,189 @@
       const preset = VOICE_STYLE_PRESETS[styleKey] || VOICE_STYLE_PRESETS.chau_tinh_tri;
       state.settings.voiceStyle = styleKey;
       state.settings.speechRate = preset.rate;
-      const rateSlider = document.getElementById("settingSpeechRate");
+      const rateInput = document.getElementById("settingSpeechRate");
       const rateLabel = document.getElementById("speechRateLabel");
-      if (rateSlider) rateSlider.value = preset.rate;
+      if (rateInput) rateInput.value = preset.rate;
       if (rateLabel) rateLabel.textContent = `Tốc độ giọng đọc: ${Number(preset.rate).toFixed(2)}x`;
       saveState();
     }
 
-    function testVoiceSynthesis() {
-      const styleKey = document.getElementById("settingVoiceStyle")?.value || state.settings.voiceStyle || "chau_tinh_tri";
-      const sample = styleKey === "chau_tinh_tri"
-        ? "Alo alo đại ca, giọng Châu Tinh Trì sẵn sàng báo cáo đơn hàng, kho máy và lợi nhuận siêu nhanh nha!"
-        : styleKey === "calm_slow"
-          ? "Xin chào, giọng đọc nhẹ nhàng và chậm rãi đang hoạt động bình thường."
-          : "Xin chào, giọng đọc tiếng Việt chuẩn đang hoạt động bình thường.";
-      speakText(sample, null, true);
+    function getAllAvailableVoices() {
+      const webVoices = ("speechSynthesis" in window && typeof speechSynthesis.getVoices === "function")
+        ? (speechSynthesis.getVoices() || [])
+        : [];
+      const combined = [];
+      const seen = new Set();
+
+      for (const nv of nativeBridgeVoices) {
+        const key = `${nv.name}|${nv.lang}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push({ name: nv.name, lang: nv.lang || "vi-VN", source: "native" });
+        }
+      }
+      for (const wv of webVoices) {
+        const key = `${wv.name}|${wv.lang}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push({ name: wv.name, lang: wv.lang || "", source: "web" });
+        }
+      }
+      return combined;
     }
 
-    function speakText(text, onDone, forceSpeak = false) {
-      if (!text || (!forceSpeak && !state.settings.autoSpeak)) {
-        if (typeof onDone === "function") onDone();
+    function populateTtsVoiceOptions(showFeedback = false) {
+      const sel = document.getElementById("settingTtsVoiceName");
+      const helperBox = document.getElementById("ttsDownloadHelperBox");
+      const helperText = document.getElementById("ttsDownloadHelperText");
+      if (!sel) return;
+
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getTtsVoices === "function") {
+          const rawNative = window.AndroidBridge.getTtsVoices();
+          if (rawNative) {
+            const parsed = typeof rawNative === "string" ? JSON.parse(rawNative) : rawNative;
+            if (Array.isArray(parsed) && parsed.length) {
+              nativeBridgeVoices = parsed.map((v, idx) =>
+                typeof v === "string"
+                  ? { name: v, lang: "vi-VN", id: v }
+                  : { name: v.name || v.label || `Giọng máy ${idx + 1}`, lang: v.lang || "vi-VN", id: v.id || v.name || "" }
+              );
+            }
+          }
+        }
+      } catch (e) {}
+
+      const voices = getAllAvailableVoices();
+      const savedVoice = state.settings.ttsVoiceName || "";
+
+      if (!voices.length) {
+        sel.innerHTML = `<option value="">-- Giọng mặc định hệ thống / Bridge Android --</option>`;
+        sel.value = "";
+        if (helperBox) {
+          helperBox.style.display = "block";
+          if (helperText) {
+            helperText.textContent =
+              "WebView hiện không liệt kê danh sách giọng riêng, nhưng app vẫn gọi được Bridge Android / giọng hệ thống để đọc tiếng Việt. Nếu muốn thêm giọng mới, bấm link tải Speech Services bên dưới:";
+          }
+        }
+        if (showFeedback) {
+          showToast("App đang dùng Bridge Android / giọng mặc định hệ thống (có thể tải thêm gói giọng ở khung bên dưới)");
+        }
         return;
       }
-      const cleanText = text.replace(/[*#_`~]/g, "").slice(0, 600);
-      if (!cleanText.trim()) {
-        if (typeof onDone === "function") onDone();
-        return;
+
+      const viVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("vi") || normalizeVi(v.name).includes("viet"));
+      const ordered = [...viVoices, ...voices.filter(v => !viVoices.includes(v))];
+
+      sel.innerHTML =
+        `<option value="">-- Tự động chọn giọng tiếng Việt tốt nhất trên máy --</option>` +
+        ordered.map(v => {
+          const isVi = (v.lang || "").toLowerCase().startsWith("vi");
+          const tag = isVi ? " [Tiếng Việt]" : (v.lang ? ` [${v.lang}]` : "");
+          return `<option value="${escapeAttr(v.name)}">${escapeHtml(v.name)}${escapeHtml(tag)}</option>`;
+        }).join("");
+
+      if (savedVoice && ordered.some(v => v.name === savedVoice)) {
+        sel.value = savedVoice;
+      } else {
+        sel.value = "";
       }
-      const preset = getActiveVoicePreset();
-      const rate = Number(state.settings.speechRate) || preset.rate || 1.06;
-      const pitch = preset.pitch || 1.06;
+
+      if (helperBox) {
+        helperBox.style.display = viVoices.length ? "none" : "block";
+        if (!viVoices.length && helperText) {
+          helperText.textContent =
+            "Máy chưa có giọng tiếng Việt (vi-VN) trong danh sách TTS. Bấm link bên dưới để tải Speech Services by Google và bật gói Tiếng Việt:";
+        }
+      }
+      if (showFeedback) {
+        showToast(`Đã tìm thấy ${voices.length} giọng TTS (${viVoices.length} giọng tiếng Việt)`);
+      }
+    }
+
+    function handleTtsSelectClick() {
+      const voices = getAllAvailableVoices();
+      if (!voices.length) {
+        populateTtsVoiceOptions(false);
+        const helperBox = document.getElementById("ttsDownloadHelperBox");
+        if (helperBox) helperBox.style.display = "block";
+      }
+    }
+
+    function onTtsVoiceNameChange() {
+      const sel = document.getElementById("settingTtsVoiceName");
+      if (!sel) return;
+      state.settings.ttsVoiceName = sel.value || "";
+      saveState();
+      if (state.settings.ttsVoiceName) {
+        showToast(`Đã chọn giọng đọc: ${state.settings.ttsVoiceName}`);
+      }
+    }
+
+    function callNativeAndroidTts(cleanText, rate, pitch, voiceName) {
+      const candidates = [
+        () => window.AndroidBridge && typeof window.AndroidBridge.speak === "function" && window.AndroidBridge.speak(cleanText, rate, pitch, voiceName || ""),
+        () => window.AndroidBridge && typeof window.AndroidBridge.speakText === "function" && window.AndroidBridge.speakText(cleanText, rate, pitch),
+        () => window.Android && typeof window.Android.speak === "function" && window.Android.speak(cleanText, rate, pitch),
+        () => window.Android && typeof window.Android.speakText === "function" && window.Android.speakText(cleanText),
+        () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech && typeof window.Capacitor.Plugins.TextToSpeech.speak === "function" &&
+          window.Capacitor.Plugins.TextToSpeech.speak({ text: cleanText, lang: "vi-VN", rate: Number(rate) || 1.0, pitch: Number(pitch) || 1.0 })
+      ];
+      for (const fn of candidates) {
+        try {
+          const res = fn();
+          if (res !== false && res !== undefined && res !== null) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function speakText(text, onDone) {
+      const clean = (text || "").replace(/[*#_`]/g, "").trim();
+      if (!clean) { if (typeof onDone === "function") onDone(); return; }
+
+      const preset = getVoicePreset();
+      const rate = Number(state.settings.speechRate) || preset.rate;
+      const pitch = preset.pitch;
       const chosenVoiceName = state.settings.ttsVoiceName || "";
 
-      if (!("speechSynthesis" in window)) {
-        // WebView khong co SpeechSynthesis -> thu Bridge Android / Capacitor truoc khi bo cuoc
-        try {
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-            window.Capacitor.Plugins.TextToSpeech.speak({ text: text, lang: 'vi-VN', rate: 1.06, pitch: 1.08 });
-            if (typeof onDone === "function") onDone();
-            return;
-          }
-          if (window.Android && window.Android.speak) {
-            window.Android.speak(text);
-            if (typeof onDone === "function") onDone();
-            return;
-          }
-          if (window.AndroidBridge && window.AndroidBridge.speak) {
-            window.AndroidBridge.speak(text);
-            if (typeof onDone === "function") onDone();
-            return;
-          }
-        } catch (e) {}
-        // Khong con cach nao doc duoc thi thoi, KHONG hien toast nua
+      const hasWebSpeech = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
+      const webVoices = hasWebSpeech ? (speechSynthesis.getVoices() || []) : [];
+
+      if (!hasWebSpeech || (webVoices.length === 0 && nativeBridgeVoices.length > 0)) {
+        const usedNative = callNativeAndroidTts(clean, rate, pitch, chosenVoiceName);
+        if (usedNative) {
+          setTimeout(() => { if (typeof onDone === "function") onDone(); }, Math.min(4500, Math.max(900, clean.length * 55)));
+          return;
+        }
+      }
+
+      if (!hasWebSpeech) {
+        if (!ttsFallbackNoticeShown) {
+          ttsFallbackNoticeShown = true;
+          showToast("WebView không hỗ trợ đọc giọng nói trực tiếp; hãy kiểm tra giọng TTS trên máy");
+        }
         if (typeof onDone === "function") onDone();
         return;
       }
 
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(cleanText);
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = "vi-VN";
         utter.rate = rate;
         utter.pitch = pitch;
 
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
         let selectedVoice = null;
         if (chosenVoiceName) {
-          selectedVoice = voices.find(v => v.name === chosenVoiceName) || null;
+          selectedVoice = webVoices.find(v => v.name === chosenVoiceName) || null;
         }
-        if (!selectedVoice && voices && voices.length) {
-          selectedVoice = voices.find(v => (v.lang || "").toLowerCase().includes("vi")) || null;
+        if (!selectedVoice && webVoices.length) {
+          selectedVoice =
+            webVoices.find(v => (v.lang || "").toLowerCase().startsWith("vi") && /nam|male|minh|an/i.test(v.name)) ||
+            webVoices.find(v => (v.lang || "").toLowerCase().startsWith("vi")) ||
+            null;
         }
         if (selectedVoice) {
           utter.voice = selectedVoice;
@@ -5017,624 +5119,714 @@
         }
 
         let finished = false;
-        const doneOnce = () => {
+        const finishOnce = () => {
           if (finished) return;
           finished = true;
-          clearTimeout(fallbackTimer);
+          clearTimeout(safetyTimer);
           window.__vlActiveUtterance = null;
           if (typeof onDone === "function") onDone();
         };
 
-        const estMs = Math.min(9000, Math.max(2200, cleanText.length * 75));
-        const fallbackTimer = setTimeout(doneOnce, estMs);
+        const safetyTimer = setTimeout(finishOnce, Math.min(9000, Math.max(1500, clean.length * 75)));
+        utter.onend = finishOnce;
+        utter.onerror = (ev) => {
+          const usedNative = callNativeAndroidTts(clean, rate, pitch, chosenVoiceName);
+          if (!usedNative && !ttsFallbackNoticeShown && ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") {
+            ttsFallbackNoticeShown = true;
+            showToast(`Không phát được âm thanh TTS (${ev.error}); kiểm tra gói giọng tiếng Việt trên máy`);
+          }
+          finishOnce();
+        };
 
-        utter.onend = doneOnce;
-        utter.onerror = doneOnce;
         window.__vlActiveUtterance = utter;
-
-        if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === "function") {
-          try { window.speechSynthesis.resume(); } catch (e) {}
-        }
-        window.speechSynthesis.speak(utter);
+        speechSynthesis.speak(utter);
       } catch (e) {
+        callNativeAndroidTts(clean, rate, pitch, chosenVoiceName);
         if (typeof onDone === "function") onDone();
       }
+    }
+
+    function testVoiceSynthesis() {
+      const preset = getVoicePreset();
+      const sample = state.settings.voiceStyle === "chau_tinh_tri"
+        ? `Ê huynh đệ, nghe rõ chưa! ${GREETING_PHRASE}`
+        : `Alo, nghe rõ chưa! ${GREETING_PHRASE}`;
+      showToast(`Đang thử giọng (${preset.label})...`);
+      speakText(sample);
     }
 
     function getSpeechRecognitionCtor() {
       return window.SpeechRecognition || window.webkitSpeechRecognition || null;
     }
 
-    function toggleMicButton() {
-      if (isMicListening) {
-        userManuallyStoppedVoice = true;
-        stopAllVoiceSessions();
-        showToast("Đã dừng nghe");
-        return;
-      }
-      userManuallyStoppedVoice = false;
-      startCommandListening(false, null);
+    function getCapacitorSpeechPlugin() {
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins) return null;
+      const sr = cap.Plugins.SpeechRecognition;
+      if (sr && typeof sr.start === "function") return sr;
+      return null;
     }
 
-    function startCommandListening(fromWakeWord = false, customGreetingText = null) {
-      if (isAppBackgrounded) return;
-      const SR = getSpeechRecognitionCtor();
-      if (!SR) {
-        showToast("Thiết bị không hỗ trợ nhận diện giọng nói trực tiếp; hãy gõ lệnh vào ô chat");
-        return;
-      }
-      stopSpeechRecognitionSafely(wakeWatcherRec);
-      wakeWatcherRec = null;
+    function stopWakeWatcherOnly() {
       clearTimeout(wakeWatcherRestartTimer);
-      stopSpeechRecognitionSafely(activeSpeechRec);
-      activeSpeechRec = null;
-
-      const beginCapture = () => {
-        if (isAppBackgrounded || userManuallyStoppedVoice) return;
+      wakeWatcherRestartTimer = null;
+      if (wakeWatcherRec) {
         try {
-          const rec = new SR();
-          rec.lang = "vi-VN";
-          rec.interimResults = false;
-          rec.maxAlternatives = 1;
-          rec.continuous = false;
-
-          isMicListening = true;
-          activeSpeechRec = rec;
-          document.getElementById("micBtn").textContent = "⏹";
-          setListeningBubble(true);
-
-          rec.onresult = (event) => {
-            const transcript = event.results?.[0]?.[0]?.transcript || "";
-            stopSpeechRecognitionSafely(rec);
-            activeSpeechRec = null;
-            isMicListening = false;
-            document.getElementById("micBtn").textContent = "🎤";
-            setListeningBubble(false);
-
-            if (transcript.trim()) {
-              document.getElementById("chatInput").value = transcript.trim();
-              sendAssistantMessage(transcript.trim());
-            } else {
-              scheduleWakeWatcher();
-            }
-          };
-
-          rec.onerror = (ev) => {
-            stopSpeechRecognitionSafely(rec);
-            activeSpeechRec = null;
-            isMicListening = false;
-            document.getElementById("micBtn").textContent = "🎤";
-            setListeningBubble(false);
-            if (!fromWakeWord && ev.error !== "aborted") {
-              showToast(ev.error === "not-allowed" ? "Hãy cấp quyền Micrô cho ứng dụng" : "Chưa nghe rõ, hãy thử lại");
-            }
-            scheduleWakeWatcher();
-          };
-
-          rec.onend = () => {
-            if (activeSpeechRec === rec) activeSpeechRec = null;
-            isMicListening = false;
-            document.getElementById("micBtn").textContent = "🎤";
-            setListeningBubble(false);
-            scheduleWakeWatcher();
-          };
-
-          rec.start();
-        } catch (e) {
-          isMicListening = false;
-          document.getElementById("micBtn").textContent = "🎤";
-          setListeningBubble(false);
-          scheduleWakeWatcher();
-        }
-      };
-
-      if (fromWakeWord) {
-        const greetMsg = customGreetingText || GREETING_PHRASE;
-        state.chatHistory.push({ role: "assistant", text: greetMsg });
-        saveState();
-        renderChat();
-        speakText(greetMsg, () => setTimeout(beginCapture, 160), true);
-      } else {
-        beginCapture();
+          wakeWatcherRec.onresult = null;
+          wakeWatcherRec.onerror = null;
+          wakeWatcherRec.onend = null;
+          wakeWatcherRec.stop();
+        } catch (e) {}
+        wakeWatcherRec = null;
       }
+    }
+
+    function stopAllVoiceSessions() {
+      stopWakeWatcherOnly();
+      if (activeSpeechRec) {
+        try {
+          activeSpeechRec.onresult = null;
+          activeSpeechRec.onerror = null;
+          activeSpeechRec.onend = null;
+          activeSpeechRec.abort();
+        } catch (e) {}
+        activeSpeechRec = null;
+      }
+      const capSr = getCapacitorSpeechPlugin();
+      if (capSr && typeof capSr.stop === "function") {
+        try { capSr.stop(); } catch (e) {}
+      }
+      isMicListening = false;
+      setListeningBubbleVisible(false);
+      updateVoiceButtonsUi();
+      updateAssistantPowerUi();
     }
 
     function scheduleWakeWatcher() {
       clearTimeout(wakeWatcherRestartTimer);
-      if (userManuallyStoppedVoice || isAppBackgrounded || !state.settings.wakeEnabled || isMicListening) return;
-      const SR = getSpeechRecognitionCtor();
-      if (!SR || wakeWatcherRec) return;
+      if (isAppBackgrounded || userManuallyStoppedVoice || !state.settings.wakeEnabled || isMicListening) return;
+      const RecCtor = getSpeechRecognitionCtor();
+      if (!RecCtor) return;
 
       wakeWatcherRestartTimer = setTimeout(() => {
-        if (userManuallyStoppedVoice || isAppBackgrounded || !state.settings.wakeEnabled || isMicListening || wakeWatcherRec) return;
-        try {
-          const watcher = new SR();
-          watcher.lang = "vi-VN";
-          watcher.interimResults = true;
-          watcher.continuous = true;
-          watcher.maxAlternatives = 1;
-          wakeWatcherRec = watcher;
-
-          watcher.onresult = (event) => {
-            const phrase = normalizeVi((state.settings.wakePhrase || "ok trợ lý").trim()) || "ok tro ly";
-            const altPhrases = [phrase, "ok tro ly", "hey tro ly", "alo tro ly", "tro ly oi"];
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const spokenRaw = event.results[i][0]?.transcript || "";
-              const spoken = normalizeVi(spokenRaw);
-              if (altPhrases.some(p => spoken.includes(p))) {
-                stopSpeechRecognitionSafely(watcher);
-                wakeWatcherRec = null;
-                switchView("assistant", true);
-                let afterWake = spokenRaw;
-                for (const p of altPhrases) {
-                  const idx = normalizeVi(afterWake).indexOf(p);
-                  if (idx !== -1) {
-                    afterWake = afterWake.slice(idx + p.length).replace(/^[,:\-\s]+/, "").trim();
-                    break;
-                  }
-                }
-                if (afterWake && afterWake.length >= 2) {
-                  document.getElementById("chatInput").value = afterWake;
-                  sendAssistantMessage(afterWake);
-                } else {
-                  startCommandListening(true, GREETING_PHRASE);
-                }
-                return;
-              }
-            }
-          };
-
-          watcher.onerror = () => {
-            stopSpeechRecognitionSafely(watcher);
-            wakeWatcherRec = null;
-            scheduleWakeWatcher();
-          };
-
-          watcher.onend = () => {
-            if (wakeWatcherRec === watcher) wakeWatcherRec = null;
-            scheduleWakeWatcher();
-          };
-
-          watcher.start();
-        } catch (e) {
-          wakeWatcherRec = null;
-          scheduleWakeWatcher();
-        }
+        if (isAppBackgrounded || userManuallyStoppedVoice || !state.settings.wakeEnabled || isMicListening) return;
+        startWakeWatcher();
       }, 450);
+    }
+
+    function startWakeWatcher() {
+      if (isAppBackgrounded || userManuallyStoppedVoice || !state.settings.wakeEnabled || isMicListening) return;
+      const RecCtor = getSpeechRecognitionCtor();
+      if (!RecCtor) return;
+      stopWakeWatcherOnly();
+
+      try {
+        const rec = new RecCtor();
+        rec.lang = "vi-VN";
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onresult = (event) => {
+          if (userManuallyStoppedVoice || !state.settings.wakeEnabled) return;
+          const phrase = normalizeVi((state.settings.wakePhrase || "ok trợ lý").trim()) || "ok tro ly";
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += " " + (event.results[i][0]?.transcript || "");
+          }
+          const normSaid = normalizeVi(transcript).trim();
+          if (!normSaid) return;
+
+          if (normSaid.includes(phrase) || normSaid.includes("tro ly") || normSaid.includes("ai")) {
+            const afterWake = normSaid.replace(phrase, "").replace(/\btro ly\b/g, "").trim();
+            stopWakeWatcherOnly();
+            switchView("assistant", true);
+            if (afterWake.length >= 2) {
+              document.getElementById("chatInput").value = afterWake;
+              sendAssistantMessage();
+            } else {
+              startCommandListening(true, GREETING_PHRASE);
+            }
+          }
+        };
+
+        rec.onerror = (ev) => {
+          if (ev && ev.error === "not-allowed") {
+            state.settings.wakeEnabled = false;
+            saveState();
+            updateAssistantPowerUi();
+            return;
+          }
+          if (!isAppBackgrounded && !userManuallyStoppedVoice && state.settings.wakeEnabled && !isMicListening) {
+            scheduleWakeWatcher();
+          }
+        };
+
+        rec.onend = () => {
+          wakeWatcherRec = null;
+          if (!isAppBackgrounded && !userManuallyStoppedVoice && state.settings.wakeEnabled && !isMicListening) {
+            scheduleWakeWatcher();
+          }
+        };
+
+        wakeWatcherRec = rec;
+        rec.start();
+      } catch (e) {
+        scheduleWakeWatcher();
+      }
+    }
+
+    async function startCapacitorSpeechCommand(capSr, speakGreetingFirst, greetingText) {
+      try {
+        if (typeof capSr.checkPermissions === "function") {
+          const perm = await capSr.checkPermissions();
+          if (perm && perm.speechRecognition !== "granted" && typeof capSr.requestPermissions === "function") {
+            const reqRes = await capSr.requestPermissions();
+            if (reqRes && reqRes.speechRecognition === "denied") {
+              isMicListening = false;
+              setListeningBubbleVisible(false);
+              updateVoiceButtonsUi();
+              showToast("Hãy cấp quyền Micrô cho ứng dụng");
+              return false;
+            }
+          }
+        } else if (typeof capSr.requestPermissions === "function") {
+          await capSr.requestPermissions();
+        }
+
+        const res = await capSr.start({
+          language: "vi-VN",
+          maxResults: 2,
+          prompt: greetingText || "Đang lắng nghe...",
+          partialResults: false,
+          popup: true
+        });
+
+        isMicListening = false;
+        setListeningBubbleVisible(false);
+        updateVoiceButtonsUi();
+
+        const matches = Array.isArray(res?.matches) ? res.matches : (Array.isArray(res) ? res : []);
+        const heard = (matches[0] || res?.value || res?.transcript || "").toString().trim();
+        if (heard) {
+          document.getElementById("chatInput").value = heard;
+          sendAssistantMessage();
+        } else {
+          showToast("Chưa nghe rõ câu lệnh, hãy bấm mic và nói lại");
+        }
+        if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
+        return true;
+      } catch (err) {
+        isMicListening = false;
+        setListeningBubbleVisible(false);
+        updateVoiceButtonsUi();
+        const errMsg = normalizeVi(err?.message || String(err || ""));
+        if (errMsg.includes("permission") || errMsg.includes("denied") || errMsg.includes("not-allowed")) {
+          showToast("Hãy cấp quyền Micrô cho ứng dụng");
+          return true;
+        }
+        return false;
+      }
+    }
+
+    function startCommandListening(speakGreetingFirst = false, greetingText = "") {
+      userManuallyStoppedVoice = false;
+      state.settings.wakeEnabled = true;
+      const wakeSw = document.getElementById("settingWakeEnabledSwitch");
+      if (wakeSw) wakeSw.checked = true;
+      saveState();
+      updateAssistantPowerUi();
+
+      stopWakeWatcherOnly();
+      if (activeSpeechRec) {
+        try { activeSpeechRec.abort(); } catch (e) {}
+        activeSpeechRec = null;
+      }
+
+      const launchMicNow = async () => {
+        if (userManuallyStoppedVoice) {
+          setListeningBubbleVisible(false);
+          isMicListening = false;
+          updateVoiceButtonsUi();
+          return;
+        }
+
+        const capSr = getCapacitorSpeechPlugin();
+        if (capSr) {
+          isMicListening = true;
+          setListeningBubbleVisible(true);
+          updateVoiceButtonsUi();
+          const handled = await startCapacitorSpeechCommand(capSr, speakGreetingFirst, greetingText);
+          if (handled) return;
+        }
+
+        const RecCtor = getSpeechRecognitionCtor();
+        if (!RecCtor) {
+          isMicListening = false;
+          setListeningBubbleVisible(false);
+          updateVoiceButtonsUi();
+          showToast("Thiết bị chưa hỗ trợ nhận diện giọng nói trực tiếp; hãy gõ lệnh vào ô chat");
+          return;
+        }
+
+        try {
+          const rec = new RecCtor();
+          rec.lang = "vi-VN";
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+
+          let finalTranscript = "";
+          let interimTranscript = "";
+          let submitted = false;
+
+          const submitHeardOnce = () => {
+            if (submitted) return;
+            submitted = true;
+            const spoken = (finalTranscript || interimTranscript || "").trim();
+            isMicListening = false;
+            setListeningBubbleVisible(false);
+            updateVoiceButtonsUi();
+            if (spoken) {
+              document.getElementById("chatInput").value = spoken;
+              sendAssistantMessage();
+            } else {
+              showToast("Chưa nghe rõ câu lệnh, hãy bấm mic và nói lại");
+            }
+            if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
+          };
+
+          rec.onstart = () => {
+            isMicListening = true;
+            setListeningBubbleVisible(true);
+            updateVoiceButtonsUi();
+          };
+
+          rec.onresult = (event) => {
+            interimTranscript = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const txt = event.results[i][0]?.transcript || "";
+              if (event.results[i].isFinal) finalTranscript += " " + txt;
+              else interimTranscript += " " + txt;
+            }
+            const preview = (finalTranscript || interimTranscript).trim();
+            if (preview) document.getElementById("chatInput").value = preview;
+          };
+
+          rec.onerror = (ev) => {
+            isMicListening = false;
+            setListeningBubbleVisible(false);
+            updateVoiceButtonsUi();
+            activeSpeechRec = null;
+            if (ev && ev.error === "not-allowed") {
+              showToast("Hãy cấp quyền Micrô cho ứng dụng");
+              return;
+            }
+            if (ev && ev.error === "no-speech") {
+              showToast("Chưa nghe thấy giọng nói, hãy thử lại");
+            } else {
+              showToast("Lỗi micrô: " + (ev?.error || "không xác định"));
+            }
+            if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
+          };
+
+          rec.onend = () => {
+            activeSpeechRec = null;
+            submitHeardOnce();
+          };
+
+          activeSpeechRec = rec;
+          rec.start();
+        } catch (err) {
+          isMicListening = false;
+          setListeningBubbleVisible(false);
+          updateVoiceButtonsUi();
+          showToast("Không mở được micrô: " + err.message);
+          if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
+        }
+      };
+
+      if (speakGreetingFirst && state.settings.autoSpeak) {
+        isMicListening = true;
+        setListeningBubbleVisible(true);
+        updateVoiceButtonsUi();
+        speakText(greetingText || GREETING_PHRASE, () => {
+          setTimeout(launchMicNow, 180);
+        });
+      } else {
+        launchMicNow();
+      }
+    }
+
+    function toggleMicButton() {
+      if (isMicListening) {
+        stopAllVoiceSessions();
+        if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
+        showToast("Đã dừng nghe giọng nói");
+        return;
+      }
+      startCommandListening(false, null);
     }
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         isAppBackgrounded = true;
         stopAllVoiceSessions();
-        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
       } else {
         isAppBackgrounded = false;
-        userManuallyStoppedVoice = false;
-        applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
         checkWarrantyExpiryNotifications(false);
-        if (state.settings.wakeEnabled) scheduleWakeWatcher();
+        if (!userManuallyStoppedVoice && state.settings.wakeEnabled) scheduleWakeWatcher();
       }
     });
 
-    window.addEventListener("pagehide", () => {
-      isAppBackgrounded = true;
-      stopAllVoiceSessions();
-      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
-    });
-
-    function buildLocalReportReply(normText) {
-      const validOrders = state.orders.filter(o => o.status !== "cancelled");
-      const todayIso = todayInputDate();
-      const monthIso = currentMonthInput();
-      const isProfitQuery = normText.includes("loi nhuan") || normText.includes("lai");
-      const isOrderReportQuery = normText.includes("bao cao don") || normText.includes("don hang") || normText.includes("doanh thu");
-
-      if (!isProfitQuery && !isOrderReportQuery) return null;
-
-      let targetOrders = validOrders;
-      let scopeLabel = "tất cả";
-      if (normText.includes("hom nay") || normText.includes("trong ngay")) {
-        targetOrders = validOrders.filter(o => o.saleDate === todayIso);
-        scopeLabel = `hôm nay (${formatDateVi(todayIso)})`;
-      } else if (normText.includes("thang nay") || normText.includes("theo thang")) {
-        targetOrders = validOrders.filter(o => (o.saleDate || "").startsWith(monthIso));
-        scopeLabel = `tháng ${monthIso}`;
-      }
-
-      const revenue = targetOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const cost = targetOrders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
-      const profit = revenue - cost;
-      const debt = targetOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
-
-      if (isProfitQuery) {
-        return `Lợi nhuận (${scopeLabel}): ${formatVnd(profit)} (Doanh thu ${formatVnd(revenue)} - Vốn ${formatVnd(cost)}, ${targetOrders.length} đơn, công nợ ${formatVnd(debt)}).`;
-      }
-      return `Báo cáo đơn hàng (${scopeLabel}): ${targetOrders.length} đơn hợp lệ • Doanh thu: ${formatVnd(revenue)} • Lợi nhuận: ${formatVnd(profit)} • Còn nợ: ${formatVnd(debt)}.`;
-    }
-
-    function tryCreateOrderFromNaturalLanguage(rawText) {
-      const norm = normalizeVi(rawText);
-      const hasOrderVerb = norm.includes("tao don") || norm.includes("them don") || norm.includes("dat may") || norm.includes("mua may") || (norm.includes("khach") && norm.includes("may"));
-      if (!hasOrderVerb) return null;
-
-      const phoneMatch = rawText.match(/(?<!\d)(0\d{8,10})(?!\d)/);
-      const customerPhone = phoneMatch ? phoneMatch[1] : "";
-
-      let customerName = "";
-      const honorificMatch = rawText.match(
-        /(?:^|[.,;\n]\s*|\b(?:khach(?:\s*hang)?|cho|cua)\s+)((?:anh|chị|chi|em|cô|co|chú|chu|bác|bac|ông|ong|bà|ba|mr|ms)\s+[a-zA-ZÀ-ỹĐđ]+(?:\s+[a-zA-ZÀ-ỹĐđ]+){0,2})(?=\s+(?:can|cần|mua|đặt|dat|lấy|lay|hỏi|hoi|địa\s*chỉ|dia\s*chi|sđt|sdt|may|máy|,|\.)|$)/i
-      );
-      const custMatch = honorificMatch || rawText.match(/khach(?:\s+hang)?\s+([a-zA-ZÀ-ỹĐđ0-9\s]{2,26}?)(?=\s+(?:sdt|so\s*dt|dien\s*thoai|dia\s*chi|địa\s*chỉ|may|máy|gia|von|ship|coc|ngay|bh|bao\s*hanh|0\d)|$)/i);
-      if (custMatch && custMatch[1]) {
-        customerName = custMatch[1].trim();
-      } else {
-        const afterVerb = rawText.match(/(?:tạo\s*đơn|tao\s*don|thêm\s*đơn|them\s*don)\s*(?:cho\s*)?([a-zA-ZÀ-ỹĐđ0-9\s]{2,24}?)(?=\s+(?:sdt|sđt|địa\s*chỉ|dia\s*chi|may|máy|gia|coc|0\d)|$)/i);
-        if (afterVerb && afterVerb[1]) customerName = afterVerb[1].trim();
-      }
-
-      if (!customerName && !customerPhone) return null;
-
-      const addrMatch = rawText.match(/(?:địa\s*chỉ|dia\s*chi|dc|đc)\s*[:\-]?\s*([a-zA-ZÀ-ỹĐđ0-9\s,./-]{3,80}?)(?=\s*(?:\.\s*(?:0\d{8,10}|sdt|sđt|may|máy|gia|coc|bh)|,\s*(?:0\d{8,10}|sdt|sđt|may|máy|gia|coc|bh)|$))/i);
-      const address = addrMatch && addrMatch[1] ? addrMatch[1].replace(/[.,;\s]+$/, "").trim() : "";
-
-      const machMatch = rawText.match(/(?:mua|đặt|dat|lấy|lay|cần|can)?\s*(?:\d+\s*)?(máy\s+(?:may|mài|mai|cắt|cat|bào|bao|ép|ep|đục|duc|vắt\s*sổ|1\s*kim|2\s*kim)[a-zA-ZÀ-ỹĐđ0-9\s-]{0,30}|may\s+[a-zA-ZÀ-ỹĐđ0-9\s-]{2,35})(?=\s*(?:,|địa\s*chỉ|dia\s*chi|gia|von|ship|coc|ngay|bh|bao\s*hanh|khach|sdt|sđt|0\d{8,10}|$))/i);
-      const machineName = machMatch && machMatch[1] ? machMatch[1].replace(/[.,;\s]+$/, "").trim() : "Máy đặt theo yêu cầu";
-
-      const priceMatch = rawText.match(/(?:gia(?:\s*ban)?|tong)\s*(\d+(?:[.,]\d+)?)\s*(trieu|tr|cu|nghin|ngan|k|dong|d|vnd)?/i);
-      const costMatch = rawText.match(/(?:gia\s*von|von)\s*(\d+(?:[.,]\d+)?)\s*(trieu|tr|cu|nghin|ngan|k|dong|d|vnd)?/i);
-      const shipMatch = rawText.match(/(?:ship|phi\s*van\s*chuyen|van\s*chuyen)\s*(\d+(?:[.,]\d+)?)\s*(trieu|tr|cu|nghin|ngan|k|dong|d|vnd)?/i);
-      const depMatch = rawText.match(/(?:coc|dat\s*coc|thanh\s*toan)\s*(\d+(?:[.,]\d+)?)\s*(trieu|tr|cu|nghin|ngan|k|dong|d|vnd)?/i);
-      const bhMatch = rawText.match(/(?:bh|bao\s*hanh)\s*(\d+)\s*(?:thang|t)?/i);
-
-      const price = priceMatch ? parseVnCurrencyToken(priceMatch[1], priceMatch[2]) : 0;
-      const cost = costMatch ? parseVnCurrencyToken(costMatch[1], costMatch[2]) : 0;
-      const shipping = shipMatch ? parseVnCurrencyToken(shipMatch[1], shipMatch[2]) : 0;
-      const deposit = depMatch ? parseVnCurrencyToken(depMatch[1], depMatch[2]) : 0;
-      const warrantyMonths = bhMatch ? (Number(bhMatch[1]) || 12) : 12;
-      const total = price + shipping;
-      const saleDate = todayInputDate();
-
-      const nowIso = new Date().toISOString();
-      const finalCustomerName = customerName || "Khách hàng";
-      let customerObj = state.customers.find(c =>
-        (customerPhone && cleanPhone(c.phone) === cleanPhone(customerPhone)) ||
-        normalizeVi(c.name) === normalizeVi(finalCustomerName)
-      );
-      if (!customerObj) {
-        customerObj = { id: "cus_" + Date.now(), name: finalCustomerName, phone: customerPhone, address, note: "", updatedAt: nowIso };
-        state.customers.unshift(customerObj);
-      } else {
-        if (address) customerObj.address = address;
-        if (customerPhone) customerObj.phone = customerPhone;
-        customerObj.updatedAt = nowIso;
-      }
-
-      const code = "DH" + String(Math.floor(100000 + Math.random() * 900000));
-      state.orders.unshift({
-        id: "ord_" + Date.now(),
-        code,
-        customerId: customerObj.id,
-        customerName: finalCustomerName,
-        customerPhone,
-        address,
-        machineId: "",
-        machineName,
-        warrantyMonths,
-        price,
-        cost,
-        shipping,
-        total,
-        deposit,
-        paymentMethod: "Tiền mặt",
-        remainingAmount: Math.max(0, total - deposit),
-        remainingMethod: "Tiền mặt",
-        saleDate,
-        status: "active",
-        updatedAt: nowIso
-      });
-
-      saveState();
-      renderOrders();
-      renderDashboard();
-      renderCustomers();
-      return `Đã tạo đơn #${code} cho khách ${finalCustomerName}${customerPhone ? " (" + customerPhone + ")" : ""}${address ? " tại " + address : ""} • Máy: ${machineName} • Tổng: ${formatVnd(total)}.`;
-    }
-
-    async function sendAssistantMessage(overrideText) {
-      const inputEl = document.getElementById("chatInput");
-      const text = (typeof overrideText === "string" ? overrideText : inputEl.value).trim();
+    async function sendAssistantMessage() {
+      const inp = document.getElementById("chatInput");
+      const text = (inp.value || "").trim();
       if (!text) return;
-      if (typeof overrideText !== "string") inputEl.value = "";
+      inp.value = "";
 
       state.chatHistory.push({ role: "user", text });
       renderChat();
 
-      const norm = normalizeVi(text);
-      if (norm.includes("dung lai") || norm.includes("tat tro ly") || norm.includes("im lang")) {
-        turnOffAssistantCompletely();
-        const stopReply = "Đã tắt trợ lý và ngừng lắng nghe.";
-        state.chatHistory.push({ role: "assistant", text: stopReply });
-        saveState();
-        renderChat();
-        return;
-      }
-
-      let reply = tryCreateOrderFromNaturalLanguage(text);
-      if (!reply) reply = buildLocalReportReply(norm);
-
-      if (!reply) {
-        const apiKey = (state.settings.geminiApiKey || "").trim();
-        const model = state.settings.geminiModel || "gemini-2.5-flash";
-        if (apiKey) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: `Trả lời ngắn gọn bằng tiếng Việt cho ứng dụng quản lý bán máy móc Vĩ Lương Business (${state.orders.length} đơn, ${state.customers.length} khách, ${state.machines.length} máy). Câu hỏi: ${text}` }] }]
-              })
-            });
-            const data = await res.json();
-            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-          } catch (e) { reply = ""; }
-        }
-      }
-
-      if (!reply) {
-        reply = `Bạn có thể ra lệnh tạo đơn (VD: "Tạo đơn khách Anh Long 0766660309 máy may 1 kim") hoặc hỏi "Báo cáo đơn hôm nay", "Lợi nhuận tháng này".`;
-      }
-
-      const styleKey = state.settings.voiceStyle || "chau_tinh_tri";
-      const spokenOrStyledReply = stylizeReplyForVoiceStyle(reply, styleKey);
-
-      state.chatHistory.push({ role: "assistant", text: spokenOrStyledReply });
+      const replyText = await generateAssistantReply(text);
+      state.chatHistory.push({ role: "assistant", text: replyText });
       saveState();
       renderChat();
-      speakText(spokenOrStyledReply, () => {
-        if (state.settings.wakeEnabled && !userManuallyStoppedVoice) scheduleWakeWatcher();
-      });
+
+      if (state.settings.autoSpeak) {
+        speakText(replyText, () => {
+          if (!userManuallyStoppedVoice && state.settings.wakeEnabled && !isMicListening) {
+            scheduleWakeWatcher();
+          }
+        });
+      }
     }
 
-    function loadSettingsForm() {
-      const s = state.settings;
-      document.getElementById("settingTheme").value = s.theme || "light-clean";
-      document.getElementById("settingGlassRange").value = s.glassAlpha || 92;
-      applyThemeAndGlass(s.theme || "light-clean", s.glassAlpha || 92);
-      applyAppIconAssets();
-      applySignaturePreviewAssets();
+    async function generateAssistantReply(userText) {
+      const n = normalizeVi(userText);
+      const validOrders = state.orders.filter(o => o.status !== "cancelled");
 
-      document.getElementById("settingVoiceStyle").value = s.voiceStyle || "chau_tinh_tri";
-      populateTtsVoiceOptions(false);
-      document.getElementById("settingAutoSpeakSwitch").checked = Boolean(s.autoSpeak);
-      document.getElementById("settingWakeEnabledSwitch").checked = Boolean(s.wakeEnabled);
-      document.getElementById("settingWakePhrase").value = s.wakePhrase || "ok trợ lý";
-      document.getElementById("settingSpeechRate").value = s.speechRate || 1.06;
-      document.getElementById("speechRateLabel").textContent = `Tốc độ giọng đọc: ${Number(s.speechRate || 1.06).toFixed(2)}x`;
-
-      document.getElementById("settingGoogleClientId").value = s.googleClientId || "";
-      const activeAcc = (s.googleAuth?.email || s.owner?.account || "mặc định").trim();
-      const accSyncSw = document.getElementById("accountSyncSwitch");
-      const accSyncDesc = document.getElementById("accountSyncToggleDesc");
-      if (accSyncSw) accSyncSw.checked = isCurrentAccountSyncEnabled();
-      if (accSyncDesc) {
-        accSyncDesc.textContent = `Áp dụng cho tài khoản: ${activeAcc} • Gồm: tổng quan doanh thu + đơn hàng + kho hàng + khách hàng`;
+      if (n.includes("loi nhuan") || n.includes("doanh thu") || n.includes("bao cao") || n.includes("cong no")) {
+        const rev = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const cost = validOrders.reduce((s, o) => s + (Number(o.cost) || 0), 0);
+        const profit = rev - cost;
+        const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
+        return `Báo cáo nhanh: ${validOrders.length} đơn hợp lệ • Doanh thu ${formatVnd(rev)} • Giá vốn ${formatVnd(cost)} • Lợi nhuận gộp ${formatVnd(profit)} • Công nợ còn lại ${formatVnd(debt)}.`;
       }
 
-      document.getElementById("syncGoogleDriveSwitch").checked = s.syncLayers?.googleDriveSync !== false;
-      document.getElementById("syncJsonMultiStandardSwitch").checked = s.syncLayers?.jsonMultiStandard !== false;
-      document.getElementById("syncCloudBackupSwitch").checked = Boolean(s.syncLayers?.cloudBackupSync);
-      document.getElementById("settingCloudProvider").value = s.cloudBackup?.provider || "firebase";
-      document.getElementById("settingCloudEndpoint").value = s.cloudBackup?.endpoint || "";
-      document.getElementById("settingCloudToken").value = s.cloudBackup?.token || "";
+      if (n.includes("tao don") || n.includes("them don") || n.includes("dat may") || n.includes("mua may")) {
+        const phoneMatch = userText.match(/(?<!\d)(0\d{8,10})(?!\d)/);
+        const phone = phoneMatch ? phoneMatch[1] : "";
+        const honorificMatch = userText.match(
+          /(?:cho|cua|\b)\s*((?:anh|chị|chi|em|cô|co|chú|chu|bác|bac|ông|ong|bà|ba)\s+[a-zA-ZÀ-ỹĐđ]+(?:\s+[a-zA-ZÀ-ỹĐđ]+){0,2})(?=\s+(?:mua|đặt|dat|lấy|lay|cần|can|địa\s*chỉ|dia\s*chi|sđt|sdt|máy|may|giá|gia|cọc|coc|0\d)|$)/i
+        );
+        const custName = honorificMatch ? honorificMatch[1].trim() : "Khách hàng mới";
+        const addrMatch = userText.match(/(?:địa\s*chỉ|dia\s*chi)\s+([a-zA-ZÀ-ỹĐđ0-9\s,./-]{3,80}?)(?=\s*(?:,\s*(?:0\d|máy|may|giá|gia|cọc|coc)|\.\s*(?:0\d|máy|may|giá|gia|cọc|coc)|$))/i);
+        const addr = addrMatch ? addrMatch[1].trim() : "";
+        const machMatch = userText.match(/(máy\s+[a-zA-ZÀ-ỹĐđ0-9\s-]{2,30}|may\s+[a-zA-ZÀ-ỹĐđ0-9\s-]{2,30})/i);
+        const machName = machMatch ? machMatch[1].trim() : "Máy ngành giày da";
+        const priceMatch = userText.match(/(?:giá|gia)\s*(\d+(?:[.,]\d+)?)\s*(triệu|trieu|tr|củ|cu|nghìn|nghin|ngàn|ngan|k)?/i);
+        const price = priceMatch ? parseVnCurrencyToken(priceMatch[1], priceMatch[2]) : 0;
 
-      renderGoogleAuthStatusBox();
-      renderKnownGoogleAccountsList();
-      renderOwnerProfileForm();
-      document.getElementById("settingGeminiKey").value = s.geminiApiKey || "";
-      document.getElementById("settingGeminiModel").value = s.geminiModel || "gemini-2.5-flash";
-      renderOwnerBankList();
-      renderDeletedOrders();
-      renderSyncAuditLogs();
+        if (custName !== "Khách hàng mới" || machName !== "Máy ngành giày da" || price > 0 || phone) {
+          const nowIso = new Date().toISOString();
+          const code = "DH" + String(Math.floor(100000 + Math.random() * 900000));
+          let cus = state.customers.find(c => (phone && cleanPhone(c.phone) === cleanPhone(phone)) || normalizeVi(c.name) === normalizeVi(custName));
+          if (!cus) {
+            cus = { id: "cus_" + Date.now(), name: custName, phone, address: addr, note: "", updatedAt: nowIso };
+            state.customers.unshift(cus);
+          } else if (addr && !cus.address) {
+            cus.address = addr;
+            cus.updatedAt = nowIso;
+          }
+          state.orders.unshift({
+            id: "ord_" + Date.now(), code, customerId: cus.id, customerName: cus.name,
+            customerPhone: cus.phone, address: cus.address || addr, machineId: "", machineName: machName,
+            warrantyMonths: 12, price, cost: 0, shipping: 0, total: price, deposit: 0,
+            paymentMethod: "Tiền mặt", bankName: "", bankDepositAmount: 0, bankAccount: "", bankHolder: "",
+            remainingAmount: price, remainingMethod: "Tiền mặt", remainingBankName: "", remainingBankAccount: "", remainingBankHolder: "",
+            saleDate: todayInputDate(), status: "active", updatedAt: nowIso
+          });
+          saveState();
+          renderOrders();
+          renderDashboard();
+          renderCustomers();
+          return `Đã tạo đơn #${code} cho ${cus.name}${cus.phone ? " (" + cus.phone + ")" : ""}, máy ${machName}, tổng ${formatVnd(price)}.`;
+        }
+        switchView("orders", true);
+        return "Đã mở màn hình Tạo đơn hàng. Bạn có thể nói hoặc dán đầy đủ tên khách, SĐT, địa chỉ, tên máy và giá để tạo nhanh.";
+      }
+
+      const apiKey = (state.settings.geminiApiKey || "").trim();
+      if (apiKey) {
+        try {
+          const model = state.settings.geminiModel || "gemini-2.5-flash";
+          const rev = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+          const debt = validOrders.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.deposit) || 0)), 0);
+          const ctx = `Dữ liệu hiện tại của Vĩ Lương Business: ${validOrders.length} đơn hàng hợp lệ, doanh thu ${formatVnd(rev)}, công nợ ${formatVnd(debt)}, ${state.machines.length} dòng máy trong kho, ${state.customers.length} khách hàng.`;
+          const styleHint = state.settings.voiceStyle === "chau_tinh_tri"
+            ? "Trả lời ngắn gọn, hài hước tưng tửng kiểu Châu Tinh Trì nhưng chính xác số liệu."
+            : "Trả lời ngắn gọn, rõ ràng bằng tiếng Việt.";
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: `${styleHint}\n${ctx}\nCâu hỏi: ${userText}` }] }]
+            })
+          });
+          const data = await resp.json();
+          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (ans) return ans.trim();
+        } catch (e) {}
+      }
+
+      return `Đã nhận lệnh "${userText}". Bạn có thể nói "báo cáo lợi nhuận", "tạo đơn..." hoặc thêm Gemini API Key trong Cài đặt để hỏi đáp nâng cao.`;
     }
 
-    function renderOwnerProfileForm() {
+    function updateHeaderAccountLabel() {
+      const sub = document.getElementById("headerAccountSub");
+      if (!sub) return;
+      const ownerName = (state.settings.owner?.name || "Trần Vĩ Lương").trim();
+      const gEmail = (state.settings.googleAuth?.email || "").trim();
+      sub.textContent = gEmail ? `${ownerName} • Google: ${gEmail}` : `${ownerName} • Chưa đăng nhập Google`;
+    }
+
+    function renderOwnerProfileBlock() {
       const wrap = document.getElementById("ownerProfileContainer");
       if (!wrap) return;
-      const own = state.settings.owner || { name: "Trần Vĩ Lương", account: "", password: "" };
+      const owner = state.settings.owner || { name: "Trần Vĩ Lương", account: "", password: "" };
       wrap.innerHTML = `
-        <div class="list-item" style="margin-bottom:10px;">
-          <div style="font-weight:700;margin-bottom:6px;">Thông tin chủ sở hữu (Trần Vĩ Lương)</div>
-          <div class="form-group" style="margin-bottom:8px;">
-            <label>Tên chủ sở hữu</label>
-            <input type="text" id="ownerNameInp" value="${escapeAttr(own.name || "Trần Vĩ Lương")}" />
-          </div>
+        <div class="bank-box" style="margin-top:10px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Thông tin chủ sở hữu</div>
           <div class="form-row">
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Tài khoản / Email liên kết</label>
-              <input type="text" id="ownerAccountInp" value="${escapeAttr(own.account || "")}" placeholder="Email hoặc tài khoản" />
+            <div class="form-group" style="margin-bottom:6px;">
+              <label>Tên chủ sở hữu</label>
+              <input type="text" id="ownerNameInput" value="${escapeAttr(owner.name || "Trần Vĩ Lương")}" />
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Mật khẩu / Mã bảo mật</label>
-              <input type="password" id="ownerPassInp" value="${escapeAttr(own.password || "")}" placeholder="Mật khẩu" />
+            <div class="form-group" style="margin-bottom:6px;">
+              <label>Email / Tài khoản liên kết</label>
+              <input type="text" id="ownerAccountInputField" value="${escapeAttr(owner.account || "")}" placeholder="Email / SĐT" />
             </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Ghi chú / Mật khẩu dự phòng</label>
+            <input type="password" id="ownerPasswordInput" value="${escapeAttr(owner.password || "")}" placeholder="Tùy chọn" />
           </div>
         </div>
       `;
     }
 
-    function updateHeaderAccountLabel() {
-      const el = document.getElementById("headerAccountSub");
-      if (!el) return;
-      const ownerName = (state.settings.owner?.name || "Trần Vĩ Lương").trim();
-      const gEmail = (state.settings.googleAuth?.email || "").trim();
-      const accLabel = (state.settings.owner?.account || "").trim();
-      if (gEmail) {
-        el.textContent = `${ownerName} • Google: ${gEmail}`;
-      } else if (accLabel) {
-        el.textContent = `${ownerName} • ${accLabel}`;
-      } else {
-        el.textContent = `${ownerName} • Chưa đăng nhập Google`;
+    function loadSettingsForm() {
+      document.getElementById("settingTheme").value = state.settings.theme || "light-clean";
+      const glassVal = Number(state.settings.glassAlpha) || 92;
+      document.getElementById("settingGlassRange").value = glassVal;
+      applyThemeAndGlass(state.settings.theme || "light-clean", glassVal);
+      applyAppIconAssets();
+      applySignaturePreviewAssets();
+
+      document.getElementById("settingVoiceStyle").value = state.settings.voiceStyle || "chau_tinh_tri";
+      populateTtsVoiceOptions(false);
+      document.getElementById("settingAutoSpeakSwitch").checked = Boolean(state.settings.autoSpeak);
+      document.getElementById("settingWakeEnabledSwitch").checked = Boolean(state.settings.wakeEnabled);
+      const rate = Number(state.settings.speechRate) || 1.06;
+      document.getElementById("settingSpeechRate").value = rate;
+      document.getElementById("speechRateLabel").textContent = `Tốc độ giọng đọc: ${rate.toFixed(2)}x`;
+      document.getElementById("settingWakePhrase").value = state.settings.wakePhrase || "ok trợ lý";
+
+      const curAccEmail = (state.settings.googleAuth?.email || state.settings.owner?.account || "mặc định").trim();
+      const accSyncEl = document.getElementById("accountSyncSwitch");
+      const accSyncDesc = document.getElementById("accountSyncToggleDesc");
+      if (accSyncEl) accSyncEl.checked = isCurrentAccountSyncEnabled();
+      if (accSyncDesc) accSyncDesc.textContent = `Áp dụng cho tài khoản: ${curAccEmail} • Gồm: tổng quan doanh thu + đơn hàng + kho hàng + khách hàng`;
+
+      const layers = state.settings.syncLayers || { googleDriveSync: true, jsonMultiStandard: true, cloudBackupSync: false };
+      if (document.getElementById("syncGoogleDriveSwitch")) document.getElementById("syncGoogleDriveSwitch").checked = layers.googleDriveSync !== false;
+      if (document.getElementById("syncJsonMultiStandardSwitch")) document.getElementById("syncJsonMultiStandardSwitch").checked = layers.jsonMultiStandard !== false;
+      if (document.getElementById("syncCloudBackupSwitch")) document.getElementById("syncCloudBackupSwitch").checked = Boolean(layers.cloudBackupSync);
+
+      if (document.getElementById("settingGoogleClientId")) {
+        document.getElementById("settingGoogleClientId").value = state.settings.googleClientId || "";
       }
+      const cloudCfg = state.settings.cloudBackup || {};
+      if (document.getElementById("settingCloudProvider")) document.getElementById("settingCloudProvider").value = cloudCfg.provider || "firebase";
+      if (document.getElementById("settingCloudEndpoint")) document.getElementById("settingCloudEndpoint").value = cloudCfg.endpoint || "";
+      if (document.getElementById("settingCloudToken")) document.getElementById("settingCloudToken").value = cloudCfg.token || "";
+
+      renderGoogleAuthStatusBox();
+      renderKnownGoogleAccountsList();
+      renderOwnerProfileBlock();
+      renderSyncAuditLogs();
+
+      document.getElementById("settingGeminiKey").value = state.settings.geminiApiKey || "";
+      document.getElementById("settingGeminiModel").value = state.settings.geminiModel || "gemini-2.5-flash";
+
+      renderOwnerBankList();
+      renderDeletedOrders();
+      updateAssistantPowerUi();
     }
 
     function saveSettings() {
-      const oldWakeEnabled = Boolean(state.settings.wakeEnabled);
       const theme = document.getElementById("settingTheme").value;
       const glassAlpha = Number(document.getElementById("settingGlassRange").value) || 92;
-      const voiceStyle = document.getElementById("settingVoiceStyle").value || "chau_tinh_tri";
+      const voiceStyle = document.getElementById("settingVoiceStyle").value;
       const ttsVoiceName = document.getElementById("settingTtsVoiceName")?.value || "";
-      const autoSpeak = Boolean(document.getElementById("settingAutoSpeakSwitch").checked);
-      const wakeEnabled = Boolean(document.getElementById("settingWakeEnabledSwitch").checked);
-      const wakePhrase = (document.getElementById("settingWakePhrase").value || "ok trợ lý").trim() || "ok trợ lý";
+      const autoSpeak = document.getElementById("settingAutoSpeakSwitch").checked;
+      const wakeEnabled = document.getElementById("settingWakeEnabledSwitch").checked;
       const speechRate = Number(document.getElementById("settingSpeechRate").value) || 1.06;
-      const googleClientId = (document.getElementById("settingGoogleClientId").value || "").trim();
+      const wakePhrase = (document.getElementById("settingWakePhrase").value || "ok trợ lý").trim() || "ok trợ lý";
+      const googleClientId = (document.getElementById("settingGoogleClientId")?.value || "").trim();
+      const geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
+      const geminiModel = document.getElementById("settingGeminiModel").value;
 
-      const ownerName = (document.getElementById("ownerNameInp")?.value || "Trần Vĩ Lương").trim();
-      const ownerAccount = (document.getElementById("ownerAccountInp")?.value || "").trim();
-      const ownerPass = document.getElementById("ownerPassInp")?.value || "";
+      const ownerName = (document.getElementById("ownerNameInput")?.value || state.settings.owner?.name || "Trần Vĩ Lương").trim();
+      const ownerAccount = (document.getElementById("ownerAccountInputField")?.value || "").trim();
+      const ownerPassword = document.getElementById("ownerPasswordInput")?.value ?? (state.settings.owner?.password || "");
 
-      state.settings.theme = theme;
-      state.settings.glassAlpha = glassAlpha;
-      state.settings.voiceStyle = voiceStyle;
-      state.settings.ttsVoiceName = ttsVoiceName;
-      state.settings.autoSpeak = autoSpeak;
-      state.settings.wakeEnabled = wakeEnabled;
-      state.settings.wakePhrase = wakePhrase;
-      state.settings.speechRate = speechRate;
-      state.settings.googleClientId = googleClientId;
-      state.settings.syncLayers = {
-        googleDriveSync: Boolean(document.getElementById("syncGoogleDriveSwitch").checked),
-        jsonMultiStandard: Boolean(document.getElementById("syncJsonMultiStandardSwitch").checked),
-        cloudBackupSync: Boolean(document.getElementById("syncCloudBackupSwitch").checked)
+      const cloudProvider = document.getElementById("settingCloudProvider")?.value || "firebase";
+      const cloudEndpoint = (document.getElementById("settingCloudEndpoint")?.value || "").trim();
+      const cloudToken = (document.getElementById("settingCloudToken")?.value || "").trim();
+
+      state.settings = {
+        ...state.settings,
+        theme,
+        glassAlpha,
+        voiceStyle,
+        ttsVoiceName,
+        autoSpeak,
+        wakeEnabled,
+        speechRate,
+        wakePhrase,
+        googleClientId,
+        cloudBackup: {
+          provider: cloudProvider,
+          endpoint: cloudEndpoint,
+          token: cloudToken
+        },
+        owner: {
+          name: ownerName || "Trần Vĩ Lương",
+          account: ownerAccount,
+          password: ownerPassword
+        },
+        geminiApiKey,
+        geminiModel
       };
-      state.settings.cloudBackup = {
-        provider: document.getElementById("settingCloudProvider").value || "firebase",
-        endpoint: (document.getElementById("settingCloudEndpoint").value || "").trim(),
-        token: (document.getElementById("settingCloudToken").value || "").trim()
-      };
-      state.settings.owner = { name: ownerName || "Trần Vĩ Lương", account: ownerAccount, password: ownerPass };
-      state.settings.geminiApiKey = document.getElementById("settingGeminiKey").value.trim();
-      state.settings.geminiModel = document.getElementById("settingGeminiModel").value;
 
+      if (wakeEnabled) userManuallyStoppedVoice = false;
+      saveState();
       applyThemeAndGlass(theme, glassAlpha);
       applyAppIconAssets();
       applySignaturePreviewAssets();
       updateHeaderAccountLabel();
-      updateSpeakToggleButton();
-      saveState();
-
-      if (wakeEnabled) {
-        userManuallyStoppedVoice = false;
-        scheduleWakeWatcher();
-      } else if (oldWakeEnabled) {
-        stopAllVoiceSessions();
-      }
-
-      if (state.settings.syncLayers.cloudBackupSync && state.settings.cloudBackup.endpoint) {
-        runCloudBackupSync(false);
-      }
-
+      updateVoiceButtonsUi();
+      updateAssistantPowerUi();
+      if (!isAppBackgrounded && state.settings.wakeEnabled) scheduleWakeWatcher();
+      else stopWakeWatcherOnly();
       showToast("Đã lưu toàn bộ cấu hình");
     }
 
-    async function ensureJsonFolderHandle() {
-      if (cachedJsonFolderHandle) return cachedJsonFolderHandle;
-      if (typeof window.showDirectoryPicker === "function") {
-        try {
-          const rootHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-          const subHandle = await rootHandle.getDirectoryHandle(JSON_FOLDER_NAME, { create: true });
-          cachedJsonFolderHandle = subHandle;
-          return subHandle;
-        } catch (e) {
-          return null;
+    function buildStandardBackupObject() {
+      return {
+        app: "VI LUONG BUSINESS",
+        schemaVersion: "4.0",
+        exportedAt: new Date().toISOString(),
+        folderHint: JSON_FOLDER_NAME,
+        data: {
+          updatedAt: state.updatedAt || new Date().toISOString(),
+          orders: state.orders,
+          deletedOrders: state.deletedOrders,
+          machines: state.machines,
+          customers: state.customers,
+          chatHistory: state.chatHistory,
+          settings: {
+            ...state.settings,
+            syncAuditLogs: []
+          }
+        },
+        orders: state.orders,
+        deletedOrders: state.deletedOrders,
+        machines: state.machines,
+        customers: state.customers,
+        chatHistory: state.chatHistory,
+        settings: {
+          ...state.settings,
+          syncAuditLogs: []
         }
-      }
-      return null;
+      };
     }
 
-    async function writeJsonFileToFolderOrDownload(filename, jsonString) {
-      const folderHandle = await ensureJsonFolderHandle();
-      if (folderHandle) {
+    async function writeJsonToFolderOrDownload(fileName, jsonString) {
+      if (window.showDirectoryPicker) {
         try {
-          const fileHandle = await folderHandle.getFileHandle(filename, { create: true });
+          if (!cachedJsonFolderHandle) {
+            cachedJsonFolderHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          }
+          let targetDir = cachedJsonFolderHandle;
+          if (targetDir.name !== JSON_FOLDER_NAME) {
+            targetDir = await targetDir.getDirectoryHandle(JSON_FOLDER_NAME, { create: true });
+          }
+          const fileHandle = await targetDir.getFileHandle(fileName, { create: true });
           const writable = await fileHandle.createWritable();
           await writable.write(jsonString);
           await writable.close();
-          return { savedToFolder: true };
-        } catch (e) {}
+          appendSyncAuditLog(`Đã lưu ${fileName} vào thư mục "${JSON_FOLDER_NAME}".`);
+          showToast(`Đã lưu ${fileName} trong thư mục ${JSON_FOLDER_NAME}`);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            showToast("Đã hủy chọn thư mục lưu .JSON");
+            return;
+          }
+          cachedJsonFolderHandle = null;
+        }
       }
-      downloadBlob(jsonString, "application/json", filename);
-      return { savedToFolder: false };
+
+      downloadBlob(jsonString, "application/json", fileName);
+      appendSyncAuditLog(`Đã xuất file ${fileName} (chuẩn đa cấu trúc).`);
+      showToast(`Đã xuất ${fileName} (hỗ trợ nhập lại đa chuẩn & Smart Merge)`);
     }
 
     async function quickBackupJsonNow() {
-      const stamp = new Date().toISOString().slice(0, 10);
-      const filename = `sao-luu-nhanh-${JSON_FOLDER_NAME.replace(/\s+/g, "-")}-${stamp}.json`;
-      const payload = JSON.stringify({
-        schemaVersion: "4.0",
-        folderHint: JSON_FOLDER_NAME,
-        exportedAt: new Date().toISOString(),
-        ...state
-      }, null, 2);
-      const res = await writeJsonFileToFolderOrDownload(filename, payload);
-      appendSyncAuditLog(`Sao lưu .JSON nhanh (${filename}): ${res.savedToFolder ? "đã lưu vào thư mục " + JSON_FOLDER_NAME : "đã tải về máy"}.`);
-      showToast(res.savedToFolder ? `Đã lưu ${filename} vào ${JSON_FOLDER_NAME}` : `Đã xuất ${filename}`);
+      saveSyncedSnapshot("quick-json-backup");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      await writeJsonToFolderOrDownload(`sao-luu-nhanh-${stamp}.json`, JSON.stringify(buildStandardBackupObject(), null, 2));
     }
 
     async function exportBackupJson() {
-      const stamp = new Date().toISOString().slice(0, 10);
-      const filename = `vi-luong-business-${stamp}.json`;
-      const payload = JSON.stringify({
-        schemaVersion: "4.0",
-        folderHint: JSON_FOLDER_NAME,
-        exportedAt: new Date().toISOString(),
-        ...state
-      }, null, 2);
-      const res = await writeJsonFileToFolderOrDownload(filename, payload);
-      appendSyncAuditLog(`Xuất .JSON đa chuẩn (${filename}): ${res.savedToFolder ? "thư mục " + JSON_FOLDER_NAME : "tải về máy"}.`);
-      showToast(res.savedToFolder ? `Đã xuất ${filename} vào thư mục ${JSON_FOLDER_NAME}` : `Đã xuất ${filename}`);
+      saveSyncedSnapshot("export-json");
+      const stamp = todayInputDate();
+      await writeJsonToFolderOrDownload(`vi-luong-business-backup-${stamp}.json`, JSON.stringify(buildStandardBackupObject(), null, 2));
     }
 
     async function openImportJsonFromFolder() {
-      const folderHandle = await ensureJsonFolderHandle();
-      if (folderHandle && typeof folderHandle.entries === "function") {
+      if (window.showDirectoryPicker) {
         try {
+          if (!cachedJsonFolderHandle) {
+            cachedJsonFolderHandle = await window.showDirectoryPicker({ mode: "read" });
+          }
+          let targetDir = cachedJsonFolderHandle;
+          if (targetDir.name !== JSON_FOLDER_NAME) {
+            try {
+              targetDir = await targetDir.getDirectoryHandle(JSON_FOLDER_NAME, { create: false });
+            } catch (e) {}
+          }
           const jsonFiles = [];
-          for await (const [name, handle] of folderHandle.entries()) {
-            if (handle.kind === "file" && name.toLowerCase().endsWith(".json")) {
-              jsonFiles.push({ name, handle });
+          for await (const [entryName, handle] of targetDir.entries()) {
+            if (handle.kind === "file" && entryName.toLowerCase().endsWith(".json")) {
+              const f = await handle.getFile();
+              jsonFiles.push({ name: entryName, lastModified: f.lastModified, file: f });
             }
           }
-          if (jsonFiles.length === 1) {
-            const file = await jsonFiles[0].handle.getFile();
-            const txt = await file.text();
-            applySmartMergePayload(JSON.parse(txt), { closeBubble: true, source: `${JSON_FOLDER_NAME}/${jsonFiles[0].name}` });
-            return;
-          } else if (jsonFiles.length > 1) {
-            const actions = jsonFiles.slice(0, 8).map(jf => ({
-              label: `📄 ${jf.name}`,
-              cls: "btn-secondary",
-              fn: async () => {
-                closeContextModal(false);
-                const f = await jf.handle.getFile();
-                const t = await f.text();
-                applySmartMergePayload(JSON.parse(t), { closeBubble: true, source: `${JSON_FOLDER_NAME}/${jf.name}` });
-              }
-            }));
-            actions.push({
-              label: "📁 Chọn file .JSON khác trên máy",
-              cls: "btn-primary",
-              fn: () => {
-                closeContextModal(false);
-                document.getElementById("importJsonInput").click();
-              }
-            });
-            openContextModal(`Chọn file trong ${JSON_FOLDER_NAME}`, "Smart Merge tự động hợp nhất & sao lưu an toàn", actions, true);
+          jsonFiles.sort((a, b) => b.lastModified - a.lastModified);
+          if (jsonFiles.length) {
+            const text = await jsonFiles[0].file.text();
+            const parsed = JSON.parse(text);
+            applySmartMergePayload(parsed, { closeBubble: true, source: `File ${jsonFiles[0].name}` });
             return;
           }
-        } catch (e) {}
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          cachedJsonFolderHandle = null;
+        }
       }
       document.getElementById("importJsonInput").click();
     }
@@ -5646,54 +5838,71 @@
       reader.onload = function(ev) {
         try {
           const parsed = JSON.parse(ev.target.result);
-          applySmartMergePayload(parsed, { closeBubble: true, source: file.name });
+          applySmartMergePayload(parsed, { closeBubble: true, source: `File ${file.name}` });
         } catch (err) {
-          showToast("File JSON không hợp lệ");
+          showToast("File .JSON không hợp lệ");
         }
       };
       reader.readAsText(file);
       e.target.value = "";
     }
 
-    function cleanPhone(p) { return (p || "").replace(/\D/g, ""); }
-    function normalizeVi(str) { return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(); }
-    function escapeHtml(str) { return (str ?? "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-    function escapeAttr(str) { return (str ?? "").toString().replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+    function normalizeVi(str) {
+      return (str || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    }
+
+    function cleanPhone(p) {
+      return (p || "").toString().replace(/\D/g, "");
+    }
+
+    function escapeHtml(s) {
+      return (s ?? "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, "&#39;");
+    }
 
     function initApp() {
-      document.getElementById("dashboardDayPicker").value = todayInputDate();
-      document.getElementById("dashboardMonthPicker").value = currentMonthInput();
-      document.getElementById("orderDate").value = todayInputDate();
-      applyThemeAndGlass(state.settings.theme, state.settings.glassAlpha);
       initDefaultCutoutLogo();
+      applyThemeAndGlass(state.settings.theme || "light-clean", state.settings.glassAlpha ?? 92);
       applyAppIconAssets();
       applySignaturePreviewAssets();
       updateHeaderAccountLabel();
+
+      document.getElementById("dashboardDayPicker").value = todayInputDate();
+      document.getElementById("dashboardMonthPicker").value = currentMonthInput();
+      document.getElementById("orderDate").value = todayInputDate();
+
       initBankSelects();
       populateCustomerSelect();
       populateMachineSelect();
+      updateOrderSummary();
       renderDashboard();
       renderOrders();
       renderMachines();
       renderCustomers();
       renderChat();
-      loadSettingsForm();
+      renderDeletedOrders();
+      renderSyncAuditLogs();
+      populateTtsVoiceOptions(false);
       checkWarrantyExpiryNotifications(false);
-      saveSyncedSnapshot("init");
 
-      if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
-        window.speechSynthesis.addEventListener("voiceschanged", () => populateTtsVoiceOptions(false));
+      if ("speechSynthesis" in window && typeof speechSynthesis.addEventListener === "function") {
+        speechSynthesis.addEventListener("voiceschanged", () => populateTtsVoiceOptions(false));
       }
 
-      try { history.replaceState({ vlTag: "root", view: "dashboard" }, "", window.location.href); } catch (e) {}
-      if (state.settings.wakeEnabled) scheduleWakeWatcher();
+      try {
+        history.replaceState({ vlTag: "root", view: "dashboard" }, "", window.location.href);
+      } catch (e) {}
 
-      if (!state.settings.firstRunCompleted) {
-        setTimeout(() => runFirstRunOnboardingFlow(), 160);
+      runFirstRunOnboardingFlow();
+      if (!isAppBackgrounded && !userManuallyStoppedVoice && state.settings.wakeEnabled) {
+        scheduleWakeWatcher();
       }
     }
 
-    initApp();
+    window.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
   </html>
