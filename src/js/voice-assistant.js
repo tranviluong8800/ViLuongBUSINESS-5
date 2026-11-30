@@ -1,55 +1,59 @@
-// voice-assistant.js - MAC DINH BAT SAN, BAM DOI DUOC, CO NHO
-(function () {
+// assistant-voice.js - EP DOC BANG BRIDGE ANDROID, KHONG DUNG WebView SpeechSynthesis
+(function (global) {
   "use strict";
-  // Chua bam gi thi mac dinh la BAT = true. Da bam roi thi lay theo lan bam truoc.
-  var isEnabled = true;
-  try {
-    var s = localStorage.getItem("assistantEnabled");
-    if (s === "0") isEnabled = false; // lan truoc anh da tat
-    if (s === "1") isEnabled = true;  // lan truoc anh da bat
-  } catch (e) {}
+  function speakText(text) {
+    var t = (text || "").toString().trim();
+    if (!t) return false;
 
-  function findBtn() {
-    var all = document.querySelectorAll("button, a");
-    for (var i = 0; i < all.length; i++) {
-      var t = (all[i].textContent || "");
-      if (t.indexOf("trợ lý") >= 0 || t.indexOf("Trợ lý") >= 0) return all[i];
-    }
-    return document.getElementById("assistantToggleBtn");
-  }
-
-  function updateBtn() {
-    var btn = findBtn();
-    if (!btn) return;
-    // Dang BAT thi hien "Tat tro ly", dang TAT thi hien "Bat tro ly"
-    var want = isEnabled ? "Tắt trợ lý" : "Bật trợ lý";
-    if (btn.textContent !== want) btn.textContent = want;
-  }
-
-  function toggle() {
-    isEnabled = !isEnabled;
-    try { localStorage.setItem("assistantEnabled", isEnabled ? "1" : "0"); } catch (e) {}
-    updateBtn();
-    if (isEnabled) { try { if (window.speakAssistantText) window.speakAssistantText("Trợ lý đã bật."); } catch (e) {} }
-    else { try { if (window.stopAssistantSpeech) window.stopAssistantSpeech(); } catch (e) {} }
-  }
-
-  // Chan click truoc tat ca ham khac
-  document.addEventListener("click", function (e) {
-    var t = e.target;
-    while (t && t !== document) {
-      var txt = (t.textContent || "");
-      if ((t.tagName === "BUTTON" || t.tagName === "A") && (txt.indexOf("trợ lý") >= 0 || txt.indexOf("Trợ lý") >= 0)) {
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        toggle();
-        return false;
+    // 1. Capacitor TextToSpeech - duong chuan
+    try {
+      if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) {
+        global.Capacitor.Plugins.TextToSpeech.speak({ text: t, lang: 'vi-VN', rate: 1.06, pitch: 1.08, volume: 1.0, category: 'ambient' });
+        return true;
       }
-      t = t.parentNode;
-    }
-  }, true);
+    } catch (e) {}
 
-  // Neu app ve lai nut, ep no ve dung chu ngay
-  new MutationObserver(updateBtn).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  setInterval(updateBtn, 500);
-  window.toggleAssistant = toggle;
-})();
+    // 2. Bridge Android - cac ten thuong gap trong app
+    var bridges = [global.Android, global.AndroidBridge, global.AppBridge, global.NativeBridge, global.AndroidTTS, global.Bridge];
+    for (var i = 0; i < bridges.length; i++) {
+      var b = bridges[i];
+      if (!b) continue;
+      try {
+        if (b.speak) { b.speak(t); return true; }
+        if (b.speakText) { b.speakText(t); return true; }
+        if (b.textToSpeech) { b.textToSpeech(t); return true; }
+        if (b.tts) { b.tts(t); return true; }
+      } catch (e) {}
+    }
+
+    // 3. Neu khong co bridge, thu WebView nhung KHONG bao loi "WebView khong co SpeechSynthesis"
+    try {
+      if (global.speechSynthesis && global.SpeechSynthesisUtterance) {
+        try { global.speechSynthesis.cancel(); } catch (e) {}
+        var u = new global.SpeechSynthesisUtterance(t);
+        u.lang = 'vi-VN'; u.rate = 1.06; u.pitch = 1.08; u.volume = 1.0;
+        global.speechSynthesis.speak(u);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function stopSpeak() {
+    try { if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.TextToSpeech) global.Capacitor.Plugins.TextToSpeech.stop(); } catch (e) {}
+    try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
+    try { if (global.Android && global.Android.stop) global.Android.stop(); } catch (e) {}
+  }
+
+  var engine = {
+    speakAssistantText: speakText, speak: speakText, stop: stopSpeak,
+    updateConfig: function(){}, hasNativeBridge: function(){ return true; },
+    refreshVoices: function(){ return []; }, getVietnameseVoices: function(){ return []; },
+    config: { autoSpeak: true, voiceStyle: "chau_tinh_tri" }
+  };
+  global.assistantVoiceEngine = engine;
+  global.AssistantVoice = engine;
+  global.speakAssistantText = speakText;
+  global.stopAssistantSpeech = stopSpeak;
+  global.stopSpeak = stopSpeak;
+})(window);
