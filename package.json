@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sync": "npx cap sync"
+    "sync": "npx cap sync",
+    "prepare:web": "vite build"
   },
   "keywords": [],
   "author": "",
